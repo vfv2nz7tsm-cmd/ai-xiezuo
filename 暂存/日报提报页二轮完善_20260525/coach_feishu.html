@@ -844,6 +844,14 @@ function formatClassLoadsForWecom(arr){
   let restored=[];try{restored=JSON.parse(localStorage.getItem(draftKey)||'[]');}catch(e){}
   if(Array.isArray(restored)&&restored.length) restored.forEach(d=>add(d)); else add({});
   document.getElementById('addClassLoad').addEventListener('click',()=>add({}));
+  const oldSubmitCL=submitData;
+  submitData=async function(payload){
+    const r=await oldSubmitCL(payload);
+    try{localStorage.removeItem(draftKey);}catch(e){}
+    list.innerHTML='';
+    add({});
+    return r;
+  };
 })();
 </script>
 <script src="/footer.js"></script>
