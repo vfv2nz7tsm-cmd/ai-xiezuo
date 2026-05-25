@@ -412,6 +412,8 @@ input[type=number] {
   color: oklch(40% 0.13 75);
   border: 1px solid color-mix(in oklch, var(--warning) 26%, transparent);
 }
+#prefillBar.show{display:block;}
+.prefilled-flash{background:#fef3c7 !important;transition:background-color .8s;}
 
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @keyframes pop { from { transform: scale(0.7); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
@@ -432,6 +434,11 @@ input[type=number] {
 <div class="toast success" id="successToast"></div>
 <main class="wrap">
     <div class="offline-bar" id="offlineBar">网络已断开，草稿会保存在本机，恢复网络后再提交。</div>
+    <div class="draft-bar" id="prefillBar" style="background:#fef3c7;color:#92400e;display:none;">
+      📌 检测到该教练上次提交，可一键带入重点学员延续观察 + 班级饱和度。
+      <button type="button" id="doPrefill" style="margin-left:8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;">恢复昨日延续项</button>
+      <button type="button" id="dismissPrefill" style="margin-left:6px;background:transparent;color:#92400e;border:none;cursor:pointer;">忽略</button>
+    </div>
     <div class="draft-bar" id="draftBar">已恢复本地草稿。</div>
     <section class="hero">
         <div class="avatar" id="avatar">教</div>
@@ -505,6 +512,7 @@ input[type=number] {
     </section>
 </main>
 <div class="modal" id="confirmModal"><div class="modal-card"><h3>确认提交日报</h3><div id="confirmSummary" style="margin-top:12px;line-height:1.7;color:#31533c;"></div><div class="modal-actions"><button class="btn" style="background:#6b776f" id="cancelConfirm">返回修改</button><button class="btn btn-main" id="confirmSubmit">确认提交</button></div></div></div>
+<div class="modal" id="warnModal"><div class="modal-card"><h3 style="color:#b45309;">⚠ 提交前请确认</h3><div id="warnList" style="margin-top:10px;"></div><div class="modal-actions"><button class="btn" style="background:#6b776f" id="cancelWarn">我去改改</button><button class="btn" style="background:#f59e0b;color:#fff;" id="confirmWarn">仍要提交</button></div></div></div>
 <div class="success-layer" id="successLayer"><div class="checkmark">✓</div></div>
 
 <script>
@@ -707,6 +715,7 @@ $('submitBtn').addEventListener('click', async () => {
     submitData = async function(payload) {
         const result = await oldSubmitData(payload);
         localStorage.removeItem(draftKey);
+        try{localStorage.setItem(`coach_last_${payload.campus}_${payload.name}`,JSON.stringify(payload));}catch(e){}
         $('successLayer').classList.add('show');
         setTimeout(() => $('successLayer').classList.remove('show'), 1500);
         return result;
@@ -715,6 +724,64 @@ $('submitBtn').addEventListener('click', async () => {
     function saveDraft(){ const data={}; fields.forEach(el => data[el.id]=el.value); localStorage.setItem(draftKey, JSON.stringify(data)); }
     function restoreDraft(){ try{ const data=JSON.parse(localStorage.getItem(draftKey)||'{}'); Object.entries(data).forEach(([id,v])=>{ if($(id)) $(id).value=v; }); if(Object.keys(data).length) $('draftBar').classList.add('show'); }catch(e){} }
     function validateField(el){ const box=el.closest('.field'); if(!box) return true; box.classList.remove('invalid'); const old=box.querySelector('.field-error'); if(old) old.remove(); let msg=''; if(el.closest('.field')?.textContent.includes('*') && !el.value) msg='这是必填项'; if(el.type==='number' && Number(el.value)<0) msg='不能为负数'; if(msg){ box.classList.add('invalid'); box.insertAdjacentHTML('beforeend',`<div class="field-error">${msg}</div>`); return false; } return true; }
+    function softCheck(p){
+        const w=[];
+        if(p.trial_convert>p.trial_count){
+            w.push(`体验转化 ${p.trial_convert} 人 大于 体验人数 ${p.trial_count} 人`);
+        }
+        if(p.lessons===0 && p.consume_amt>0){
+            w.push(`上课 0 节但消课 ${p.consume_amt} 元`);
+        }
+        if(p.refund_count>0 && !p.attendance_issue){
+            w.push(`退款 ${p.refund_count} 人但出勤异常说明为空`);
+        }
+        return w;
+    }
+    function showWarn(warnings, onConfirm){
+        $('warnList').innerHTML=warnings.map(w=>`<div style="border-left:3px solid #f59e0b;background:#fffbeb;padding:8px 12px;margin-bottom:6px;border-radius:4px;font-size:13.5px;">• ${w}</div>`).join('');
+        $('warnModal').classList.add('show');
+        $('cancelWarn').onclick=()=>{$('warnModal').classList.remove('show')};
+        $('confirmWarn').onclick=()=>{$('warnModal').classList.remove('show');onConfirm()};
+    }
+    function flashField(id){const el=$(id);if(!el)return;const box=el.closest('.field')||el;box.classList.add('prefilled-flash');setTimeout(()=>box.classList.remove('prefilled-flash'),2000);}
+    function loadLastSnapshot(campus,name){
+        if(!campus||!name) return null;
+        try{const s=JSON.parse(localStorage.getItem(`coach_last_${campus}_${name}`)||'null');return s&&s.date?s:null;}catch(e){return null;}
+    }
+    function showPrefillBar(snap){
+        if(!snap||!snap.date) return;
+        $('doPrefill').dataset.snap=JSON.stringify(snap);
+        const dt=snap.date.slice(5).replace('-','/');
+        $('prefillBar').firstChild.textContent=`📌 检测到 ${dt} 该教练上次提交，可一键带入重点学员延续观察 + 班级饱和度。`;
+        $('prefillBar').classList.add('show');
+    }
+    function hidePrefillBar(){$('prefillBar').classList.remove('show');}
+    function applyPrefill(snap){
+        const KIND_KEEP={action:1,parent:1,safety:1};
+        const carryFocus=(Array.isArray(snap.focus_students)?snap.focus_students:[])
+            .filter(s=>KIND_KEEP[s.kind])
+            .map(s=>({...s,detail:`[继续观察] ${String(s.detail||'').replace(/^(\[继续观察\]\s*)+/,'')}`}));
+        if(carryFocus.length && typeof window._addFocusStudent==='function'){
+            carryFocus.forEach(s=>window._addFocusStudent(s));
+        }
+        const carryLoads=(Array.isArray(snap.class_loads)?snap.class_loads:[])
+            .map(c=>({...c,remark:`[昨日:${c.saturation}] ${String(c.remark||'').replace(/^(\[昨日:[^\]]*\]\s*)+/,'')}`.trim()}));
+        if(carryLoads.length && typeof window._addClassLoad==='function'){
+            const list=document.getElementById('classLoadsList');
+            if(list && list.children.length===1){
+                const onlyRow=list.firstElementChild;
+                const cn=onlyRow && onlyRow.querySelector('[data-k="class_name"]');
+                if(cn && !cn.value) list.innerHTML='';
+            }
+            carryLoads.forEach(d=>window._addClassLoad(d));
+        }
+        hidePrefillBar();
+    }
+    function checkPrefill(){
+        const c=val('campus'),n=val('name');
+        const snap=loadLastSnapshot(c,n);
+        if(snap) showPrefillBar(snap); else hidePrefillBar();
+    }
     function updateGreeting(){ const h=new Date().getHours(); const n=val('name'); const hello=h<11?'早上好':h<18?'下午好':'晚上好'; $('greeting').textContent=n?`${hello}，${n}教练`:'教练训练日报'; $('avatar').textContent=(n||'教').slice(0,1); }
     function autoHours(){ if(num('consumeHours')===0 && num('lessons')>0) $('consumeHours').value=(num('lessons')*1.5).toFixed(1); updateGoal(); }
     fields.forEach((el,idx)=>{ el.addEventListener('input',()=>{ saveDraftSoon(); validateField(el); if(el.tagName==='TEXTAREA'){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,150)+'px'; } }); el.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') $('submitBtn').click(); else if(e.key==='Enter'&&el.tagName!=='TEXTAREA'){ e.preventDefault(); (fields[idx+1]||$('submitBtn')).focus(); } }); });
@@ -722,7 +789,27 @@ $('submitBtn').addEventListener('click', async () => {
     $('lessons').addEventListener('input', autoHours);
     $('confirmSubmit').addEventListener('click',()=>{ confirmedSubmit=true; $('confirmModal').classList.remove('show'); $('submitBtn').click(); setTimeout(()=>confirmedSubmit=false,0); });
     $('cancelConfirm').addEventListener('click',()=>$('confirmModal').classList.remove('show'));
-    $('submitBtn').addEventListener('click',e=>{ if(confirmedSubmit) return; const payload=buildPayload(); const err=validate(payload); fields.forEach(validateField); if(err) return; e.preventDefault(); e.stopImmediatePropagation(); $('confirmSummary').innerHTML=`${payload.campus}｜${payload.name}<br>上课 ${payload.lessons} 节，消课 ${payload.consume_amt} 元 / ${payload.consume_hours} 课时<br>新签 ${payload.new_sign} 元，续费 ${payload.renew_revenue} 元<br>重点学员 ${payload.focus_students.length} 条`; $('confirmModal').classList.add('show'); }, true);
+    $('campus').addEventListener('change',checkPrefill);
+    $('name').addEventListener('change',checkPrefill);
+    $('doPrefill').addEventListener('click',()=>{
+        try{const snap=JSON.parse($('doPrefill').dataset.snap||'{}');applyPrefill(snap);}catch(e){hidePrefillBar();}
+    });
+    $('dismissPrefill').addEventListener('click',hidePrefillBar);
+    $('submitBtn').addEventListener('click',e=>{
+        if(confirmedSubmit) return;
+        const payload=buildPayload();
+        const err=validate(payload);
+        fields.forEach(validateField);
+        if(err) return;
+        e.preventDefault();e.stopImmediatePropagation();
+        const _showConfirm=()=>{
+            $('confirmSummary').innerHTML=`${payload.campus}｜${payload.name}<br>上课 ${payload.lessons} 节，消课 ${payload.consume_amt} 元 / ${payload.consume_hours} 课时<br>新签 ${payload.new_sign} 元，续费 ${payload.renew_revenue} 元<br>重点学员 ${payload.focus_students.length} 条 / 班级饱和度 ${(payload.class_loads||[]).length} 条`;
+            $('confirmModal').classList.add('show');
+        };
+        const _warns=softCheck(payload);
+        if(_warns.length){showWarn(_warns,_showConfirm);return;}
+        _showConfirm();
+    },true);
     window.addEventListener('online',()=>$('offlineBar').classList.remove('show'));
     window.addEventListener('offline',()=>$('offlineBar').classList.add('show'));
     restoreDraft(); setInterval(saveDraft,30000); updateGreeting();
@@ -799,6 +886,7 @@ function formatFocusForWecom(arr){
         return r;
     };
     restoreFocusDraft();
+    window._addFocusStudent=add;
 })();
 const SATURATION=['满班','正常','偏空','需调班','超员需分班'];
 const ADVICE=['扩班','拼班','补教练','暂不动','其他'];
@@ -843,6 +931,7 @@ function formatClassLoadsForWecom(arr){
   }
   let restored=[];try{restored=JSON.parse(localStorage.getItem(draftKey)||'[]');}catch(e){}
   if(Array.isArray(restored)&&restored.length) restored.forEach(d=>add(d)); else add({});
+  window._addClassLoad=add;
   document.getElementById('addClassLoad').addEventListener('click',()=>add({}));
   const oldSubmitCL=submitData;
   submitData=async function(payload){
