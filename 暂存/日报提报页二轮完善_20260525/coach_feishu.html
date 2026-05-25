@@ -479,6 +479,11 @@ input[type=number] {
                 <div id="focusStudentsList" style="display:flex;flex-direction:column;gap:10px;"></div>
                 <button type="button" id="addFocusStudent" class="btn" style="margin-top:8px;background:var(--surface);color:var(--brand);border:1px dashed var(--brand);font-weight:500;font-size:13px;width:100%;">+ 加一条</button>
             </div>
+            <div class="field" id="classLoadsBlock">
+                <label>班级饱和度 <span style="color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px;">建议至少填 1 条今日重点关注的班</span></label>
+                <div id="classLoadsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <button type="button" id="addClassLoad" class="btn" style="margin-top:8px;background:var(--surface);color:var(--brand);border:1px dashed var(--brand);font-weight:500;font-size:13px;width:100%;">+ 加一条</button>
+            </div>
         </div>
 
         <div class="section">
@@ -614,6 +619,7 @@ function buildPayload(force = false) {
         parent_feedback: '',
         attendance_issue: val('attendanceIssue'),
         focus_students: collectFocusStudents(),
+        class_loads: collectClassLoads(),
         tomorrow_plan: val('tomorrowPlan'),
         refund_amount: num('refundAmount'),
         refund_count: num('refundCount'),
@@ -636,6 +642,7 @@ function buildText(p) {
 招生：新签${p.new_sign}元｜续费${p.renew_revenue}元｜月卡${p.new_cards}张｜体验${p.trial_count}人｜转化${p.trial_convert}人｜转介绍${p.referral}人
 训练复盘：${p.training_quality || '无'}
 重点学员：${formatFocusForWecom(p.focus_students)}
+班级饱和度：${formatClassLoadsForWecom(p.class_loads)}
 明日动作：${p.tomorrow_plan || '无'}
 备注：${p.remark || '无'}`;
 }
@@ -792,6 +799,51 @@ function formatFocusForWecom(arr){
         return r;
     };
     restoreFocusDraft();
+})();
+const SATURATION=['满班','正常','偏空','需调班','超员需分班'];
+const ADVICE=['扩班','拼班','补教练','暂不动','其他'];
+function collectClassLoads(){
+  return Array.from(document.querySelectorAll('#classLoadsList .cls-row')).map(r=>({
+    class_name:(r.querySelector('[data-k="class_name"]')?.value||'').trim(),
+    saturation:(r.querySelector('[data-k="saturation"]')?.value||'').trim(),
+    advice:(r.querySelector('[data-k="advice"]')?.value||'').trim(),
+    remark:(r.querySelector('[data-k="remark"]')?.value||'').trim(),
+  })).filter(x=>x.class_name);
+}
+function formatClassLoadsForWecom(arr){
+  if(!arr||!arr.length) return '无';
+  return arr.map(c=>`${c.class_name}[${c.saturation}${c.advice?`→${c.advice}`:''}]`).join('｜');
+}
+(function renderClassLoads(){
+  const list=document.getElementById('classLoadsList');if(!list)return;
+  const dateKey=localDate();
+  const draftKey=`coach_class_loads_${dateKey}`;
+  function rowHTML(data){
+    data=data||{};
+    const satOpts=['<option value="">饱和度</option>'].concat(SATURATION.map(s=>`<option value="${s}"${data.saturation===s?' selected':''}>${s}</option>`)).join('');
+    const advOpts=['<option value="">建议（可选）</option>'].concat(ADVICE.map(a=>`<option value="${a}"${data.advice===a?' selected':''}>${a}</option>`)).join('');
+    const escAttr=s=>String(s||'').replace(/"/g,'&quot;');
+    return `<div class="cls-row" style="border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:10px;background:var(--surface,#fafafa);">
+      <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;">
+        <input type="text" data-k="class_name" placeholder="班级名（例：吴忠 U8 周二班）" value="${escAttr(data.class_name)}" style="font-size:13.5px;padding:9px 11px;grid-column:1/-1;border:1px solid var(--line,#d1d5db);border-radius:6px;">
+        <select data-k="saturation" style="font-size:13.5px;padding:9px 10px;border:1px solid var(--line,#d1d5db);border-radius:6px;">${satOpts}</select>
+        <select data-k="advice" style="font-size:13.5px;padding:9px 10px;border:1px solid var(--line,#d1d5db);border-radius:6px;">${advOpts}</select>
+        <input type="text" data-k="remark" placeholder="备注（可选）" value="${escAttr(data.remark)}" style="font-size:13.5px;padding:9px 11px;grid-column:1/-1;border:1px solid var(--line,#d1d5db);border-radius:6px;">
+      </div>
+      <div style="margin-top:6px;text-align:right;"><button type="button" class="cls-del" style="background:transparent;border:none;color:#b91c1c;cursor:pointer;font-size:12.5px;">删除</button></div>
+    </div>`;
+  }
+  function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify(collectClassLoads()));}catch(e){}}
+  function add(data){
+    list.insertAdjacentHTML('beforeend',rowHTML(data));
+    const row=list.lastElementChild;
+    row.querySelector('.cls-del').addEventListener('click',()=>{row.remove();saveDraft();});
+    row.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',saveDraft));
+    row.querySelectorAll('select').forEach(el=>el.addEventListener('change',saveDraft));
+  }
+  let restored=[];try{restored=JSON.parse(localStorage.getItem(draftKey)||'[]');}catch(e){}
+  if(Array.isArray(restored)&&restored.length) restored.forEach(d=>add(d)); else add({});
+  document.getElementById('addClassLoad').addEventListener('click',()=>add({}));
 })();
 </script>
 <script src="/footer.js"></script>
