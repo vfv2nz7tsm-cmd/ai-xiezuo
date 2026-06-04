@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Principal Operational Report</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "surface-container-high": "#e9e7eb",
+                        "primary-fixed": "#d8e2ff",
+                        "on-primary-fixed-variant": "#364768",
+                        "background": "#fbf8fc",
+                        "on-primary-container": "#8293b8",
+                        "on-surface": "#1b1b1e",
+                        "on-secondary-container": "#626567",
+                        "primary-container": "#1a2b4b",
+                        "tertiary": "#231400",
+                        "on-tertiary-fixed-variant": "#5d4217",
+                        "surface-container": "#efedf0",
+                        "secondary-fixed": "#e0e3e5",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "surface-container-low": "#f5f3f6",
+                        "on-tertiary": "#ffffff",
+                        "inverse-surface": "#303033",
+                        "tertiary-fixed-dim": "#e8c08a",
+                        "primary": "#031635",
+                        "on-primary": "#ffffff",
+                        "surface-tint": "#4e5e81",
+                        "on-primary-fixed": "#081b3a",
+                        "secondary": "#5c5f61",
+                        "outline-variant": "#c5c6cf",
+                        "on-secondary-fixed": "#191c1e",
+                        "secondary-container": "#e0e3e5",
+                        "surface-variant": "#e4e2e5",
+                        "on-tertiary-container": "#b08d5b",
+                        "tertiary-fixed": "#ffddb1",
+                        "surface-dim": "#dbd9dc",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#b6c6ef",
+                        "surface-bright": "#fbf8fc",
+                        "inverse-primary": "#b6c6ef",
+                        "outline": "#75777f",
+                        "surface": "#fbf8fc",
+                        "on-background": "#1b1b1e",
+                        "surface-container-highest": "#e4e2e5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#44474e",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#3e2700",
+                        "inverse-on-surface": "#f2f0f3",
+                        "on-tertiary-fixed": "#291800"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "safe-bottom": "env(safe-area-inset-bottom)",
+                        "safe-top": "env(safe-area-inset-top)"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter", "sans-serif"],
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .metric-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest border-b border-outline-variant shadow-sm px-4 py-3 flex justify-between items-center h-[60px]" style="padding-top: max(0.75rem, env(safe-area-inset-top));">
+<button class="text-on-surface-variant hover:bg-surface-container-low transition-colors p-2 rounded-full active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<div class="flex-1 flex justify-center items-center">
+<img alt="Company Logo" class="h-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGRSvjK_3L3hFFG5tfwKkQUm9XEgyArCCbvWs-SxZhjvUiEkBidQgQ9yqZCIg2xARk8cC1oeOZNT1HUU44hg1nkQ8IHzEe56MKwTixQmIF4MJ_VPnrKwH2MIChDR8uilQN_jgb1qk6A3Nvf8ZknjMrVU7tdWFEInXX3d5bxVwBpXGymcSqlOk41hhTnSYG-RWdT9ayQV-6Ha9cMs4oOE1SWy2pkVGQKFfQQoY_Q03lrd3jxGvd-RcNp9BOlQJ0X5EW2iIKdwxqe5I7"/>
+</div>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-primary-container transition-colors active:scale-95 shadow-sm">
+            提交
+        </button>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-[76px] px-4 pb-24 space-y-5 max-w-md mx-auto">
+<!-- Header Section -->
+<div class="mb-6">
+<h1 class="text-2xl font-bold text-primary tracking-tight">校长营运日报</h1>
+<p class="text-on-surface-variant text-sm mt-1">2023年10月24日 · 营运数据汇总</p>
+</div>
+<!-- Section 1: Base Info -->
+<section class="glass-card rounded-xl p-4 space-y-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<h2 class="text-base font-semibold text-primary">基础信息</h2>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1">校区</label>
+<div class="bg-surface-container-low px-3 py-2 rounded-lg text-sm font-medium border border-outline-variant">
+                        朝阳第一分校
+                    </div>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1">校长姓名</label>
+<div class="bg-surface-container-low px-3 py-2 rounded-lg text-sm font-medium border border-outline-variant">
+                        张三
+                    </div>
+</div>
+</div>
+</section>
+<!-- Section 2: Core Metrics (Bento Grid) -->
+<section class="space-y-3">
+<div class="flex items-center gap-2 px-1">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+<h2 class="text-base font-semibold text-primary">核心业务指标</h2>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- Metric: Revenue -->
+<div class="metric-card rounded-xl p-3 flex flex-col justify-between h-28 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 text-primary">
+<span class="material-symbols-outlined text-4xl">payments</span>
+</div>
+<span class="text-xs font-medium text-on-surface-variant relative z-10">今日整体营收</span>
+<div class="relative z-10">
+<span class="text-2xl font-bold text-primary tracking-tight">¥45,200</span>
+<div class="flex items-center text-[#10B981] text-[10px] mt-1 font-medium">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span>12% 较昨日</span>
+</div>
+</div>
+</div>
+<!-- Metric: Consumption -->
+<div class="metric-card rounded-xl p-3 flex flex-col justify-between h-28 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 text-primary">
+<span class="material-symbols-outlined text-4xl">trending_up</span>
+</div>
+<span class="text-xs font-medium text-on-surface-variant relative z-10">今日耗课金额</span>
+<div class="relative z-10">
+<span class="text-2xl font-bold text-primary tracking-tight">¥12,800</span>
+<div class="flex items-center text-[#10B981] text-[10px] mt-1 font-medium">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span>5% 较昨日</span>
+</div>
+</div>
+</div>
+<!-- Metric: New Signups -->
+<div class="metric-card rounded-xl p-3 flex flex-col justify-between h-24">
+<div class="flex justify-between items-start">
+<span class="text-xs font-medium text-on-surface-variant">新增报名</span>
+<span class="material-symbols-outlined text-sm text-primary">person_add</span>
+</div>
+<div>
+<span class="text-xl font-bold text-primary">8 <span class="text-xs font-normal text-on-surface-variant">人</span></span>
+</div>
+</div>
+<!-- Metric: Renewals -->
+<div class="metric-card rounded-xl p-3 flex flex-col justify-between h-24">
+<div class="flex justify-between items-start">
+<span class="text-xs font-medium text-on-surface-variant">续费单数</span>
+<span class="material-symbols-outlined text-sm text-primary">autorenew</span>
+</div>
+<div>
+<span class="text-xl font-bold text-primary">12 <span class="text-xs font-normal text-on-surface-variant">单</span></span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Team & Attendance -->
+<section class="glass-card rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between border-b border-surface-container-highest pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">groups</span>
+<h2 class="text-base font-semibold text-primary">团队出勤与状态</h2>
+</div>
+<span class="bg-surface-container-low text-primary text-[10px] px-2 py-1 rounded-full font-semibold border border-outline-variant">正常</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<div class="text-center flex-1">
+<div class="text-xl font-bold text-primary">24</div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-wider mt-1">在岗人数</div>
+</div>
+<div class="w-[1px] h-8 bg-surface-container-highest mx-2"></div>
+<div class="text-center flex-1">
+<div class="text-xl font-bold text-[#F59E0B]">2</div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-wider mt-1">请假/缺勤</div>
+</div>
+</div>
+<div class="mt-3 bg-surface-container-low p-3 rounded-lg border border-outline-variant">
+<label class="block text-xs font-medium text-on-surface-variant mb-1">团队异常情况记录</label>
+<textarea class="w-full bg-transparent text-sm border-none focus:ring-0 p-0 text-on-surface placeholder:text-outline-variant resize-none h-10" placeholder="无异常情况..."></textarea>
+</div>
+</section>
+<!-- Section 4: Risk & Safety -->
+<section class="glass-card rounded-xl p-4 border-l-4 border-l-[#EF4444]">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-[#EF4444]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<h2 class="text-base font-semibold text-on-surface">风险与安全监控</h2>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">currency_exchange</span>
+<span class="text-sm font-medium text-on-surface-variant">今日退费金额</span>
+</div>
+<span class="text-sm font-bold text-on-surface">¥0.00</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">report_problem</span>
+<span class="text-sm font-medium text-on-surface-variant">客诉件数</span>
+</div>
+<span class="text-sm font-bold text-[#F59E0B]">1 <span class="text-[10px] font-normal ml-1">件</span></span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">health_and_safety</span>
+<span class="text-sm font-medium text-on-surface-variant">安全事故记录</span>
+</div>
+<span class="text-sm font-bold text-[#10B981]">无异常</span>
+</div>
+</div>
+</section>
+<!-- Section 5: Review & Tomorrow -->
+<section class="glass-card rounded-xl p-4 space-y-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<h2 class="text-base font-semibold text-primary">复盘与规划</h2>
+</div>
+<div>
+<label class="block text-sm font-medium text-primary mb-2 flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+                    今日复盘总结
+                </label>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+<textarea class="w-full bg-transparent border-none text-sm p-0 focus:ring-0 resize-none h-20 text-on-surface placeholder:text-outline-variant" placeholder="输入今日工作复盘..."></textarea>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-primary mb-2 flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-[#F59E0B] rounded-full"></span>
+                    明日必做三件事 (Top 3)
+                </label>
+<div class="space-y-2">
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<span class="text-xs font-bold text-primary-container bg-primary-fixed px-1.5 py-0.5 rounded mt-0.5">1</span>
+<input class="flex-1 bg-transparent border-none text-sm p-0 focus:ring-0 text-on-surface placeholder:text-outline-variant" placeholder="首要任务..." type="text"/>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<span class="text-xs font-bold text-primary-container bg-primary-fixed px-1.5 py-0.5 rounded mt-0.5">2</span>
+<input class="flex-1 bg-transparent border-none text-sm p-0 focus:ring-0 text-on-surface placeholder:text-outline-variant" placeholder="次要任务..." type="text"/>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg border border-outline-variant">
+<span class="text-xs font-bold text-primary-container bg-primary-fixed px-1.5 py-0.5 rounded mt-0.5">3</span>
+<input class="flex-1 bg-transparent border-none text-sm p-0 focus:ring-0 text-on-surface placeholder:text-outline-variant" placeholder="第三任务..." type="text"/>
+</div>
+</div>
+</div>
+</section>
+<div class="text-center pt-4 pb-2">
+<p class="text-[10px] text-outline-variant uppercase tracking-wider">Luminous Enterprise System</p>
+</div>
+</main>
+<!-- BottomNavBar (Hidden on this transactional/form page as per instructions) -->
+<!-- Suppressed navigation shell to prioritize the content canvas for form submission -->
+</body></html>

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配置中心 · 鲸锐</title>
+<style>
+  /* ============================================
+     鲸锐日报系统 · 共享样式 v2 (Executive Slate)
+     ============================================ */
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --gold:         #b27a1f;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  input, select, textarea { -webkit-appearance: none; appearance: none; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 2.5vw, 28px) 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .page-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+  .page-head .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+    white-space: nowrap; min-height: 34px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 13px; height: 13px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { border-color: var(--brand-3); color: var(--brand); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-2); }
+  .btn-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { padding: 4px 10px; min-height: 28px; font-size: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  /* ── Stats strip ─── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .stat-cell .stat-label {
+    font-size: 11.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+  .stat-cell .stat-value {
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink); line-height: 1.1;
+  }
+  .stat-cell .stat-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── Status banner ─── */
+  .status-banner {
+    padding: 11px 14px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    display: none;
+  }
+  .status-banner.show { display: block; }
+  .status-banner.ok { color: var(--success); background: var(--success-soft); border: 1px solid #cee5d8; }
+  .status-banner.bad { color: var(--danger); background: var(--danger-soft); border: 1px solid #f0c6c2; }
+
+  /* ── Tab nav ─── */
+  .tabs {
+    display: flex; gap: 4px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    width: fit-content;
+    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 1px 0 var(--bg);
+  }
+  .tabs button {
+    background: transparent;
+    border: 0;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background 0.12s, color 0.12s;
+    min-height: 32px;
+  }
+  .tabs button:hover { color: var(--brand); }
+  .tabs button.active {
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  /* ── Panel ─── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Filter row ─── */
+  .filters {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px; align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 7px 10px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); font-size: 13px;
+    background: var(--surface); color: var(--ink);
+    min-height: 34px; min-width: 140px;
+  }
+  .filters input[type="search"] { min-width: 200px; }
+  .filters select:focus, .filters input:focus {
+    outline: none; border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .filters .field-inline {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 12px;
+  }
+  .filters .field-inline input {
+    min-width: 140px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Tables ─── */
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-2);
+    text-align: left; vertical-align: middle;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 500; color: var(--muted);
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  td input, td select {
+    width: 100%; min-width: 96px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    min-height: 32px;
+  }
+  td input:focus, td select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 2px rgba(74, 108, 149, 0.14);
+  }
+  td input[type="number"] {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .table-wrap {
+    overflow: auto;
+    border-radius: var(--radius);
+  }
+
+  /* ── Advanced JSON editor ─── */
+  .advanced textarea {
+    width: 100%; min-height: 520px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 12.5px var(--font-mono);
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .advanced textarea:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+    background: var(--surface);
+  }
+
+  /* ── Misc ─── */
+  .live-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 12px;
+  }
+  .live-status .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ── Dialog ─── */
+  dialog#moveStaffDialog {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: 0 24px 60px rgba(15, 22, 34, 0.18);
+    color: var(--ink);
+    font-family: inherit;
+    width: min(440px, calc(100vw - 32px));
+    max-width: 440px;
+  }
+  dialog#moveStaffDialog::backdrop {
+    background: rgba(15, 22, 34, 0.36);
+    backdrop-filter: blur(2px);
+  }
+  .dlg-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dlg-head h3 {
+    font-size: 15px; font-weight: 600; color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .dlg-head .desc { color: var(--muted); font-size: 12.5px; }
+  .dlg-body {
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .dlg-row {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dlg-row label {
+    font-size: 11.5px; color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .dlg-row .val {
+    font-size: 14px; color: var(--ink); font-weight: 500;
+  }
+  .dlg-row select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .dlg-row select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .dlg-foot {
+    padding: 12px 20px 16px;
+    display: flex; justify-content: flex-end; gap: 8px;
+    border-top: 1px solid var(--line-2);
+    background: var(--surface-2);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .empty {
+    text-align: center; padding: 24px;
+    color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+
+  /* 已离职行视觉标记 */
+  tbody tr.staff-left td {
+    background: var(--surface-2);
+  }
+  tbody tr.staff-left input,
+  tbody tr.staff-left select {
+    color: var(--muted);
+  }
+  tbody tr.staff-left .staff-name-input {
+    text-decoration: line-through;
+    text-decoration-color: var(--muted-2);
+  }
+  .left-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 500;
+    color: var(--muted); background: var(--surface);
+    border: 1px solid var(--line);
+    margin-left: 6px;
+  }
+
+  /* ── Responsive ─── */
+  @media (max-width: 1180px) {
+    .page { padding: 18px 18px 60px; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .page { padding: 14px 14px 60px; gap: 12px; }
+    .page-head { flex-direction: column; gap: 12px; align-items: stretch; }
+    .page-head h1 { font-size: 19px; }
+    .head-actions { width: 100%; flex-wrap: wrap; }
+    .card { padding: 14px; border-radius: var(--radius); }
+    .card-header { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .stat-cell { padding: 12px 14px; }
+    .stat-cell .stat-value { font-size: 22px; }
+    .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    .tabs button { flex-shrink: 0; }
+    .filters { gap: 8px; }
+    .filters select, .filters input { min-width: 120px; flex: 1; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+    td input, td select { font-size: 12px; min-width: 80px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 12px 60px; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .stat-cell .stat-value { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <h1>鲸锐日报配置中心</h1>
+      <p class="sub">校区 · 人员 · 校区目标 · 个人目标 — 保存后立即生效，并写入审计日志</p>
+    </div>
+    <div class="head-actions">
+      <span class="live-status" id="liveStatus"><span class="dot"></span><span id="liveStatusText">就绪</span></span>
+      <button class="btn btn-ghost" id="reloadBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/></svg>
+        重新加载
+      </button>
+      <button class="btn btn-accent" id="saveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        保存配置
+      </button>
+    </div>
+  </header>
+
+  <!-- Stats strip -->
+  <section class="stats-strip">
+    <div class="stat-cell"><div class="stat-label">校区</div><div class="stat-value" id="campusCount">—</div><div class="stat-sub">含已停用</div></div>
+    <div class="stat-cell"><div class="stat-label">人员</div><div class="stat-value" id="staffCount">—</div><div class="stat-sub">所有岗位</div></div>
+    <div class="stat-cell"><div class="stat-label">校区目标</div><div class="stat-value" id="campusTargetCount">—</div><div class="stat-sub">已配置校区数</div></div>
+    <div class="stat-cell"><div class="stat-label">个人目标</div><div class="stat-value" id="personalTargetCount">—</div><div class="stat-sub">所有人员合计</div></div>
+  </section>
+
+  <div id="status" class="status-banner"></div>
+
+  <!-- Tab nav -->
+  <nav class="tabs">
+    <button class="active" data-panel="campuses" type="button">校区</button>
+    <button data-panel="staff" type="button">人员</button>
+    <button data-panel="campusTargets" type="button">校区目标</button>
+    <button data-panel="personalTargets" type="button">个人目标</button>
+    <button data-panel="advanced" type="button">高级 JSON</button>
+    <button data-panel="issues" type="button">数据问题</button>
+  </nav>
+
+  <!-- 校区 -->
+  <section class="card panel active" id="panel-campuses">
+    <div class="card-header">
+      <div>
+        <h2>校区配置</h2>
+        <p class="desc">校区名称、校长、排序和启用状态。别名用于兼容"12 小 / 中海"等历史叫法</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="addCampusBtn" type="button">+ 新增校区</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>校区名称</th><th>校长</th><th style="width:90px;">排序</th>
+            <th style="width:110px;">状态</th><th>别名（逗号分隔）</th>
+            <th style="width:88px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="campusRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 人员 -->
+  <section class="card panel" id="panel-staff">
+    <div class="card-header">
+      <div>
+        <h2>人员配置</h2>
+        <p class="desc">配置人员所属校区、岗位、角色、是否需要填报。停用后不会出现在填报姓名下拉</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="addStaffBtn" type="button">+ 新增人员</button>
+    </div>
+    <div class="filters">
+      <select id="staffCampusFilter"></select>
+      <input id="staffSearch" type="search" placeholder="搜索姓名 / 岗位 / 角色">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>校区</th><th>姓名</th><th>岗位</th><th>角色</th>
+            <th style="width:110px;">状态</th><th style="width:110px;">需填报</th>
+            <th>主管</th><th style="width:240px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="staffRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 校区目标 -->
+  <section class="card panel" id="panel-campusTargets">
+    <div class="card-header">
+      <div>
+        <h2>校区目标</h2>
+        <p class="desc">单位沿用当前系统口径：万元。汇总页会自动换算为元</p>
+      </div>
+      <div class="filters" style="margin-bottom:0;">
+        <span class="field-inline">
+          目标月份
+          <input id="targetMonth" type="text" placeholder="2026-05" style="min-width:140px;">
+        </span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>校区</th>
+            <th class="num" style="width:130px;">营收目标（万）</th>
+            <th class="num" style="width:130px;">消课目标（万）</th>
+            <th class="num" style="width:120px;">新卡目标（个）</th>
+            <th class="num" style="width:140px;">新签收入目标（万）</th>
+          </tr>
+        </thead>
+        <tbody id="campusTargetRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 个人目标 -->
+  <section class="card panel" id="panel-personalTargets">
+    <div class="card-header">
+      <div>
+        <h2>个人目标</h2>
+        <p class="desc">按人员配置生成，可手动调整营收、消课和到访目标</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="addPersonalBtn" type="button">+ 新增个人目标</button>
+    </div>
+    <div class="filters">
+      <select id="personalCampusFilter"></select>
+      <input id="personalSearch" type="search" placeholder="搜索姓名 / 角色">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>校区</th><th>姓名</th><th>角色</th>
+            <th class="num" style="width:130px;">营收目标（万）</th>
+            <th class="num" style="width:130px;">消课目标（万）</th>
+            <th class="num" style="width:120px;">到访目标（次）</th>
+            <th style="width:88px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="personalTargetRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 高级 JSON -->
+  <section class="card panel" id="panel-issues">
+    <div class="card-header">
+      <div>
+        <h2>数据质量问题</h2>
+        <p class="desc">非缺报的 open 问题，可手动关闭已核实的条目</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="issuesRefreshBtn" type="button">刷新</button>
+    </div>
+    <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+      <table id="issuesTable" style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap;">级别</th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">日期</th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">校区</th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">人员</th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">问题</th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);"></th>
+          </tr>
+        </thead>
+        <tbody id="issuesBody"><tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted);">加载中...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card panel advanced" id="panel-advanced">
+    <div class="card-header">
+      <div>
+        <h2>高级 JSON</h2>
+        <p class="desc">仅用于批量复制和排查。日常请优先使用上面的表格</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="jsonApplyBtn" type="button">从 JSON 应用到表格</button>
+    </div>
+    <textarea id="editor" spellcheck="false" placeholder="加载中..."></textarea>
+  </section>
+
+</div>
+
+<!-- 转校区弹窗 -->
+<dialog id="moveStaffDialog">
+  <div class="dlg-head">
+    <h3>转校区</h3>
+    <div class="desc">把人员从当前校区调动到目标校区，保存后下次填报姓名下拉立即生效</div>
+  </div>
+  <div class="dlg-body">
+    <div class="dlg-row">
+      <label>姓名 / 岗位</label>
+      <div class="val" id="moveStaffName">—</div>
+    </div>
+    <div class="dlg-row">
+      <label>当前校区</label>
+      <div class="val" id="moveStaffFrom">—</div>
+    </div>
+    <div class="dlg-row">
+      <label>目标校区</label>
+      <select id="moveStaffTo"></select>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-ghost" type="button" id="moveStaffCancel">取消</button>
+    <button class="btn btn-primary" type="button" id="moveStaffConfirm">确认转校区</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const TOKEN = new URLSearchParams(location.search).get('token')
+    || localStorage.getItem('jingrui_report_token')
+    || 'jingrui2026@report';
+  localStorage.setItem('jingrui_report_token', TOKEN);
+  const $ = id => document.getElementById(id);
+  const roleOptions = [
+    ['coach', '教练'], ['consult', '顾问'], ['principal', '校长'],
+    ['ops', '总部运营'], ['staff', '员工'],
+  ];
+  let config = {
+    campuses: [], campus_aliases: {}, roster: {},
+    goals: { target_month: '', campus_targets: {}, personal_goals: {} }
+  };
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function show(msg, bad = false) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = `status-banner show ${bad ? 'bad' : 'ok'}`;
+    setTimeout(() => { el.className = 'status-banner'; }, 4200);
+  }
+  function setLive(t) { $('liveStatusText').textContent = t; }
+  function campuses() { return config.campuses || []; }
+  function campusNames() { return campuses().map(c => c.name).filter(Boolean); }
+  function aliasesFor(name) {
+    return Object.entries(config.campus_aliases || {})
+      .filter(([, v]) => v === name).map(([k]) => k).join('，');
+  }
+  function setAliases(name, value) {
+    const map = { ...(config.campus_aliases || {}) };
+    Object.keys(map).forEach(k => { if (map[k] === name) delete map[k]; });
+    String(value || '').split(/[，,]/).map(x => x.trim()).filter(Boolean)
+      .forEach(alias => { map[alias] = name; });
+    config.campus_aliases = map;
+  }
+  function summarize() {
+    const staffCount = Object.values(config.roster || {})
+      .reduce((sum, arr) => sum + (arr || []).length, 0);
+    const personalCount = Object.values(config.goals?.personal_goals || {})
+      .reduce((sum, obj) => sum + Object.keys(obj || {}).length, 0);
+    $('campusCount').textContent = campusNames().length;
+    $('staffCount').textContent = staffCount;
+    $('campusTargetCount').textContent = Object.keys(config.goals?.campus_targets || {}).length;
+    $('personalTargetCount').textContent = personalCount;
+    $('targetMonth').value = config.goals?.target_month || '';
+    $('editor').value = JSON.stringify(config, null, 2);
+  }
+  function campusSelect(value, oninput) {
+    return `<select ${oninput}>${campusNames().map(c =>
+      `<option ${c === value ? 'selected' : ''}>${esc(c)}</option>`
+    ).join('')}</select>`;
+  }
+  function roleSelect(value, oninput) {
+    return `<select ${oninput}>${roleOptions.map(([v, t]) =>
+      `<option value="${v}" ${v === value ? 'selected' : ''}>${t}</option>`
+    ).join('')}</select>`;
+  }
+  function statusSelect(value, oninput) {
+    const v = value === '停用' ? 'inactive' : (value || 'active');
+    return `<select ${oninput}>
+      <option value="active" ${v === 'active' || v === '正式' ? 'selected' : ''}>启用</option>
+      <option value="inactive" ${v === 'inactive' ? 'selected' : ''}>停用</option>
+    </select>`;
+  }
+  function needReportSelect(value, oninput) {
+    return `<select ${oninput}>
+      <option value="true" ${value !== false ? 'selected' : ''}>需要</option>
+      <option value="false" ${value === false ? 'selected' : ''}>不需要</option>
+    </select>`;
+  }
+  function refreshFilters() {
+    const opts = ['<option value="">全部校区</option>']
+      .concat(campusNames().map(c => `<option>${esc(c)}</option>`)).join('');
+    $('staffCampusFilter').innerHTML = opts;
+    $('personalCampusFilter').innerHTML = opts;
+  }
+  function renderCampuses() {
+    if (!campuses().length) {
+      $('campusRows').innerHTML = '<tr><td colspan="6" class="empty" style="border:0;">暂无校区，点击右上角"新增校区"</td></tr>';
+      return;
+    }
+    $('campusRows').innerHTML = campuses().map((c, i) => `
+      <tr>
+        <td><input value="${esc(c.name)}" onchange="updateCampus(${i},'name',this.value)"></td>
+        <td><input value="${esc(c.principal || '')}" onchange="updateCampus(${i},'principal',this.value)"></td>
+        <td><input type="number" value="${esc(c.sort_order || i + 1)}" onchange="updateCampus(${i},'sort_order',this.value)"></td>
+        <td>${statusSelect(c.status, `onchange="updateCampus(${i},'status',this.value)"`)}</td>
+        <td><input value="${esc(aliasesFor(c.name))}" onchange="updateCampusAliases(${i},this.value)" placeholder="例：12小校区"></td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="removeCampus(${i})">删除</button></td>
+      </tr>
+    `).join('');
+  }
+  function flattenStaff() {
+    const rows = [];
+    Object.entries(config.roster || {}).forEach(([campus, people]) =>
+      (people || []).forEach((p, idx) => rows.push({ campus, idx, person: p }))
+    );
+    return rows;
+  }
+  function isStaffInactive(s) {
+    return s === 'inactive' || s === '停用' || s === '已停用';
+  }
+  function renderStaff() {
+    const campus = $('staffCampusFilter').value;
+    const q = $('staffSearch').value.trim();
+    const rows = flattenStaff().filter(r =>
+      (!campus || r.campus === campus) &&
+      (!q || `${r.person.name || ''}${r.person.position || ''}${r.person.role || ''}`.includes(q))
+    );
+    if (!rows.length) {
+      $('staffRows').innerHTML = '<tr><td colspan="8" class="empty" style="border:0;">没有匹配的人员</td></tr>';
+      return;
+    }
+    $('staffRows').innerHTML = rows.map(r => {
+      const isLeft = isStaffInactive(r.person.status);
+      return `
+        <tr class="${isLeft ? 'staff-left' : ''}">
+          <td>${campusSelect(r.campus, `onchange="moveStaff('${esc(r.campus)}',${r.idx},this.value)"`)}</td>
+          <td>
+            <input class="staff-name-input" value="${esc(r.person.name)}" onchange="updateStaff('${esc(r.campus)}',${r.idx},'name',this.value)">
+            ${isLeft ? '<span class="left-tag">已离职</span>' : ''}
+          </td>
+          <td><input value="${esc(r.person.position || '')}" onchange="updateStaff('${esc(r.campus)}',${r.idx},'position',this.value)"></td>
+          <td>${roleSelect(r.person.role || 'staff', `onchange="updateStaff('${esc(r.campus)}',${r.idx},'role',this.value)"`)}</td>
+          <td>${statusSelect(r.person.status, `onchange="updateStaff('${esc(r.campus)}',${r.idx},'status',this.value)"`)}</td>
+          <td>${needReportSelect(r.person.need_report, `onchange="updateStaff('${esc(r.campus)}',${r.idx},'need_report',this.value==='true')"`)}</td>
+          <td><input value="${esc(r.person.supervisor || '')}" onchange="updateStaff('${esc(r.campus)}',${r.idx},'supervisor',this.value)"></td>
+          <td>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="openMoveStaff('${esc(r.campus)}',${r.idx})">转校区</button>
+            ${isLeft
+              ? `<button class="btn btn-ghost btn-sm" type="button" onclick="rejoinStaff('${esc(r.campus)}',${r.idx})">复职</button>`
+              : `<button class="btn btn-ghost btn-sm" type="button" onclick="leaveStaff('${esc(r.campus)}',${r.idx})">离职</button>`}
+            <button class="btn btn-danger btn-sm" type="button" onclick="removeStaff('${esc(r.campus)}',${r.idx})">删除</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+  function renderCampusTargets() {
+    const targets = config.goals.campus_targets || {};
+    campusNames().forEach(c =>
+      targets[c] = targets[c] || { revenue: 0, consume: 0, newCards: 0, newRevenue: 0 }
+    );
+    if (!campusNames().length) {
+      $('campusTargetRows').innerHTML = '<tr><td colspan="5" class="empty" style="border:0;">先新增校区</td></tr>';
+      return;
+    }
+    $('campusTargetRows').innerHTML = campusNames().map(c => {
+      const t = targets[c] || {};
+      return `
+        <tr>
+          <td>${esc(c)}</td>
+          <td><input type="number" step="0.01" value="${t.revenue || 0}" onchange="updateCampusTarget('${esc(c)}','revenue',this.value)"></td>
+          <td><input type="number" step="0.01" value="${t.consume || 0}" onchange="updateCampusTarget('${esc(c)}','consume',this.value)"></td>
+          <td><input type="number" step="1" value="${t.newCards || 0}" onchange="updateCampusTarget('${esc(c)}','newCards',this.value)"></td>
+          <td><input type="number" step="0.01" value="${t.newRevenue || 0}" onchange="updateCampusTarget('${esc(c)}','newRevenue',this.value)"></td>
+        </tr>
+      `;
+    }).join('');
+  }
+  function flattenPersonalTargets() {
+    const rows = [];
+    Object.entries(config.goals?.personal_goals || {}).forEach(([campus, people]) =>
+      Object.entries(people || {}).forEach(([name, target]) => {
+        const t = target || {};
+        if (t.revenue == null && t.newRevenue != null) t.revenue = t.newRevenue;
+        if (t.newRevenue == null && t.revenue != null) t.newRevenue = t.revenue;
+        rows.push({ campus, name, target: t });
+      })
+    );
+    return rows;
+  }
+  function personalPk(campus, name) {
+    return encodeURIComponent(`${campus}\u0001${name}`);
+  }
+  function parsePersonalPk(pk) {
+    const raw = decodeURIComponent(pk);
+    const i = raw.indexOf('\u0001');
+    return { campus: raw.slice(0, i), name: raw.slice(i + 1) };
+  }
+  function getPersonalTarget(campus, name) {
+    return config.goals?.personal_goals?.[campus]?.[name];
+  }
+  function renderPersonalTargets() {
+    const campus = $('personalCampusFilter').value;
+    const q = $('personalSearch').value.trim();
+    const rows = flattenPersonalTargets().filter(r =>
+      (!campus || r.campus === campus) &&
+      (!q || `${r.name || ''}${r.target.role || ''}`.includes(q))
+    );
+    if (!rows.length) {
+      $('personalTargetRows').innerHTML = '<tr><td colspan="7" class="empty" style="border:0;">没有匹配的个人目标</td></tr>';
+      return;
+    }
+    $('personalTargetRows').innerHTML = rows.map(r => {
+      const pk = personalPk(r.campus, r.name);
+      const rev = r.target.revenue != null ? r.target.revenue : (r.target.newRevenue || 0);
+      return `
+      <tr>
+        <td>${campusSelect(r.campus, `onchange="movePersonalTarget('${pk}',this.value)"`)}</td>
+        <td><input value="${esc(r.name)}" onchange="updatePersonalTarget('${pk}','name',this.value)"></td>
+        <td><input value="${esc(r.target.role || '')}" onchange="updatePersonalTarget('${pk}','role',this.value)"></td>
+        <td><input type="number" step="0.01" value="${rev}" oninput="updatePersonalTarget('${pk}','newRevenue',this.value)"></td>
+        <td><input type="number" step="0.01" value="${r.target.consume || 0}" oninput="updatePersonalTarget('${pk}','consume',this.value)"></td>
+        <td><input type="number" step="1" value="${r.target.visitCount || 0}" oninput="updatePersonalTarget('${pk}','visitCount',this.value)"></td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="removePersonalTarget('${pk}')">删除</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function renderAll() {
+    refreshFilters();
+    renderCampuses();
+    renderStaff();
+    renderCampusTargets();
+    renderPersonalTargets();
+    summarize();
+  }
+  function syncConfigFromUi() {
+    config.goals.target_month = $('targetMonth').value.trim() || config.goals.target_month;
+    summarize();
+  }
+
+  window.updateCampus = (i, k, v) => {
+    const oldName = config.campuses[i].name;
+    config.campuses[i][k] = k === 'sort_order' ? Number(v || 0) : v;
+    if (k === 'name' && oldName !== v) {
+      config.roster[v] = config.roster[oldName] || [];
+      delete config.roster[oldName];
+      config.goals.campus_targets[v] = config.goals.campus_targets[oldName] || {};
+      delete config.goals.campus_targets[oldName];
+      config.goals.personal_goals[v] = config.goals.personal_goals[oldName] || {};
+      delete config.goals.personal_goals[oldName];
+      Object.keys(config.campus_aliases || {}).forEach(a => {
+        if (config.campus_aliases[a] === oldName) config.campus_aliases[a] = v;
+      });
+      renderAll();
+    } else {
+      summarize();
+    }
+  };
+  window.updateCampusAliases = (i, v) => {
+    setAliases(config.campuses[i].name, v);
+    summarize();
+  };
+  window.addCampus = () => {
+    const name = `新校区${campuses().length + 1}`;
+    config.campuses.push({ name, principal: '', sort_order: campuses().length + 1, status: 'active' });
+    config.roster[name] = [];
+    config.goals.campus_targets[name] = { revenue: 0, consume: 0, newCards: 0, newRevenue: 0 };
+    renderAll();
+  };
+  window.removeCampus = i => {
+    const name = config.campuses[i].name;
+    if (!confirm(`确认删除 ${name}？人员和目标也会移除。`)) return;
+    config.campuses.splice(i, 1);
+    delete config.roster[name];
+    delete config.goals.campus_targets[name];
+    delete config.goals.personal_goals[name];
+    setAliases(name, '');
+    renderAll();
+  };
+  window.updateStaff = (campus, idx, k, v) => {
+    config.roster[campus][idx][k] = v;
+    summarize();
+  };
+  window.moveStaff = (oldCampus, idx, newCampus) => {
+    if (oldCampus === newCampus) return;
+    const p = config.roster[oldCampus].splice(idx, 1)[0];
+    (config.roster[newCampus] = config.roster[newCampus] || []).push(p);
+    movePersonalGoalIfExists(p && p.name, oldCampus, newCampus);
+    renderStaff();
+    summarize();
+  };
+  function movePersonalGoalIfExists(name, oldCampus, newCampus) {
+    if (!name) return;
+    const oldGoals = config.goals?.personal_goals?.[oldCampus] || {};
+    if (!(name in oldGoals)) return;
+    const target = oldGoals[name];
+    delete oldGoals[name];
+    if (!Object.keys(oldGoals).length) delete config.goals.personal_goals[oldCampus];
+    config.goals.personal_goals[newCampus] = config.goals.personal_goals[newCampus] || {};
+    config.goals.personal_goals[newCampus][name] = target;
+  }
+  let pendingMove = null;
+  window.openMoveStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    pendingMove = { campus, idx };
+    $('moveStaffName').textContent = `${p.name || '（未命名）'}${p.position ? ' · ' + p.position : ''}`;
+    $('moveStaffFrom').textContent = campus;
+    const otherCampuses = campusNames().filter(c => c !== campus);
+    if (!otherCampuses.length) {
+      $('moveStaffTo').innerHTML = '<option value="">没有其他可选校区</option>';
+    } else {
+      $('moveStaffTo').innerHTML = otherCampuses.map(c => `<option>${esc(c)}</option>`).join('');
+    }
+    const dlg = $('moveStaffDialog');
+    if (typeof dlg.showModal === 'function') {
+      dlg.showModal();
+    } else {
+      const target = prompt(`转校区：从 ${campus} 转到？\n候选：${otherCampuses.join(' / ')}`, otherCampuses[0] || '');
+      if (target && otherCampuses.includes(target)) window.moveStaff(campus, idx, target);
+      pendingMove = null;
+    }
+  };
+  function closeMoveDialog() {
+    const dlg = $('moveStaffDialog');
+    if (dlg.open) dlg.close();
+    pendingMove = null;
+  }
+  window.addStaff = () => {
+    const campus = $('staffCampusFilter').value || campusNames()[0] || '总部';
+    (config.roster[campus] = config.roster[campus] || []).push({
+      name: '新员工', position: '教练', role: 'coach',
+      status: '正式', supervisor: '', need_report: true,
+    });
+    renderStaff();
+    summarize();
+  };
+  window.removeStaff = (campus, idx) => {
+    if (!confirm('确认彻底删除该人员？历史日报会保留，但姓名下拉立即移除。')) return;
+    config.roster[campus].splice(idx, 1);
+    renderStaff();
+    summarize();
+  };
+  window.leaveStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    if (!confirm(`确认 ${p.name || '该人员'} 离职？\n\n会自动设为停用 + 不需填报，姓名下拉立即移除，历史日报和数据保留。\n后续如复职可点"复职"恢复。`)) return;
+    p.status = 'inactive';
+    p.need_report = false;
+    renderStaff();
+    summarize();
+    show(`${p.name || '该人员'} 已标记为离职，记得点保存配置使其生效`);
+  };
+  window.rejoinStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    if (!confirm(`确认 ${p.name || '该人员'} 复职？会重新启用 + 设为需填报。`)) return;
+    p.status = 'active';
+    p.need_report = true;
+    renderStaff();
+    summarize();
+    show(`${p.name || '该人员'} 已复职，记得点保存配置使其生效`);
+  };
+  window.updateCampusTarget = (campus, k, v) => {
+    config.goals.campus_targets[campus] = config.goals.campus_targets[campus] || {};
+    config.goals.campus_targets[campus][k] = Number(v || 0);
+    summarize();
+  };
+  window.updatePersonalTarget = (pk, k, v) => {
+    const { campus, name } = parsePersonalPk(pk);
+    const target = getPersonalTarget(campus, name);
+    if (!target) return;
+    if (k === 'name') {
+      const newName = (v || '').trim() || name;
+      if (newName !== name) {
+        delete config.goals.personal_goals[campus][name];
+        config.goals.personal_goals[campus][newName] = target;
+      }
+    } else if (k === 'role') {
+      target.role = v;
+    } else if (k === 'newRevenue' || k === 'revenue') {
+      const n = Number(v || 0);
+      target.newRevenue = n;
+      target.revenue = n;
+    } else {
+      target[k] = Number(v || 0);
+    }
+    renderPersonalTargets();
+    summarize();
+  };
+  window.movePersonalTarget = (pk, newCampus) => {
+    const { campus, name } = parsePersonalPk(pk);
+    if (campus === newCampus) return;
+    const target = getPersonalTarget(campus, name);
+    if (!target) return;
+    delete config.goals.personal_goals[campus][name];
+    if (!Object.keys(config.goals.personal_goals[campus] || {}).length) delete config.goals.personal_goals[campus];
+    config.goals.personal_goals[newCampus] = config.goals.personal_goals[newCampus] || {};
+    config.goals.personal_goals[newCampus][name] = target;
+    renderPersonalTargets();
+    summarize();
+  };
+  window.addPersonalTarget = () => {
+    const campus = $('personalCampusFilter').value || campusNames()[0] || '总部';
+    config.goals.personal_goals[campus] = config.goals.personal_goals[campus] || {};
+    config.goals.personal_goals[campus]['新员工'] = { consume: 0, newRevenue: 0, revenue: 0, visitCount: 0, role: '' };
+    renderPersonalTargets();
+    summarize();
+  };
+  window.removePersonalTarget = pk => {
+    const { campus, name } = parsePersonalPk(pk);
+    if (!getPersonalTarget(campus, name)) return;
+    if (!confirm('确认删除该个人目标？')) return;
+    delete config.goals.personal_goals[campus][name];
+    if (!Object.keys(config.goals.personal_goals[campus] || {}).length) delete config.goals.personal_goals[campus];
+    renderPersonalTargets();
+    summarize();
+  };
+  window.jsonToUi = () => {
+    try {
+      config = JSON.parse($('editor').value);
+      renderAll();
+      show('JSON 已应用到表格');
+    } catch (e) {
+      show('JSON 格式错误：' + e.message, true);
+    }
+  };
+
+  async function loadConfig() {
+    setLive('加载中...');
+    $('reloadBtn').disabled = true;
+    try {
+      const resp = await fetch(`/api/admin/config?token=${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+      const data = await resp.json();
+      if (!data.success) throw new Error(data.error || '加载失败');
+      config = data.config;
+      config.goals = config.goals || { target_month: '', campus_targets: {}, personal_goals: {} };
+      config.goals.campus_targets = config.goals.campus_targets || {};
+      config.goals.personal_goals = config.goals.personal_goals || {};
+      renderAll();
+      show('配置已加载');
+      setLive(`就绪 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
+    } catch (e) {
+      show(e.message || '加载失败', true);
+      setLive('加载失败');
+    } finally {
+      $('reloadBtn').disabled = false;
+    }
+  }
+  async function saveConfig() {
+    syncConfigFromUi();
+    const dups = findRosterDuplicates();
+    if (dups.length) {
+      const detail = dups.map(d => ` · 「${d.campus}」 · 「${d.position || '无岗位'}」 · 「${d.name}」 出现 ${d.count} 次`).join('\n');
+      alert(`发现 ${dups.length} 条重复人员，无法保存：\n\n${detail}\n\n请回到人员 tab 修改姓名/岗位/校区使其唯一，或直接删除多余行。`);
+      return;
+    }
+    const empties = findEmptyStaff();
+    if (empties.length) {
+      if (!confirm(`检测到 ${empties.length} 条空姓名人员（可能是新增没改名）：\n${empties.slice(0, 5).map(e => ` · ${e.campus}`).join('\n')}${empties.length > 5 ? '\n …' : ''}\n\n保存时会自动跳过空姓名。继续保存？`)) return;
+    }
+    if (!confirm('确认保存配置？保存后会立即影响填报页姓名下拉和汇总目标。')) return;
+    $('saveBtn').disabled = true;
+    setLive('保存中...');
+    try {
+      const resp = await fetch(`/api/admin/config?token=${encodeURIComponent(TOKEN)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config }),
+      });
+      const data = await resp.json();
+      if (!data.success) throw new Error(data.error || '保存失败');
+      config = data.config;
+      renderAll();
+      show('配置已保存，并已写入审计日志');
+      setLive(`已保存 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
+    } catch (e) {
+      show(e.message || '保存失败', true);
+      setLive('保存失败');
+    } finally {
+      $('saveBtn').disabled = false;
+    }
+  }
+  function findRosterDuplicates() {
+    const seen = new Map();
+    Object.entries(config.roster || {}).forEach(([campus, people]) => {
+      (people || []).forEach(p => {
+        const name = (p.name || '').trim();
+        if (!name) return;
+        const position = (p.position || '').trim();
+        const key = `${campus}${position}${name}`;
+        const cur = seen.get(key) || { campus, position, name, count: 0 };
+        cur.count += 1;
+        seen.set(key, cur);
+      });
+    });
+    return [...seen.values()].filter(v => v.count > 1);
+  }
+  function findEmptyStaff() {
+    const out = [];
+    Object.entries(config.roster || {}).forEach(([campus, people]) => {
+      (people || []).forEach(p => {
+        if (!(p.name || '').trim()) out.push({ campus });
+      });
+    });
+    return out;
+  }
+
+  $('reloadBtn').addEventListener('click', loadConfig);
+  $('saveBtn').addEventListener('click', saveConfig);
+  $('addCampusBtn').addEventListener('click', () => window.addCampus());
+  $('addStaffBtn').addEventListener('click', () => window.addStaff());
+  $('addPersonalBtn').addEventListener('click', () => window.addPersonalTarget());
+  $('jsonApplyBtn').addEventListener('click', () => window.jsonToUi());
+  $('staffCampusFilter').addEventListener('change', renderStaff);
+  $('staffSearch').addEventListener('input', renderStaff);
+  $('personalCampusFilter').addEventListener('change', renderPersonalTargets);
+  $('personalSearch').addEventListener('input', renderPersonalTargets);
+  $('targetMonth').addEventListener('change', syncConfigFromUi);
+
+  $('moveStaffCancel').addEventListener('click', closeMoveDialog);
+  $('moveStaffConfirm').addEventListener('click', () => {
+    const target = $('moveStaffTo').value;
+    if (!pendingMove || !target) { closeMoveDialog(); return; }
+    const { campus, idx } = pendingMove;
+    closeMoveDialog();
+    window.moveStaff(campus, idx, target);
+    show(`已转校区到「${target}」，记得点保存配置使其生效`);
+  });
+  $('moveStaffDialog').addEventListener('cancel', () => { pendingMove = null; });
+
+  document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(`panel-${btn.dataset.panel}`).classList.add('active');
+  }));
+
+  loadConfig();
+})();
+
+  // ── 数据问题面板 ──────────────────────────────────────────────
+  const SEV_LABEL = { high: '<span style="color:var(--danger);font-weight:600;">高</span>', medium: '<span style="color:var(--warn);font-weight:600;">中</span>', low: '<span style="color:var(--info);">低</span>' };
+  function esc2(v) { return String(v||'').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+  async function loadIssues() {
+    const tbody = document.getElementById('issuesBody');
+    if (!tbody) return;
+    try {
+      const r = await fetch(api('/api/quality/list-open'));
+      const d = await r.json();
+      if (!d.issues.length) { tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted);">暂无开放问题</td></tr>'; return; }
+      tbody.innerHTML = d.issues.map(i => `
+        <tr id="irow-${esc2(i.issue_key)}" style="border-bottom:1px solid var(--line-2);">
+          <td style="padding:8px 10px;">${SEV_LABEL[i.severity]||i.severity}</td>
+          <td style="padding:8px 10px;font-family:var(--font-mono);font-size:12px;">${esc2(i.issue_date)}</td>
+          <td style="padding:8px 10px;">${esc2(i.campus)}</td>
+          <td style="padding:8px 10px;">${esc2(i.name||'—')}</td>
+          <td style="padding:8px 10px;">${esc2(i.message)}</td>
+          <td style="padding:8px 10px;">
+            <button class="btn btn-ghost btn-sm" onclick="resolveIssue('${esc2(i.issue_key)}')" style="font-size:11px;padding:3px 8px;">关闭</button>
+          </td>
+        </tr>`).join('');
+    } catch(e) { tbody.innerHTML = `<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--danger);">${esc2(e.message)}</td></tr>`; }
+  }
+
+  async function resolveIssue(key) {
+    if (!confirm('确认关闭此问题？')) return;
+    try {
+      const r = await fetch(api('/api/quality/resolve'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({issue_key: key}) });
+      const d = await r.json();
+      if (d.success) { const row = document.getElementById('irow-' + key); if (row) row.remove(); }
+      else alert(d.error || '关闭失败');
+    } catch(e) { alert(e.message); }
+  }
+
+  document.getElementById('issuesRefreshBtn')?.addEventListener('click', loadIssues);
+  // 切换到问题面板时自动加载
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => { if (btn.dataset.panel === 'issues') loadIssues(); });
+  });
+
+</script>
+</body>
+</html>

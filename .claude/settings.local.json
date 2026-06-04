@@ -1,24 +1,21 @@
 {
   "permissions": {
     "allow": [
-      "Read(//Users/sardguo/.codex/**)",
-      "Read(//Users/sardguo/.config/**)",
-      "Read(//Users/sardguo/**)",
-      "Read(//Volumes/Lexar2T/workbuddy/技术系统/**)",
-      "Read(//Volumes/Lexar2T/workbuddy/**)",
-      "Bash(curl -sS -o /tmp/summary_live.html -w \"HTTP %{http_code}  size=%{size_download}  time=%{time_total}s\\\\n\" \"http://81.70.174.77:8898/summary.html?token=jingrui2026@report\")",
-      "Read(//tmp/**)",
-      "Bash(ssh -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new root@81.70.174.77 'ls -la /opt/jingrui-daily-v2/ && echo \"---app.py size---\" && wc -l /opt/jingrui-daily-v2/app.py && echo \"---html---\" && ls -la /opt/jingrui-daily-v2/html/')",
-      "Bash(scp -o ConnectTimeout=8 root@81.70.174.77:/opt/jingrui-daily-v2/app.py /tmp/app_live.py)",
-      "Bash(grep -nE 'BaseHTTPRequestHandler|HTTPServer|ThreadingHTTPServer|sqlite3\\\\.connect|threading\\\\.Lock|cursor\\\\.execute|conn\\\\.execute|isolation_level|wal|WAL|journal_mode|check_same_thread|HMAC|hmac|secrets\\\\.|compare_digest|f\"SELECT|f\\\\\"INSERT|f\\\\\"UPDATE|f\\\\\"DELETE|format\\\\\\(.*FROM|\\\\.format.*WHERE' /tmp/app_live.py | head -80)",
-      "Read(//private/tmp/**)",
-      "Bash(ssh root@81.70.174.77 'cat /opt/jingrui-daily-v2/config.json | python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [d.update\\({k:f\\\\\"<{len\\(str\\(v\\)\\)}char>\\\\\"}\\) for k,v in list\\(d.items\\(\\)\\) if any\\(s in k.lower\\(\\) for s in [\\\\\"token\\\\\",\\\\\"secret\\\\\",\\\\\"key\\\\\",\\\\\"webhook\\\\\",\\\\\"password\\\\\"]\\)]; print\\(json.dumps\\(d,ensure_ascii=False,indent=2\\)\\)\"')",
-      "Bash(ssh root@81.70.174.77 'ls -la /opt/jingrui-daily-v2/backups/ | tail -10')",
-      "Bash(ssh root@81.70.174.77 'systemctl list-timers --all 2>/dev/null | grep -i jingrui; echo --- crontab ---; crontab -l 2>/dev/null | head')",
-      "Bash(mkdir -p /tmp/jingrui_work)",
-      "Bash(ssh root@81.70.174.77 'cd /opt/jingrui-daily-v2 && cp app.py app.py.bak.security___TRACKED_VAR__ && cp html/summary_report.html html/summary_report.html.bak.security___TRACKED_VAR__ && cp html/ops_dashboard_content.html html/ops_dashboard_content.html.bak.security___TRACKED_VAR__ && cp html/xiaomai_dashboard_content.html html/xiaomai_dashboard_content.html.bak.security___TRACKED_VAR__ && cp html/admin_config_content.html html/admin_config_content.html.bak.security___TRACKED_VAR__ && ls -la app.py.bak.security___TRACKED_VAR__ html/*.bak.security___TRACKED_VAR__')",
-      "Bash(scp root@81.70.174.77:/opt/jingrui-daily-v2/app.py /tmp/jingrui_work/app.py)",
-      "Bash(scp root@81.70.174.77:'/opt/jingrui-daily-v2/html/summary_report.html /opt/jingrui-daily-v2/html/ops_dashboard_content.html /opt/jingrui-daily-v2/html/xiaomai_dashboard_content.html /opt/jingrui-daily-v2/html/admin_config_content.html' /tmp/jingrui_work/)"
+      "Bash(ls -la ~/.claude/projects/ | head -30)",
+      "Read(//Users/sardguo/.claude/projects/**)",
+      "Bash(ssh root@81.70.174.77 'curl -sS -w \"\\\\nHTTP:%{http_code} TIME:%{time_total}s\\\\n\" http://127.0.0.1:8898/health')",
+      "mcp__nano-banana__get_task_status",
+      "mcp__nano-banana__generate_image",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(sw_vers -productVersion)",
+      "Bash(curl -fsSL https://bun.sh/install)",
+      "Bash(bash)",
+      "WebFetch(domain:sourceforge.net)",
+      "Read(//private/tmp/codex-plusplus/**)",
+      "Bash(brew install *)",
+      "Bash(npm -v)",
+      "Bash(npm ci *)"
     ]
   }
 }

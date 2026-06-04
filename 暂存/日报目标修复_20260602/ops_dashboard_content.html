@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运营驾驶舱 · 鲸锐</title>
+<style>
+  /* ============================================
+     鲸锐日报系统 · 共享样式 v2 (Executive Slate)
+     ============================================ */
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --gold:         #b27a1f;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --purple:       #6b4f8a;
+    --purple-soft:  #efeaf5;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  input, select { -webkit-appearance: none; appearance: none; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 2.5vw, 28px) 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .page-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+  .page-head .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+    white-space: nowrap; min-height: 34px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 13px; height: 13px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { border-color: var(--brand-3); color: var(--brand); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-2); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .card-header .meta { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+
+  /* ── Filter strip ─────────────────────── */
+  .filter-strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 18px;
+  }
+  .filter-divider { width: 1px; height: 22px; background: var(--line); }
+  .label-mini { font-size: 12px; color: var(--muted); }
+  .filter-strip select, .filter-strip input {
+    padding: 7px 10px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); font-size: 13px;
+    background: var(--surface); color: var(--ink);
+    min-height: 34px;
+  }
+  .filter-strip select:focus, .filter-strip input:focus {
+    outline: none; border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+
+  /* ── KPI ribbon (5 cells: 老页面是 5 个 metric) ── */
+  .kpi-ribbon {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .ribbon-cell {
+    background: var(--surface);
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    min-height: 96px;
+  }
+  .rb-label {
+    font-size: 11.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .rb-value {
+    font-size: 24px; font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .ribbon-cell.danger .rb-value { color: var(--danger); }
+  .rb-foot {
+    font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Status banner ─── */
+  .status-banner {
+    padding: 11px 14px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    display: none;
+  }
+  .status-banner.show { display: block; }
+  .status-banner.ok { color: var(--success); background: var(--success-soft); border: 1px solid #cee5d8; }
+  .status-banner.bad { color: var(--danger); background: var(--danger-soft); border: 1px solid #f0c6c2; }
+
+  /* ── Two col grid ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ── Trend chart ─── */
+  .chart {
+    display: flex; align-items: flex-end; gap: 8px;
+    min-height: 200px;
+    padding: 16px 12px 12px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .col {
+    min-width: 40px;
+    display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center;
+    gap: 8px;
+    height: 170px;
+    flex-shrink: 0;
+  }
+  .col i {
+    display: block; width: 16px; min-height: 3px;
+    border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, var(--brand-3), var(--brand-2));
+    transition: opacity 0.18s;
+  }
+  .col:hover i { opacity: 0.7; }
+  .col small {
+    width: 50px; text-align: center;
+    color: var(--muted); font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Campus rank bars ─── */
+  .bars { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 96px;
+    gap: 12px; align-items: center;
+    font-size: 13px;
+  }
+  .bar-row .name { color: var(--ink); font-weight: 600; }
+  .track {
+    height: 10px; border-radius: 999px;
+    background: var(--brand-soft);
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--brand-3), var(--accent));
+    width: 0;
+    transition: width 0.5s ease;
+  }
+  .fill.danger { background: var(--danger); }
+  .fill.warn { background: var(--warn); }
+  .fill.info { background: var(--info); }
+  .bar-row .v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--ink); font-weight: 600;
+    font-size: 13px;
+  }
+  .bar-row .meta-line {
+    grid-column: 2 / 4;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    margin-top: -4px;
+  }
+
+  /* ── Health grid ─── */
+  .health-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .health-item {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    background: var(--surface-2);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .health-item .name { font-size: 12.5px; color: var(--ink); font-weight: 500; }
+
+  /* ── Pills ─── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 500;
+    line-height: 1.4; white-space: nowrap;
+    width: fit-content;
+  }
+  .pill::before {
+    content: ''; width: 5px; height: 5px;
+    border-radius: 50%; background: currentColor;
+  }
+  .pill.ok { background: var(--success-soft); color: var(--success); }
+  .pill.bad { background: var(--danger-soft); color: var(--danger); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* ── Issue table ─── */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+  th {
+    background: var(--surface); font-weight: 500; color: var(--muted);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    white-space: nowrap; position: sticky; top: 0; z-index: 2;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  td.severity-high { color: var(--danger); font-weight: 600; }
+  td.severity-medium { color: var(--warn); font-weight: 600; }
+  td.severity-low { color: var(--info); font-weight: 600; }
+  .table-wrap {
+    max-height: 460px; overflow-y: auto; overflow-x: auto;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── Empty / skeleton ─── */
+  .empty {
+    text-align: center; padding: 28px;
+    color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+  .skeleton {
+    position: relative; overflow: hidden;
+    background: var(--surface-2);
+    color: transparent !important;
+    border-radius: 6px;
+  }
+  .skeleton::after {
+    content: ''; position: absolute; inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04), transparent);
+    animation: shine 1.2s infinite;
+  }
+  @keyframes shine { to { transform: translateX(100%); } }
+
+  .live-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 12px;
+  }
+  .live-status .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* head-actions 里的 date input 也走统一外观 */
+  .head-actions input[type="date"] {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 34px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .head-actions input[type="date"]:hover { border-color: var(--brand-3); }
+  .head-actions input[type="date"]:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .head-actions input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+    filter: grayscale(1);
+  }
+  .head-actions input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+  /* ── Responsive ─── */
+  @media (max-width: 1180px) {
+    .page { padding: 18px 18px 60px; }
+    .kpi-ribbon { grid-template-columns: repeat(3, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .page { padding: 14px 14px 60px; gap: 12px; }
+    .page-head { flex-direction: column; gap: 12px; align-items: stretch; }
+    .page-head h1 { font-size: 19px; }
+    .head-actions { width: 100%; flex-wrap: wrap; }
+    .filter-strip { padding: 10px 12px; }
+    .filter-strip select, .filter-strip input { flex: 1; min-width: 130px; }
+    .card { padding: 14px; border-radius: var(--radius); }
+    .card-header { flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .kpi-ribbon { grid-template-columns: repeat(2, 1fr); }
+    .ribbon-cell { padding: 14px 14px; min-height: 86px; }
+    .rb-value { font-size: 20px; }
+    .bar-row { grid-template-columns: 76px 1fr 76px; gap: 8px; font-size: 12px; }
+    .bar-row .meta-line { grid-column: 2 / 4; font-size: 11px; }
+    .health-grid { grid-template-columns: 1fr; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 12px 60px; }
+    .kpi-ribbon { grid-template-columns: 1fr 1fr; }
+    .ribbon-cell { padding: 12px; }
+    .rb-value { font-size: 18px; }
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    .bar-row .v { text-align: left; }
+    .bar-row .meta-line { grid-column: 1 / 2; }
+  }
+
+  /* ── v2 新增模块样式 ─────────────────────── */
+  .kpi-ribbon-v2 {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+  }
+  .ribbon-cell-v2 {
+    background: var(--surface); padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px; position: relative;
+  }
+  .rb-value-v2 {
+    font-size: 26px; font-weight: 600; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .rb-foot-v2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .rb-foot-v2 .delta { font-weight: 600; }
+  .rb-foot-v2 .delta.up { color: var(--success); }
+  .rb-foot-v2 .delta.down { color: var(--danger); }
+  .rb-spark { position: absolute; right: 16px; top: 16px; width: 60px; height: 24px; }
+
+  .two-col-v2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .three-col-v2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  .chart-wrap-v2 { height: 260px; }
+  .chart-wrap-v2 svg { width: 100%; height: 100%; overflow: visible; }
+  .chart-legend-v2 { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; }
+  .chart-legend-v2 span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  .dot-v2 { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  .funnel-v2 { display: flex; flex-direction: column; gap: 10px; }
+  .funnel-row-v2 { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 12px; }
+  .funnel-label-v2 { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .funnel-bar-v2 {
+    height: 28px; background: var(--brand-soft); border-radius: 6px;
+    position: relative; overflow: hidden;
+  }
+  .funnel-bar-v2::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    background: var(--brand-3); border-radius: 6px; width: var(--w);
+  }
+  .funnel-row-v2.top .funnel-bar-v2::after { background: var(--accent); }
+  .funnel-value-v2 {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-size: 13px; font-weight: 600; text-align: right; min-width: 90px; color: var(--ink);
+  }
+  .funnel-value-v2 .pct { color: var(--muted); font-weight: 500; font-size: 11.5px; margin-left: 6px; }
+
+  .compare-list-v2 { display: flex; flex-direction: column; gap: 12px; }
+  .compare-row-v2 { display: grid; grid-template-columns: 56px 1fr 60px; align-items: center; gap: 12px; font-size: 12.5px; }
+  .compare-row-v2 .name { color: var(--ink-2); font-weight: 500; }
+  .compare-row-v2 .stack-v2 {
+    height: 22px; background: var(--surface-2); border-radius: 4px;
+    display: flex; overflow: hidden; border: 1px solid var(--line);
+  }
+  .compare-row-v2 .stack-v2 > span { height: 100%; transition: width 0.4s; }
+  .compare-row-v2 .stack-v2 .a { background: var(--brand-3); }
+  .compare-row-v2 .stack-v2 .b { background: var(--info); }
+  .compare-row-v2 .stack-v2 .c { background: var(--accent); }
+  .compare-row-v2 .total { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; text-align: right; color: var(--ink); font-weight: 500; }
+
+  .heat-grid-v2 { display: grid; grid-template-columns: 52px repeat(7, 1fr); gap: 3px; font-size: 11px; }
+  .h-head-v2 { color: var(--muted); font-size: 10px; text-align: center; padding: 4px 0; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .h-row-label-v2 { color: var(--muted); font-size: 11px; padding: 6px 0; align-self: center; }
+  .heat-cell-v2 {
+    height: 30px; border-radius: 4px; background: var(--brand-soft);
+    display: grid; place-items: center; font-size: 10.5px;
+    color: var(--ink); font-variant-numeric: tabular-nums; transition: transform 0.12s;
+  }
+  .heat-cell-v2:hover { transform: scale(1.06); }
+  .heat-cell-v2.l1 { background: #f1f4f8; color: var(--muted); }
+  .heat-cell-v2.l2 { background: #d8e1ec; }
+  .heat-cell-v2.l3 { background: #a8bbd2; }
+  .heat-cell-v2.l4 { background: #6e8aae; color: #fff; }
+  .heat-cell-v2.l5 { background: #2f4866; color: #fff; font-weight: 600; }
+  .heat-legend-v2 { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 11px; color: var(--muted); }
+  .scale-v2 { display: flex; gap: 2px; }
+
+  .donut-wrap-v2 { display: flex; gap: 16px; align-items: center; }
+  .donut-legend-v2 { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .donut-row-v2 { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; font-size: 12px; align-items: center; }
+  .swatch-v2 { width: 10px; height: 10px; border-radius: 2px; }
+  .donut-row-v2 .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink); }
+  .donut-row-v2 .pct { color: var(--muted); font-size: 11px; }
+
+  .seg-v2 { display: flex; gap: 2px; padding: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .seg-v2 button { background: transparent; border: 0; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; color: var(--ink-2); font-weight: 500; cursor: pointer; }
+  .seg-v2 button:hover { color: var(--brand); }
+  .seg-v2 button.active { background: var(--surface); color: var(--brand); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+  .perf-list-v2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .perf-col { display: flex; flex-direction: column; gap: 0; }
+  .perf-row-v2 {
+    display: grid; grid-template-columns: 28px 1fr auto auto;
+    align-items: center; gap: 12px; padding: 10px 4px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .perf-row-v2:last-child { border-bottom: 0; }
+  .perf-row-v2 .num {
+    width: 24px; height: 24px; border-radius: 6px; background: var(--surface-2);
+    display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--muted);
+  }
+  .perf-row-v2.gold .num { background: var(--accent); color: #fff; }
+  .perf-row-v2 .pinfo { display: flex; flex-direction: column; gap: 2px; }
+  .perf-row-v2 .pname { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .perf-row-v2 .pmeta { font-size: 11.5px; color: var(--muted); }
+  .perf-row-v2 .pv { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; }
+  .perf-row-v2 .pdelta { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .perf-row-v2 .pdelta.up { color: var(--success); }
+  .perf-row-v2 .pdelta.down { color: var(--danger); }
+
+  @media (max-width: 1180px) {
+    .kpi-ribbon-v2 { grid-template-columns: repeat(4, 1fr); }
+    .two-col-v2 { grid-template-columns: 1fr; }
+    .three-col-v2 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .kpi-ribbon-v2 { grid-template-columns: repeat(4, 1fr); }
+    .rb-value-v2 { font-size: 22px; }
+    .rb-spark { display: none; }
+    .two-col-v2, .three-col-v2 { grid-template-columns: 1fr; }
+    .chart-wrap-v2 { height: 220px; }
+    .heat-grid-v2 { grid-template-columns: 44px repeat(7, 1fr); gap: 2px; }
+    .heat-cell-v2 { height: 26px; font-size: 9.5px; }
+    .perf-list-v2 { grid-template-columns: 1fr; }
+    .funnel-row-v2 { grid-template-columns: 70px 1fr auto; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <h1>鲸锐日报运营驾驶舱</h1>
+      <p class="sub">数据质量 · 经营分析 · 系统健康 · 运维可靠性</p>
+    </div>
+    <div class="head-actions">
+      <span class="live-status" id="liveStatus"><span class="dot"></span><span id="liveStatusText">就绪</span></span>
+      <input type="date" id="startDate">
+      <input type="date" id="endDate">
+      <button class="btn btn-ghost" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/></svg>
+        刷新
+      </button>
+      <button class="btn btn-accent" id="scanBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        扫描质量
+      </button>
+      <button class="btn btn-primary" id="configBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        配置中心
+      </button>
+    </div>
+  </header>
+
+  <div id="status" class="status-banner"></div>
+
+<!-- ══════════════════════════════════════════════
+       以下 7 个模块来自 open-design 设计稿，2026-05-28 追加
+       ══════════════════════════════════════════════ -->
+
+  <!-- KPI ribbon with sparklines -->
+  <section class="kpi-ribbon-v2">
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">总营收</div>
+      <div class="rb-value-v2" id="v2mRevenue">¥—</div>
+      <div class="rb-foot-v2">本月累计 <span class="delta up" id="v2mRevenueDelta"></span></div>
+      <svg class="rb-spark" viewBox="0 0 60 24" preserveAspectRatio="none">
+        <polyline fill="none" stroke="var(--brand-3)" stroke-width="1.5" points="0,18 8,15 16,17 24,12 32,14 40,8 48,10 60,4"/>
+        <polyline fill="rgba(31,122,87,0.12)" stroke="none" points="0,18 8,15 16,17 24,12 32,14 40,8 48,10 60,4 60,24 0,24"/>
+      </svg>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">消课金额</div>
+      <div class="rb-value-v2" id="v2mConsume">¥—</div>
+      <div class="rb-foot-v2">本月累计</div>
+      <svg class="rb-spark" viewBox="0 0 60 24" preserveAspectRatio="none">
+        <polyline fill="none" stroke="var(--info)" stroke-width="1.5" points="0,16 8,14 16,15 24,12 32,13 40,11 48,12 60,10"/>
+      </svg>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">新签营收</div>
+      <div class="rb-value-v2" id="v2mNewSign">¥—</div>
+      <div class="rb-foot-v2">本月累计</div>
+      <svg class="rb-spark" viewBox="0 0 60 24" preserveAspectRatio="none">
+        <polyline fill="none" stroke="var(--gold)" stroke-width="1.5" points="0,8 8,12 16,10 24,14 32,12 40,16 48,15 60,18"/>
+      </svg>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">出勤人次</div>
+      <div class="rb-value-v2" id="v2mAttend">—</div>
+      <div class="rb-foot-v2">本月累计</div>
+      <svg class="rb-spark" viewBox="0 0 60 24" preserveAspectRatio="none">
+        <polyline fill="none" stroke="var(--purple)" stroke-width="1.5" points="0,14 8,12 16,15 24,10 32,12 40,8 48,10 60,6"/>
+      </svg>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">体验转化率</div>
+      <div class="rb-value-v2" id="v2mTrialRate">—</div>
+      <div class="rb-foot-v2"><span id="v2mTrialDetail" style="font-size:11px;">转化/体验</span></div>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">新增线索</div>
+      <div class="rb-value-v2" id="v2mLeads">—</div>
+      <div class="rb-foot-v2">本月累计</div>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">转介绍</div>
+      <div class="rb-value-v2" id="v2mReferral">—</div>
+      <div class="rb-foot-v2">本月累计</div>
+    </div>
+    <div class="ribbon-cell-v2">
+      <div class="rb-label">退款金额</div>
+      <div class="rb-value-v2" id="v2mRefund">¥—</div>
+      <div class="rb-foot-v2">本月累计</div>
+    </div>
+  </section>
+
+  <!-- 营收/消课/新签 趋势 + 客流转化漏斗 -->
+  <section class="two-col-v2">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>营收 / 消课 / 新签 趋势</h2>
+          <p class="desc" id="v2TrendRange">按所选日期</p>
+        </div>
+      </div>
+      <div class="chart-legend-v2">
+        <span><span class="dot-v2" style="background:var(--brand-3);"></span>营收</span>
+        <span><span class="dot-v2" style="background:var(--info);"></span>消课</span>
+        <span><span class="dot-v2" style="background:var(--gold);"></span>新签</span>
+      </div>
+      <div class="chart-wrap-v2">
+        <svg id="v2TrendSvg" viewBox="0 0 600 260" preserveAspectRatio="none">
+          <g stroke="var(--line-2)" stroke-width="1">
+            <line x1="0" y1="40" x2="600" y2="40"/>
+            <line x1="0" y1="100" x2="600" y2="100"/>
+            <line x1="0" y1="160" x2="600" y2="160"/>
+            <line x1="0" y1="220" x2="600" y2="220"/>
+          </g>
+          <path d="M 40,180 L 75,170 L 110,150 L 145,160 L 180,135 L 215,125 L 250,140 L 285,110 L 320,100 L 355,115 L 390,90 L 425,80 L 460,95 L 495,70 L 530,60 L 565,75 L 590,55 L 590,260 L 40,260 Z" fill="rgba(31,122,87,0.10)"/>
+          <path d="M 40,180 L 75,170 L 110,150 L 145,160 L 180,135 L 215,125 L 250,140 L 285,110 L 320,100 L 355,115 L 390,90 L 425,80 L 460,95 L 495,70 L 530,60 L 565,75 L 590,55" fill="none" stroke="var(--brand-3)" stroke-width="2"/>
+          <path d="M 40,200 L 75,195 L 110,180 L 145,185 L 180,170 L 215,165 L 250,170 L 285,150 L 320,145 L 355,150 L 390,135 L 425,130 L 460,135 L 495,118 L 530,115 L 565,120 L 590,110" fill="none" stroke="var(--info)" stroke-width="1.6"/>
+          <path d="M 40,220 L 75,215 L 110,210 L 145,218 L 180,205 L 215,200 L 250,212 L 285,195 L 320,200 L 355,205 L 390,190 L 425,185 L 460,195 L 495,180 L 530,178 L 565,185 L 590,175" fill="none" stroke="var(--gold)" stroke-width="1.6"/>
+          <g fill="var(--muted)" font-size="10" font-family="var(--font-mono)" text-anchor="middle">
+            <text x="40" y="252">5/01</text><text x="180" y="252">5/07</text>
+            <text x="320" y="252">5/14</text><text x="460" y="252">5/21</text>
+            <text x="590" y="252">5/28</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>客流转化漏斗</h2>
+          <p class="desc">留联 → 跟进 → 邀约 → 到访 → 体验 → 成交 → 续费</p>
+        </div>
+      </div>
+      <div id="v2Funnel" class="funnel-v2"><div class="empty" style="padding:20px;text-align:center;color:var(--muted);">加载中...</div></div>
+      <div id="v2FunnelInsight" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;"></div>
+    </div>
+  </section>
+
+  <!-- 校区营收构成 + 消课时段热力 + 营收结构 -->
+  <section class="three-col-v2">
+
+    <div class="card">
+      <div class="card-header">
+        <div><h2>校区营收构成</h2><p class="desc" id="v2CampusRange">按所选日期 · 消课 / 新签 / 续费 占比</p></div>
+      </div>
+      <div class="chart-legend-v2" style="margin-bottom:14px;">
+        <span><span class="dot-v2" style="background:var(--brand-3);"></span>消课</span>
+        <span><span class="dot-v2" style="background:var(--info);"></span>新签</span>
+        <span><span class="dot-v2" style="background:var(--gold);"></span>续费</span>
+      </div>
+      <div id="v2CampusCompare" class="compare-list-v2"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><h2>消课时段热力</h2><p class="desc">按自然周 × 星期，行标注起始日期</p></div>
+      </div>
+      <div id="v2HeatGrid" class="heat-grid-v2"><div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);">加载中...</div></div>
+      <div class="heat-legend-v2">
+        <span>少</span>
+        <div class="scale-v2">
+          <span class="heat-cell-v2 l1" style="height:12px;width:14px;"></span>
+          <span class="heat-cell-v2 l2" style="height:12px;width:14px;"></span>
+          <span class="heat-cell-v2 l3" style="height:12px;width:14px;"></span>
+          <span class="heat-cell-v2 l4" style="height:12px;width:14px;"></span>
+          <span class="heat-cell-v2 l5" style="height:12px;width:14px;"></span>
+        </div>
+        <span>多</span>
+        <span id="v2HeatNote" style="margin-left:auto;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><h2>营收结构</h2><p class="desc">按业务类型</p></div>
+      </div>
+      <div class="donut-wrap-v2">
+        <svg id="v2DonutSvg" viewBox="0 0 100 100" style="width:130px;height:130px;flex-shrink:0;">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="14"/>
+          <circle data-seg="0" cx="50" cy="50" r="40" fill="none" stroke="var(--brand-3)" stroke-width="14" stroke-dasharray="125.6 251.2" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+          <circle data-seg="1" cx="50" cy="50" r="40" fill="none" stroke="var(--info)" stroke-width="14" stroke-dasharray="62.8 251.2" stroke-dashoffset="-125.6" transform="rotate(-90 50 50)"/>
+          <circle data-seg="2" cx="50" cy="50" r="40" fill="none" stroke="var(--gold)" stroke-width="14" stroke-dasharray="37.7 251.2" stroke-dashoffset="-188.4" transform="rotate(-90 50 50)"/>
+          <text x="50" y="48" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)" id="v2DonutCenter">¥—</text>
+          <text x="50" y="60" text-anchor="middle" font-size="7" fill="var(--muted)">所选日期</text>
+        </svg>
+        <div class="donut-legend-v2">
+          <div class="donut-row-v2"><span class="swatch-v2" style="background:var(--brand-3);"></span><span>消课</span><span class="v" id="v2dConsume">¥—</span><span class="pct">—</span></div>
+          <div class="donut-row-v2"><span class="swatch-v2" style="background:var(--info);"></span><span>新签</span><span class="v" id="v2dNewSign">¥—</span><span class="pct">—</span></div>
+          <div class="donut-row-v2"><span class="swatch-v2" style="background:var(--gold);"></span><span>其他</span><span class="v" id="v2dOther">¥—</span><span class="pct">—</span></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 顶尖员工 -->
+  <section class="card">
+    <div class="card-header">
+      <div><h2>顶尖员工</h2><p class="desc" id="v2PerfRange">所选日期 · 顾问新签+续费 / 教练新签 · Top 10</p></div>
+      <div class="seg-v2" id="perfSeg">
+        <button class="active" data-role="revenue">个人营收</button>
+        <button data-role="consume">教练消课</button>
+      </div>
+    </div>
+    <div id="v2PerfList" class="perf-list-v2"></div>
+  </section>
+
+
+
+  <!-- 数据质量 + 系统健康（运维视角） -->
+  <section class="two-col">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Issue table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>数据质量问题</h2>
+            <p class="desc">缺报、异常校区、负数、收入口径不一致、风险事件等</p>
+          </div>
+          <select id="issueStatus">
+            <option value="open">仅开放</option>
+            <option value="">全部</option>
+            <option value="resolved">已解决</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>级别</th><th>日期</th><th>校区</th><th>人员</th><th>类型</th><th>问题</th>
+              </tr>
+            </thead>
+            <tbody id="issueRows"><tr><td colspan="6" class="empty" style="border:0;">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    </div>
+    <aside style="display: flex; flex-direction: column; gap: 16px;">
+
+      <!-- System health -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>系统健康</h2>
+            <p class="desc" id="checkedAt">等待检查</p>
+          </div>
+        </div>
+        <div id="healthGrid" class="health-grid"><div class="empty">加载中...</div></div>
+      </div>
+
+      <!-- Ops summary -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>可靠性摘要</h2>
+            <p class="desc">备份 · 磁盘 · 审计 · 数据量</p>
+          </div>
+        </div>
+        <div id="opsSummary" class="bars"><div class="empty">加载中...</div></div>
+      </div>
+
+      <!-- Issue distribution -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>问题分布</h2>
+            <p class="desc">按严重程度统计当前区间</p>
+          </div>
+        </div>
+        <div id="issueSummary" class="bars"><div class="empty">加载中...</div></div>
+      </div>
+
+    </aside>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  const TOKEN = new URLSearchParams(location.search).get('token')
+    || localStorage.getItem('jingrui_report_token')
+    || 'jingrui2026@report';
+  localStorage.setItem('jingrui_report_token', TOKEN);
+  const qs = () => `token=${encodeURIComponent(TOKEN)}`;
+  const api = path => `${path}${path.includes('?') ? '&' : '?'}${qs()}`;
+  const $ = id => document.getElementById(id);
+  const fmt = n => Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+  const money = n => `¥${fmt(n)}`;
+  const today = new Date();
+  const localIso = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  $('endDate').value = localIso(today);
+  $('startDate').value = localIso(new Date(today.getFullYear(), today.getMonth(), 1));
+
+  function show(msg, ok = true) {
+    const el = $('status');
+    el.className = `status-banner show ${ok ? 'ok' : 'bad'}`;
+    el.textContent = msg;
+    setTimeout(() => { el.className = 'status-banner'; }, 3200);
+  }
+  async function getJson(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || data.success === false) throw new Error(data.error || `请求失败 ${res.status}`);
+    return data;
+  }
+  function setMetric(id, val) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove('skeleton');
+    el.textContent = val;
+  }
+
+  function renderTrend(days) {
+    if (!$('trendChart')) return;
+    if (!days.length) {
+      $('trendChart').innerHTML = '<div class="empty" style="margin:auto;">暂无趋势数据</div>';
+      $('trendMeta').textContent = '0 天';
+      return;
+    }
+    const max = Math.max(...days.map(d => d.revenue || 0), 1);
+    $('trendChart').innerHTML = days.map(d => {
+      const h = Math.max(4, Math.round((d.revenue || 0) / max * 150));
+      return `<div class="col" title="${esc(d.date)} ${money(d.revenue)}"><i style="height:${h}px"></i><small>${esc(String(d.date).slice(5))}</small></div>`;
+    }).join('');
+    $('trendMeta').textContent = `${days.length} 天 · 峰值 ${money(max)}`;
+  }
+
+  function renderCampus(rows) {
+    if (!$('campusBars')) return;
+    if (!rows.length) {
+      $('campusBars').innerHTML = '<div class="empty">暂无校区数据</div>';
+      return;
+    }
+    const max = Math.max(...rows.map(r => r.revenue || 0), 1);
+    $('campusBars').innerHTML = rows.slice(0, 10).map(r => {
+      const pct = Math.max(2, Math.round((r.revenue || 0) / max * 100));
+      return `
+        <div class="bar-row">
+          <div class="name">${esc(r.campus)}</div>
+          <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+          <div class="v">${money(r.revenue)}</div>
+          <div class="meta-line">课消 ${money(r.consume)} · 新签续费 ${money(r.new_revenue)} · 问题 ${fmt(r.issues)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderIssueSummary(s) {
+    const total = (s.high || 0) + (s.medium || 0) + (s.low || 0) || 1;
+    const items = [
+      ['高风险', 'high', 'danger'],
+      ['中风险', 'medium', 'warn'],
+      ['低风险', 'low', 'info'],
+    ];
+    $('issueSummary').innerHTML = items.map(([label, key, cls]) => {
+      const pct = Math.round((s[key] || 0) / total * 100);
+      return `
+        <div class="bar-row">
+          <div class="name">${label}</div>
+          <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div>
+          <div class="v">${fmt(s[key])}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderIssues(issues) {
+    const map = { high: '高', medium: '中', low: '低' };
+    if (!issues.length) {
+      $('issueRows').innerHTML = '<tr><td colspan="6" class="empty" style="border:0;">当前没有需要处理的数据质量问题</td></tr>';
+      return;
+    }
+    $('issueRows').innerHTML = issues.map(i => `
+      <tr>
+        <td class="severity-${esc(i.severity)}">${esc(map[i.severity] || i.severity || '')}</td>
+        <td>${esc(i.issue_date || '')}</td>
+        <td>${esc(i.campus || '-')}</td>
+        <td>${esc(i.name || '-')}</td>
+        <td>${esc(i.issue_type || '')}</td>
+        <td>${esc(i.message || '')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderHealth(data) {
+    $('checkedAt').textContent = `检查时间 ${data.checked_at || '-'}`;
+    const checks = data.checks || {};
+    const names = {
+      database: '数据库',
+      data_dir: '数据目录',
+      backup_dir: '日报备份',
+      audit_dir: '审计目录',
+      html_dir: '页面目录',
+      disk_free: '磁盘空间',
+      backup_recent: '日报备份新鲜度',
+      system_backup_recent: '系统备份新鲜度',
+      static_pages: '核心页面',
+      audit_writable: '审计可写',
+      load: '系统负载',
+    };
+    const keys = Object.keys(checks);
+    if (!keys.length) {
+      $('healthGrid').innerHTML = '<div class="empty">暂无检查项</div>';
+      return;
+    }
+    $('healthGrid').innerHTML = keys.map(k => {
+      const ok = checks[k];
+      return `
+        <div class="health-item">
+          <div class="name">${esc(names[k] || k)}</div>
+          <span class="pill ${ok ? 'ok' : 'bad'}">${ok ? '正常' : '异常'}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderOpsSummary(deep, ops) {
+    const d = deep.details || {};
+    const backupAge = ops.backup && ops.backup.latest_age_seconds != null
+      ? `${Math.round(ops.backup.latest_age_seconds / 3600)} 小时前`
+      : '无';
+    const items = [
+      ['总日报', fmt(ops.database?.reports || 0), 100, ''],
+      ['审计日志', fmt(ops.database?.audit_logs || 0), 100, ''],
+      ['磁盘剩余', `${ops.disk?.free_percent || 0}%`, Math.min(100, ops.disk?.free_percent || 0),
+        (ops.disk?.free_percent || 0) < 20 ? 'danger' : ''],
+      ['最近备份', backupAge,
+        d.backup?.latest_age_seconds ? Math.max(8, 100 - d.backup.latest_age_seconds / 3600) : 0,
+        d.backup?.latest_age_seconds && d.backup.latest_age_seconds > 86400 ? 'warn' : ''],
+    ];
+    $('opsSummary').innerHTML = items.map(([label, text, pct, cls]) => `
+      <div class="bar-row">
+        <div class="name">${esc(label)}</div>
+        <div class="track"><div class="fill ${cls || ''}" style="width:${pct}%"></div></div>
+        <div class="v">${esc(text)}</div>
+      </div>
+    `).join('');
+  }
+
+  async function loadIssues() {
+    const date = $('endDate').value;
+    const status = $('issueStatus').value;
+    const data = await getJson(api(`/api/quality/issues?date=${date}&status=${encodeURIComponent(status)}&limit=300`));
+    renderIssues(data.issues || []);
+  }
+
+  async function loadAll() {
+    $('refreshBtn').disabled = true;
+    $('liveStatusText').textContent = '加载中...';
+    try {
+      const start = $('startDate').value;
+      const end = $('endDate').value;
+      const [analytics, deep, ops] = await Promise.all([
+        getJson(api(`/api/analytics?start=${start}&end=${end}`)),
+        getJson(api('/health/deep')),
+        getJson(api(`/api/ops/health-summary?date=${end}`)),
+      ]);
+      const a = analytics.analytics;
+      setMetric('mReports', fmt(a.totals.reports));
+      setMetric('mRevenue', money(a.totals.revenue));
+      setMetric('mConsume', money(a.totals.consume));
+      setMetric('mNewRevenue', money(a.totals.new_revenue));
+      const totalIssues = (a.issue_summary.high || 0) + (a.issue_summary.medium || 0) + (a.issue_summary.low || 0);
+      setMetric('mIssues', fmt(totalIssues));
+      renderTrend(a.by_date || []);
+      renderCampus(a.by_campus || []);
+      renderIssueSummary(a.issue_summary || {});
+      renderHealth(deep);
+      renderOpsSummary(deep, ops);
+      if (typeof window.loadV2Dashboard === 'function') {
+        await window.loadV2Dashboard(start, end, a);
+      }
+      await loadIssues();
+      $('liveStatusText').textContent = `就绪 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+    } catch (e) {
+      show(e.message, false);
+      $('liveStatusText').textContent = '失败';
+    } finally {
+      $('refreshBtn').disabled = false;
+    }
+  }
+
+  async function scanQuality() {
+    $('scanBtn').disabled = true;
+    try {
+      const date = $('endDate').value;
+      const res = await fetch(api('/api/quality/scan'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.success === false) throw new Error(data.error || '扫描失败');
+      show(`扫描完成：${data.issues_count} 个问题`);
+      await loadAll();
+    } catch (e) {
+      show(e.message, false);
+    } finally {
+      $('scanBtn').disabled = false;
+    }
+  }
+
+  $('refreshBtn').addEventListener('click', loadAll);
+  $('scanBtn').addEventListener('click', scanQuality);
+  $('configBtn').addEventListener('click', () => {
+    location.href = '/admin_config.html' + location.search;
+  });
+  $('startDate').addEventListener('change', loadAll);
+  $('endDate').addEventListener('change', loadAll);
+  $('issueStatus').addEventListener('change', () => loadIssues().catch(e => show(e.message, false)));
+
+  loadAll();
+  setInterval(loadAll, 30000);
+})();
+
+  // ── v2 新增模块逻辑 ──────────────────────
+  (() => {
+    const fmt = n => Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+    const money = n => `¥${fmt(n)}`;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    const $ = id => document.getElementById(id);
+
+    // 从已有 analytics 数据填充 v2 KPI（复用父页面已加载的数据）
+    function fillV2Kpi(a) {
+      if (!a) return;
+      const t = a.totals || {};
+      if ($('v2mRevenue')) $('v2mRevenue').textContent = money(t.revenue);
+      if ($('v2mConsume')) $('v2mConsume').textContent = money(t.consume);
+      if ($('v2mNewSign')) $('v2mNewSign').textContent = money(t.new_revenue);
+      if ($('v2mAttend')) $('v2mAttend').textContent = fmt(t.attendance || 0);
+      const _tc = t.trial_count || 0, _tv = t.trial_convert || 0;
+      if ($('v2mTrialRate')) $('v2mTrialRate').textContent = _tc > 0 ? Math.round(_tv/_tc*100)+'%' : '—';
+      if ($('v2mTrialDetail')) $('v2mTrialDetail').textContent = `${_tv} 转化 / ${_tc} 体验`;
+      if ($('v2mLeads')) $('v2mLeads').textContent = fmt(t.leads || 0);
+      if ($('v2mReferral')) $('v2mReferral').textContent = fmt(t.referral || 0);
+      if ($('v2mRefund')) $('v2mRefund').textContent = money(t.refund || 0);
+      if ($('v2DonutCenter')) $('v2DonutCenter').textContent = money(t.revenue);
+      if ($('v2dConsume')) $('v2dConsume').textContent = money(t.consume);
+      if ($('v2dNewSign')) $('v2dNewSign').textContent = money(t.new_revenue);
+      // 更新 donut 圆弧比例
+      const _total = t.revenue || 1;
+      const _cPct = (t.consume || 0) / _total;
+      const _nPct = (t.new_revenue || 0) / _total;
+      const _oPct = Math.max(0, 1 - _cPct - _nPct);
+      if ($('v2dOther')) $('v2dOther').textContent = money(Math.max(0, (t.revenue||0) - (t.consume||0) - (t.new_revenue||0)));
+      const C = 251.2;
+      const _circles = document.querySelectorAll('#v2DonutSvg circle[data-seg]');
+      if (_circles.length >= 3) {
+        let off = 0;
+        [[_cPct,'brand-3'],[_nPct,'info'],[_oPct,'gold']].forEach(([p], i) => {
+          _circles[i].setAttribute('stroke-dasharray', `${(p*C).toFixed(1)} ${C}`);
+          _circles[i].setAttribute('stroke-dashoffset', `-${off.toFixed(1)}`);
+          off += p * C;
+        });
+      }
+      const _pctEl = document.querySelectorAll('.donut-row-v2 .pct');
+      if (_pctEl.length >= 3) {
+        _pctEl[0].textContent = Math.round(_cPct*100) + '%';
+        _pctEl[1].textContent = Math.round(_nPct*100) + '%';
+        _pctEl[2].textContent = Math.round(_oPct*100) + '%';
+      }
+    }
+
+
+
+    function renderV2Funnel(f) {
+      const el = $('v2Funnel');
+      if (!el) return;
+      const top = f.leads || 0;
+      if (!top) { el.innerHTML = '<div class="empty" style="padding:20px;text-align:center;color:var(--muted);">暂无数据</div>'; return; }
+      const steps = [
+        ['地推留联', top,                  true],
+        ['跟进潜客', f.follow || 0,        false],
+        ['电话邀约', f.call || 0,          false],
+        ['到访',     f.visit || 0,         false],
+        ['体验课',   f.trial || 0,         false],
+        ['体验转化', f.trial_convert || 0, false],
+        ['新签',     f.new_sign || 0,      false],
+        ['续费',     f.renew || 0,         false],
+      ];
+      el.innerHTML = steps.map(([label, val, isTop]) => {
+        const pct = top > 0 ? Math.round(val / top * 100) : 0;
+        return `<div class="funnel-row-v2${isTop?' top':''}" style="--w:${Math.max(pct,2)}%">
+          <div class="funnel-label-v2">${label}</div>
+          <div class="funnel-bar-v2"></div>
+          <div class="funnel-value-v2">${val} <span class="pct">${pct}%</span></div>
+        </div>`;
+      }).join('');
+      const insight = $('v2FunnelInsight');
+      if (insight) {
+        const convRate = f.trial > 0 ? Math.round(f.trial_convert / f.trial * 100) : 0;
+        insight.innerHTML = `<strong style="color:var(--ink-2);">关键洞察</strong> · 体验→转化率 <span style="color:${convRate>=35?'var(--success)':'var(--danger)'}">${convRate}%</span>，续费 ${f.renew || 0} 人。`;
+      }
+    }
+
+    function renderV2Heatmap(cells, weeks, weekStarts) {
+      const el = $('v2HeatGrid');
+      if (!el) return;
+      if (!cells || !cells.length) {
+        el.innerHTML = '<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);">暂无数据</div>';
+        if ($('v2HeatNote')) $('v2HeatNote').textContent = '';
+        return;
+      }
+      const allVals = cells.flat().filter(v => v > 0);
+      const max = allVals.length ? Math.max(...allVals) : 1;
+      const level = v => { if (!v) return 'l1'; const r = v/max; return r<0.25?'l2':r<0.5?'l3':r<0.75?'l4':'l5'; };
+      const days = ['一','二','三','四','五','六','日'];
+      let html = '<span></span>' + days.map(d => `<span class="h-head-v2">${d}</span>`).join('');
+      cells.forEach((row, wi) => {
+        const wLabel = weekStarts[wi] ? `<span style="font-size:10px;color:var(--muted-2);display:block;">${weekStarts[wi]}</span>` : '';
+        html += `<span class="h-row-label-v2">第${wi+1}周${wLabel}</span>`;
+        html += row.map(v => `<div class="heat-cell-v2 ${level(v)}" title="${v}人次">${v||''}</div>`).join('');
+      });
+      el.innerHTML = html;
+      const note = $('v2HeatNote');
+      if (note && max > 0) {
+        const wkdAvg = Math.round(cells.flat().filter((_,i)=>i%7<5).reduce((a,b)=>a+b,0) / (weeks*5) || 0);
+        const wkndAvg = Math.round(cells.flat().filter((_,i)=>i%7>=5).reduce((a,b)=>a+b,0) / (weeks*2) || 0);
+        note.textContent = wkndAvg > 0 ? `周末均值约工作日 ${Math.round(wkndAvg/Math.max(wkdAvg,1))}×` : '';
+      }
+    }
+
+    function renderV2Trend(days) {
+      const svg = document.getElementById('v2TrendSvg');
+      if (!svg) return;
+      if (!days || !days.length) {
+        svg.innerHTML = '<text x="300" y="132" text-anchor="middle" font-size="13" fill="var(--muted)">暂无趋势数据</text>';
+        return;
+      }
+      const W = 600, PAD = 40, BOT = 240;
+      const money = n => n >= 10000 ? (n/10000).toFixed(1)+'w' : Math.round(n)+'';
+      // P95 截断：取所有值排序后第95百分位作为Y轴上限
+      const allVals = days.flatMap(d => [d.revenue||0, d.consume||0, d.new_revenue||0]).sort((a,b)=>a-b);
+      const p95 = allVals[Math.floor(allVals.length * 0.95)] || 1;
+      const capY = p95 * 1.1;
+      const xStep = (W - PAD * 2) / Math.max(days.length - 1, 1);
+      const y = v => BOT - (Math.min(v, capY) / capY) * (BOT - PAD);
+      const pts = (key) => days.map((d, i) => `${(PAD + i * xStep).toFixed(1)},${y(d[key]||0).toFixed(1)}`).join(' ');
+      const rPts = pts('revenue'), cPts = pts('consume'), nPts = pts('new_revenue');
+      const xLast = PAD + (days.length - 1) * xStep;
+      const xMid = PAD + Math.floor(days.length / 2) * xStep;
+      const mid = days[Math.floor(days.length / 2)];
+      // 找超出截断值的点，加标注
+      const spikes = days.map((d, i) => ({d, i})).filter(({d}) => d.revenue > capY);
+      const spikeMarks = spikes.map(({d, i}) => {
+        const cx = (PAD + i * xStep).toFixed(1);
+        return `<circle cx="${cx}" cy="${PAD}" r="3" fill="var(--brand-3)" opacity="0.7"/>
+        <text x="${cx}" y="${PAD - 6}" text-anchor="middle" font-size="9" fill="var(--brand-3)" font-family="var(--font-mono)">↑${money(d.revenue)}</text>`;
+      }).join('');
+      svg.innerHTML = `
+        <g stroke="var(--line-2)" stroke-width="1">
+          <line x1="0" y1="70" x2="${W}" y2="70"/>
+          <line x1="0" y1="120" x2="${W}" y2="120"/>
+          <line x1="0" y1="170" x2="${W}" y2="170"/>
+          <line x1="0" y1="220" x2="${W}" y2="220"/>
+        </g>
+        <path d="M ${rPts.replace(/ /g,' L ')} L ${xLast},${BOT} L ${PAD},${BOT} Z" fill="rgba(31,122,87,0.08)"/>
+        <polyline fill="none" stroke="var(--brand-3)" stroke-width="2" points="${rPts}"/>
+        <polyline fill="none" stroke="var(--info)" stroke-width="1.6" points="${cPts}"/>
+        <polyline fill="none" stroke="var(--gold)" stroke-width="1.6" points="${nPts}"/>
+        ${spikeMarks}
+        <g fill="var(--muted)" font-size="10" font-family="var(--font-mono)" text-anchor="middle">
+          <text x="${PAD}" y="252">${days[0].date.slice(5)}</text>
+          <text x="${xMid.toFixed(1)}" y="252">${mid.date.slice(5)}</text>
+          <text x="${xLast.toFixed(1)}" y="252">${days[days.length-1].date.slice(5)}</text>
+        </g>`;
+    }
+
+    // 校区营收构成（堆叠柱）
+    function renderCampusCompare(campuses) {
+      const el = $('v2CampusCompare');
+      if (!el) return;
+      if (!campuses || !campuses.length) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+      el.innerHTML = campuses.slice(0, 8).map(r => {
+        const total = r.revenue || (r.consume || 0) + (r.new_revenue || 0) || 1;
+        const a = Math.round((r.consume || 0) / total * 100);
+        const b = Math.round((r.new_revenue || 0) / total * 100);
+        const c = Math.max(0, 100 - a - b);
+        return `<div class="compare-row-v2">
+          <span class="name">${esc(r.campus)}</span>
+          <div class="stack-v2"><span class="a" style="width:${a}%"></span><span class="b" style="width:${b}%"></span><span class="c" style="width:${c}%"></span></div>
+          <span class="total">${money(r.revenue)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // 顶尖员工
+    let _rankData = { revenue: [], consume: [] };
+
+    function renderPerf(mode) {
+      const el = $('v2PerfList');
+      if (!el) return;
+      const rows = mode === 'consume' ? _rankData.consume : _rankData.revenue;
+      if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:20px;text-align:center;color:var(--muted);">加载中...</div>'; return; }
+      const fmt = n => n >= 10000 ? (n/10000).toFixed(1)+'w' : Math.round(n)+'';
+      el.innerHTML = `<div class="perf-col">${rows.map((r, i) => `
+        <div class="perf-row-v2 ${i === 0 ? 'gold' : ''}">
+          <div class="num">${i + 1}</div>
+          <div class="pinfo"><span class="pname">${esc(r.name)}</span><span class="pmeta">${esc(r.campus)}·${esc(r.role||'教练')}</span></div>
+          <div class="pv">¥${fmt(r.amt)}</div>
+        </div>`).join('')}</div>`;
+    }
+
+    const seg = $('perfSeg');
+    if (seg) {
+      seg.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        renderPerf(btn.dataset.role);
+      });
+    }
+
+    function selectedRange() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        start: ($('startDate') && $('startDate').value) || today,
+        end: ($('endDate') && $('endDate').value) || today
+      };
+    }
+
+    function updateRangeLabels(start, end) {
+      const label = start === end ? start : `${start} 至 ${end}`;
+      if ($('v2TrendRange')) $('v2TrendRange').textContent = `按日 · ${label}`;
+      if ($('v2CampusRange')) $('v2CampusRange').textContent = `${label} · 消课 / 新签 / 续费 占比`;
+      if ($('v2PerfRange')) $('v2PerfRange').textContent = `${label} · 顾问新签+续费 / 教练新签 · Top 10`;
+    }
+
+    function filterDaysByRange(days, start, end) {
+      return (days || []).filter(d => {
+        const date = String(d.date || d.day || '').slice(0, 10);
+        return date && date >= start && date <= end;
+      });
+    }
+
+    window.loadV2Dashboard = async function(start, end, analytics) {
+      const TOKEN = new URLSearchParams(location.search).get('token') || localStorage.getItem('jingrui_report_token') || 'jingrui2026@report';
+      const range = selectedRange();
+      start = start || range.start;
+      end = end || range.end;
+      updateRangeLabels(start, end);
+
+      let a = analytics;
+      if (!a) {
+        const r = await fetch(`/api/analytics?start=${start}&end=${end}&token=${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+        const d = await r.json();
+        a = d.analytics || {};
+      }
+
+      fillV2Kpi(a);
+      renderCampusCompare(a.by_campus || []);
+      renderV2Trend(filterDaysByRange(a.by_date || [], start, end));
+
+      try {
+        const r2 = await fetch(`/api/funnel?start=${start}&end=${end}&token=${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+        const d2 = await r2.json();
+        renderV2Funnel(d2.funnel || {});
+      } catch (_) {}
+
+      try {
+        const r2 = await fetch(`/api/heatmap?start=${start}&end=${end}&token=${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+        const d2 = await r2.json();
+        renderV2Heatmap(d2.cells || [], d2.weeks || 0, d2.week_starts || []);
+      } catch (_) {}
+
+      try {
+        const r2 = await fetch(`/api/staff/ranking?start=${start}&end=${end}&token=${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+        const d2 = await r2.json();
+        _rankData.revenue = d2.top_revenue || [];
+        _rankData.consume = d2.top_consume || [];
+        const activeBtn = document.querySelector('#perfSeg button.active');
+        renderPerf(activeBtn ? activeBtn.dataset.role : 'revenue');
+      } catch (_) {}
+    };
+
+    window.loadV2Dashboard().catch(() => {});
+  })();
+
+</script>
+</body>
+</html>

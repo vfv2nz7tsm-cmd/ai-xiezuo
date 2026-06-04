@@ -1,0 +1,207 @@
+{
+  "main": {
+    "id": "e6256efe7eae84d5",
+    "type": "split",
+    "children": [
+      {
+        "id": "bb033c41b6a7b8f0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5a14a950f26250b8",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "关系图谱"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4e75a27a73b4db1d",
+    "type": "split",
+    "children": [
+      {
+        "id": "cd9f7cc965f8d81b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "cd95de94be623205",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "f0341ca71c622567",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "6d81d9a5c7efcaf7",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "9184b67e6ce1dfdd",
+    "type": "split",
+    "children": [
+      {
+        "id": "8c2b6894a8f88335",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "71617754b79b5ec4",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "鲸锐体育/人员花名册/人员汇报关系与负责人速查.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "人员汇报关系与负责人速查 的反向链接列表"
+            }
+          },
+          {
+            "id": "867fa1fcd38d71c1",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "鲸锐体育/人员花名册/人员汇报关系与负责人速查.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "人员汇报关系与负责人速查 的出链列表"
+            }
+          },
+          {
+            "id": "1b6b0643ef1d7b59",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "99d6ec90b07f947a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "markdown-importer:打开 Markdown 格式转换器": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "cd95de94be623205",
+  "lastOpenFiles": [
+    "鲸锐体育/Medvi式获客体系.md",
+    "鲸锐体育/日报系统/物资管理模块.md",
+    "鲸锐体育/政策与活动/阅海校区六一儿童节亲子篮球活动-500元执行方案-20260529.md",
+    "AI协作/工作日志与提示词/近期AI推进情况简报-20260529.md",
+    "鲸锐体育/薪酬绩效/考勤系统基础数据模板-2026-06上线.md",
+    "鲸锐体育/政策与活动/3周年校庆活动方案.md",
+    "鲸锐体育/文件清理审计表.md",
+    "鲸锐体育/日报系统/日报系统改版记录.md.tmp.67770.4b0410c8e558",
+    "鲸锐体育/学习资料/成交型内容营销落地方案.md",
+    "AI协作/工作日志与提示词/karpathy-mindset-skill.md",
+    "鲸锐体育/人员花名册/人员职责汇报回收版.md",
+    "鲸锐体育/人员花名册/人员花名册索引.md",
+    "鲸锐体育/品牌资产/品牌资产索引.md",
+    "鲸锐体育/品牌资产/鲸锐体育Logo-v1-国韵金墨.md",
+    "鲸锐体育/日报系统/日报系统生产边界与操作规程.md",
+    "鲸锐体育/价格体系/课程与价格体系双升级公告.md",
+    "鲸锐体育/日报系统/日报系统改版记录.md",
+    "鲸锐体育/品牌资产",
+    "鲸锐体育/营销素材/40天宣传海报提示词.md",
+    "鲸锐体育/政策与活动/当前执行政策回收版.md",
+    "AI协作/工作日志与提示词/个人使用画像-郭仲奇-跨AI协作版.md",
+    "鲸锐体育/校区经营档案/校区经营档案索引.md",
+    "鲸锐体育/人员花名册/鲸锐体育人员花名册.md",
+    "鲸锐体育/课程教案/标准化教案体系.md",
+    "鲸锐体育/鲸锐体育常用问答入口.md",
+    "鲸锐体育/校区经营档案/阅海校区经营档案.md",
+    "鲸锐体育/校区经营档案/湖畔校区经营档案.md",
+    "鲸锐体育/校区经营档案/实验二小校区经营档案.md",
+    "鲸锐体育/校区经营档案",
+    "鲸锐体育/资料采集表",
+    "鲸锐体育/学习资料",
+    "鲸锐体育/课程教案",
+    "鲸锐体育/政策与活动",
+    "鲸锐体育/薪酬绩效",
+    "鲸锐体育/人员花名册",
+    "鲸锐体育/价格体系"
+  ]
+}

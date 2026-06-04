@@ -1,0 +1,8 @@
+{
+  "corp_id": "填企业ID",
+  "agent_id": "1000005",
+  "secret": "填应用Secret",
+  "redirect_uri": "https://jrsport.cn/api/wecom/callback",
+  "oauth_scope": "snsapi_base",
+  "session_secret": "随机长字符串用于签名session，勿与secret混用"
+}

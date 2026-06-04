@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jingrui Daily Report - Config Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom Toggle Switch Styles */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #031635; /* Primary */
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #031635; /* Primary */
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            transform: translateX(100%);
+            border-color: white;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#44474e",
+                        "on-secondary-container": "#626567",
+                        "surface-variant": "#e4e2e5",
+                        "surface-dim": "#dbd9dc",
+                        "on-surface": "#1b1b1e",
+                        "on-tertiary-fixed": "#291800",
+                        "surface-container-highest": "#e4e2e5",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#b6c6ef",
+                        "on-primary-fixed-variant": "#364768",
+                        "on-primary": "#ffffff",
+                        "secondary": "#5c5f61",
+                        "primary-fixed": "#d8e2ff",
+                        "outline": "#75777f",
+                        "tertiary-container": "#3e2700",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-primary-fixed": "#081b3a",
+                        "tertiary-fixed": "#ffddb1",
+                        "surface-bright": "#fbf8fc",
+                        "outline-variant": "#c5c6cf",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f5f3f6",
+                        "on-tertiary-fixed-variant": "#5d4217",
+                        "primary-container": "#1a2b4b",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#e0e3e5",
+                        "secondary-container": "#e0e3e5",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "error": "#ba1a1a",
+                        "on-tertiary-container": "#b08d5b",
+                        "background": "#fbf8fc",
+                        "on-primary-container": "#8293b8",
+                        "inverse-surface": "#303033",
+                        "inverse-primary": "#b6c6ef",
+                        "surface-container": "#efedf0",
+                        "inverse-on-surface": "#f2f0f3",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#e9e7eb",
+                        "on-background": "#1b1b1e",
+                        "tertiary": "#231400",
+                        "tertiary-fixed-dim": "#e8c08a",
+                        "surface": "#fbf8fc",
+                        "on-secondary-fixed": "#191c1e",
+                        "surface-tint": "#4e5e81",
+                        "primary": "#031635",
+                        "success-green": "#10B981",
+                        "warning-amber": "#F59E0B",
+                        "error-red": "#EF4444",
+                        "border-subtle": "#E2E8F0",
+                        "text-muted": "#64748B"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "sm": "0.25rem",
+                        "md": "0.75rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-margin": "2rem",
+                        "gutter-md": "1.5rem",
+                        "element-gap-sm": "0.5rem",
+                        "element-gap-md": "1rem",
+                        "section-padding": "1.25rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-primary border-b border-outline-variant dark:border-primary-container shadow-sm docked full-width top-0 z-50">
+<div class="flex justify-between items-center w-full px-container-margin h-16">
+<!-- Brand -->
+<div class="flex items-center gap-element-gap-md">
+<img alt="Jingrui Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6lKxiRf28xtIZVAhqPEyr2bUpZQSg7RGIhAyrGFXDloNPRxaYqwe0tVGLLlXJfO3_037J_bIPwzrlvm2vG3h4ecHaj9jpMI-UBuu84Ge3aUF3GoRF3rsuW_0ciLHZhMkP1zWiylE31kkq6TGTuG0Vgw8sEMn_qhTJM9TE7ej1kbgjt06Gd94ko7mEnXw1lsYDHcxV6vOLaeqpwRQCuqMidJdV13BeTRrI_TuAxSus1j1PpIp5H86gLAheckrebf6cztBpHF1i-PbS"/>
+<span class="text-headline-md font-headline font-bold text-primary dark:text-primary-fixed">Jingrui Daily Report Control Console</span>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex gap-element-gap-md items-center">
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 font-body text-body-md py-4" href="#">Daily Reports</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 font-body text-body-md py-4" href="#">Operations</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 font-body text-body-md py-4" href="#">HR</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 font-body text-body-md py-4" href="#">Inventory</a>
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary dark:border-primary-fixed pb-1 cursor-pointer active:opacity-80 font-body text-body-md" href="#">Config</a>
+</nav>
+<!-- Actions -->
+<div class="flex items-center gap-element-gap-sm">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" data-icon="notifications">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" data-icon="settings">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm ml-2 cursor-pointer">
+                    A
+                </div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-16">
+<!-- SideNavBar - Custom for Config Section based on requirements -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 p-section-padding flex flex-col gap-element-gap-md bg-surface dark:bg-primary border-r border-border-subtle z-40 hidden md:flex">
+<div class="mb-4">
+<h2 class="text-headline-md font-headline font-bold text-primary dark:text-primary-fixed">Config Modules</h2>
+<p class="text-label-sm text-text-muted mt-1">System Administration</p>
+</div>
+<nav class="flex flex-col gap-element-gap-sm">
+<a class="flex items-center gap-element-gap-md bg-secondary-container dark:bg-on-primary-container text-on-secondary-container dark:text-primary-fixed-dim rounded-lg px-4 py-2 transition-transform duration-200 active:scale-95 font-body text-body-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings_applications</span>
+                    System Settings
+                </a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all font-body text-body-md" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+                    Role &amp; Permissions
+                </a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all font-body text-body-md" href="#">
+<span class="material-symbols-outlined">history</span>
+                    Audit Logs
+                </a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 p-container-margin bg-background">
+<div class="mb-8">
+<h1 class="text-display-metric text-primary font-display font-bold">配置中心 - 系统参数设置</h1>
+<p class="text-body-lg text-on-surface-variant mt-2">Manage global rules, campus operations, and data integrations.</p>
+</div>
+<!-- Bento Grid Layout for Settings -->
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-gutter-md">
+<!-- Report Rules (日报规则) -->
+<div class="col-span-1 xl:col-span-2 bg-surface-container-lowest border border-border-subtle rounded-lg p-6 shadow-sm flex flex-col gap-6">
+<div class="flex items-center justify-between border-b border-border-subtle pb-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary p-2 bg-surface-container-low rounded-md">rule_folder</span>
+<h3 class="text-headline-lg font-headline font-semibold text-primary">Report Rules</h3>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="text-label-sm text-text-muted font-medium">Daily Submission Deadline</label>
+<input class="form-input rounded-md border-border-subtle focus:border-primary focus:ring focus:ring-primary-fixed focus:ring-opacity-50 bg-surface text-on-surface" type="time" value="23:59"/>
+<p class="text-caption text-text-muted mt-1">Time by which all campuses must submit daily stats.</p>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-label-sm text-text-muted font-medium">Dashboard Auto-Refresh Interval</label>
+<select class="form-select rounded-md border-border-subtle focus:border-primary focus:ring focus:ring-primary-fixed focus:ring-opacity-50 bg-surface text-on-surface">
+<option value="1">1 Minute</option>
+<option selected="" value="5">5 Minutes</option>
+<option value="15">15 Minutes</option>
+<option value="30">30 Minutes</option>
+</select>
+</div>
+</div>
+<div class="flex flex-col gap-4 mt-2 border-t border-border-subtle pt-6">
+<h4 class="text-body-md font-semibold text-on-surface">Enforcement Toggles</h4>
+<div class="flex items-center justify-between py-2">
+<div>
+<span class="text-body-md text-on-surface font-medium block">Strict Deadline Enforcement</span>
+<span class="text-caption text-text-muted">Lock submission forms after deadline passes.</span>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-outline-variant focus:outline-none focus:ring-0 top-0 bottom-0 m-auto right-0 checked:right-0" id="toggle_strict" name="toggle_strict" style="transition: right .2s ease-in-out; right: 0; border-color: #031635; background-color: #fff; z-index: 10;" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-primary cursor-pointer" for="toggle_strict"></label>
+</div>
+</div>
+<div class="flex items-center justify-between py-2">
+<div>
+<span class="text-body-md text-on-surface font-medium block">Require Manager Approval</span>
+<span class="text-caption text-text-muted">Reports must be approved before aggregating.</span>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-outline-variant focus:outline-none focus:ring-0 top-0 bottom-0 m-auto" id="toggle_approval" name="toggle_approval" style="transition: right .2s ease-in-out; right: 24px; z-index: 10;" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-container-highest cursor-pointer" for="toggle_approval"></label>
+</div>
+</div>
+</div>
+</div>
+<!-- Data Integration (数据集成) -->
+<div class="col-span-1 bg-surface-container-lowest border border-border-subtle rounded-lg p-6 shadow-sm flex flex-col gap-6">
+<div class="flex items-center justify-between border-b border-border-subtle pb-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary p-2 bg-surface-container-low rounded-md">sync_alt</span>
+<h3 class="text-headline-md font-headline font-semibold text-primary">Data Integration</h3>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<div class="bg-surface-container-low rounded-md p-4 flex items-center justify-between border border-border-subtle">
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-success-green shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+<div>
+<span class="text-body-md font-medium text-on-surface block">Primary DB Server</span>
+<span class="text-caption text-text-muted">Status: Connected</span>
+</div>
+</div>
+<button class="text-primary hover:bg-primary-fixed p-1 rounded transition-colors" title="Test Connection">
+<span class="material-symbols-outlined text-[20px]">network_ping</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-md p-4 flex items-center justify-between border border-border-subtle">
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-warning-amber shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
+<div>
+<span class="text-body-md font-medium text-on-surface block">HR API Gateway</span>
+<span class="text-caption text-text-muted">Status: High Latency</span>
+</div>
+</div>
+<button class="text-primary hover:bg-primary-fixed p-1 rounded transition-colors" title="Test Connection">
+<span class="material-symbols-outlined text-[20px]">network_ping</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-2 mt-auto">
+<label class="text-label-sm text-text-muted font-medium">API Token Validation</label>
+<div class="flex gap-2">
+<input class="form-input flex-1 rounded-md border-border-subtle bg-surface text-text-muted" disabled="" type="password" value="************************"/>
+<button class="bg-surface-container border border-border-subtle text-on-surface px-4 py-2 rounded-md hover:bg-surface-container-high transition-colors text-label-sm font-medium">Rotate</button>
+</div>
+<p class="text-caption text-text-muted mt-1">Last rotated: 15 days ago.</p>
+</div>
+</div>
+<!-- Campus Management (校区管理) -->
+<div class="col-span-1 xl:col-span-3 bg-surface-container-lowest border border-border-subtle rounded-lg shadow-sm overflow-hidden flex flex-col">
+<div class="flex items-center justify-between border-b border-border-subtle p-6 bg-surface-bright">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary p-2 bg-surface-container-low rounded-md">domain</span>
+<h3 class="text-headline-lg font-headline font-semibold text-primary">Campus Management</h3>
+</div>
+<button class="bg-primary text-on-primary px-4 py-2 rounded-md hover:bg-primary-container transition-colors flex items-center gap-2 text-body-md font-medium shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                            Add Campus
+                        </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-subtle text-label-sm text-text-muted uppercase tracking-wider">
+<th class="p-4 font-medium">Campus ID</th>
+<th class="p-4 font-medium">Name</th>
+<th class="p-4 font-medium">Region</th>
+<th class="p-4 font-medium">Status</th>
+<th class="p-4 font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-body-md text-on-surface">
+<tr class="border-b border-border-subtle hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-4 font-mono text-text-muted">CP-BJ-01</td>
+<td class="p-4 font-medium">Beijing Haidian</td>
+<td class="p-4 text-on-surface-variant">North</td>
+<td class="p-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-success-green/10 text-success-green border border-success-green/20">
+<span class="w-1.5 h-1.5 rounded-full bg-success-green"></span>
+                                            Active
+                                        </span>
+</td>
+<td class="p-4 text-right">
+<button class="text-text-muted hover:text-primary transition-colors p-1" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="text-text-muted hover:text-error-red transition-colors p-1 ml-2" title="Suspend">
+<span class="material-symbols-outlined text-[20px]">block</span>
+</button>
+</td>
+</tr>
+<tr class="border-b border-border-subtle hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-4 font-mono text-text-muted">CP-SH-02</td>
+<td class="p-4 font-medium">Shanghai Pudong</td>
+<td class="p-4 text-on-surface-variant">East</td>
+<td class="p-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-success-green/10 text-success-green border border-success-green/20">
+<span class="w-1.5 h-1.5 rounded-full bg-success-green"></span>
+                                            Active
+                                        </span>
+</td>
+<td class="p-4 text-right">
+<button class="text-text-muted hover:text-primary transition-colors p-1" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="text-text-muted hover:text-error-red transition-colors p-1 ml-2" title="Suspend">
+<span class="material-symbols-outlined text-[20px]">block</span>
+</button>
+</td>
+</tr>
+<tr class="border-b border-border-subtle hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-4 font-mono text-text-muted">CP-GZ-01</td>
+<td class="p-4 font-medium">Guangzhou Tianhe</td>
+<td class="p-4 text-on-surface-variant">South</td>
+<td class="p-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-warning-amber/10 text-warning-amber border border-warning-amber/20">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-amber"></span>
+                                            Maintenance
+                                        </span>
+</td>
+<td class="p-4 text-right">
+<button class="text-text-muted hover:text-primary transition-colors p-1" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="text-text-muted hover:text-success-green transition-colors p-1 ml-2" title="Activate">
+<span class="material-symbols-outlined text-[20px]">play_arrow</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-border-subtle bg-surface flex justify-between items-center text-label-sm text-text-muted">
+<span>Showing 1 to 3 of 42 entries</span>
+<div class="flex gap-2">
+<button class="px-3 py-1 border border-border-subtle rounded hover:bg-surface-container-low disabled:opacity-50" disabled="">Prev</button>
+<button class="px-3 py-1 border border-border-subtle rounded hover:bg-surface-container-low">Next</button>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 flex justify-end gap-4">
+<button class="px-6 py-2 rounded-md border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors font-medium">Cancel Changes</button>
+<button class="px-6 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-container shadow-sm transition-colors font-medium">Save Configuration</button>
+</div>
+</main>
+</div>
+<!-- Toggle logic for the custom CSS checkboxes -->
+<script>
+        document.querySelectorAll('.toggle-checkbox').forEach(function(checkbox) {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    this.style.right = '0';
+                    this.style.borderColor = '#031635'; // Primary
+                    this.nextElementSibling.style.backgroundColor = '#031635';
+                } else {
+                    this.style.right = '24px';
+                    this.style.borderColor = '#c5c6cf'; // outline-variant
+                    this.nextElementSibling.style.backgroundColor = '#e4e2e5'; // surface-container-highest
+                }
+            });
+            // Initialize state
+            if(checkbox.checked) {
+                checkbox.style.right = '0';
+                checkbox.style.borderColor = '#031635';
+                checkbox.nextElementSibling.style.backgroundColor = '#031635';
+            } else {
+                checkbox.style.right = '24px';
+                checkbox.style.borderColor = '#c5c6cf';
+                checkbox.nextElementSibling.style.backgroundColor = '#e4e2e5';
+            }
+        });
+    </script>
+</body></html>

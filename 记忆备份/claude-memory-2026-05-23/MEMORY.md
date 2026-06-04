@@ -1,0 +1,9 @@
+- [User identity](user_identity.md) — 郭仲奇（sardguo），鲸锐体育高级运营，青少篮训为主，多校区
+- [Collaboration style](collaboration_style.md) — 中文、直接、结果导向；放行话直接执行；同错重复就换路子
+- [Deliverable rules](deliverable_rules.md) — 默认存 Lexar2T/鲸锐体育 分桶；草稿先去 AI协作/暂存；HTML 优先
+- [Business systems](business_systems.md) — 日报 V2 在 81.70.174.77:8898；route_table+routes/ 扩展点；Xiaomai 只读
+- [Local workspace rules](local_workspace_rules.md) — Lexar2T 目录治理后约定；规约主体在 AI协作/AGENTS.md
+- [External paths](external_paths.md) — codex 记忆主体、鲸锐体育/AI协作 桶映射、相关 skill 与验证脚本位置
+- [Work log discipline](work_log_discipline.md) — 每段实质工作完结后追加 work_log.md，不等用户问
+- [Work log](work_log.md) — 工作流水账（最近：Lexar2T 大整理 / footer.js / 路由扩展点）
+- [Tooling: pencil](tooling_pencil.md) — 设计稿 .pen 由 Claude 调 pencil MCP 全权操作，用户只出需求/看产出

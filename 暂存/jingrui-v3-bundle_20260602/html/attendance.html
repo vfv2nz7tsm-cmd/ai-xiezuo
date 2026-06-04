@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>鲸锐体育 · 考勤</title>
+<script src="/static/common.js"></script>
+<style>
+:root{--brand:#1e2a3b;--bg:#f7f8fa;--surface:#fff;--line:#e4e8ee;--muted:#5a6678;--ok:#1f7a57;--warn:#b27a1f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:var(--bg);color:#0f1622;padding:16px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:1.25rem;margin-bottom:4px}
+.meta{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:.88rem}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{min-height:72px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-size:.95rem;cursor:pointer}
+.list{font-size:.86rem}
+.item{border-bottom:1px solid var(--line);padding:10px 0}
+.item:last-child{border:none}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:#eef2f7;margin-left:6px}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions button{padding:6px 10px;font-size:.78rem;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.hidden{display:none}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#b9332f;color:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;opacity:0;transition:.2s}
+.toast.show{opacity:1}
+.toast.ok{background:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>考勤</h1>
+  <p class="meta">请假：校长 → 总经理 → 石曼归档 · 一期不含 GPS 打卡</p>
+  <div class="card" id="schedulePolicy" style="font-size:.84rem;line-height:1.55"></div>
+  <div class="tabs">
+    <button class="tab active" data-pane="leave">请假</button>
+    <button class="tab" data-pane="approve">审批</button>
+    <button class="tab" data-pane="manual">手动出勤</button>
+  </div>
+
+  <div id="pane-leave" class="card">
+    <h2 style="font-size:1rem;margin-bottom:8px">提交请假</h2>
+    <label>姓名</label><input id="lvName"/>
+    <label>校区</label>
+    <select id="lvCampus">
+      <option value="">选择校区</option>
+      <option>一中校区</option><option>二中校区</option><option>吴忠校区</option>
+      <option>阅海校区</option><option>实验二小校区</option><option>湖畔校区</option>
+      <option>十二小校区</option><option>中海环宇校区</option>
+    </select>
+    <div class="row">
+      <div><label>开始日期</label><input type="date" id="lvStart"/></div>
+      <div><label>结束日期</label><input type="date" id="lvEnd"/></div>
+    </div>
+    <label>类型</label>
+    <select id="lvType"><option>事假</option><option>病假</option><option>年假</option></select>
+    <label>事由</label><textarea id="lvReason"></textarea>
+    <button class="btn" id="btnSubmitLeave">提交</button>
+  </div>
+
+  <div id="pane-approve" class="card hidden">
+    <h2 style="font-size:1rem;margin-bottom:8px">待审批</h2>
+    <label>你的审批角色</label>
+    <select id="apRole"><option value="principal">校长</option><option value="gm">总经理</option><option value="hr">人事归档(石曼)</option></select>
+    <label>审批人姓名</label><input id="apActor"/>
+    <div class="list" id="approveList"></div>
+  </div>
+
+  <div id="pane-manual" class="card hidden">
+    <h2 style="font-size:1rem;margin-bottom:8px">人事手动录入</h2>
+    <div class="row">
+      <div><label>日期</label><input type="date" id="mnDate"/></div>
+      <div><label>校区</label><input id="mnCampus" placeholder="一中校区"/></div>
+    </div>
+    <label>姓名</label><input id="mnName"/>
+    <label>状态</label>
+    <select id="mnStatus">
+      <option value="present">正常</option><option value="late">迟到</option>
+      <option value="early_leave">早退</option><option value="absent">缺勤</option><option value="leave">请假</option>
+    </select>
+    <label>迟到分钟</label><input type="number" id="mnLate" value="0" min="0"/>
+    <label>录入人</label><input id="mnRecorder"/>
+    <button class="btn" id="btnSaveManual">保存</button>
+    <div class="list" id="manualList" style="margin-top:14px"></div>
+  </div>
+  <p style="margin-top:12px"><a href="/entry.html">← 返回日报入口</a></p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  (async function loadPolicy(){
+    const r = await JR.apiGet('/api/attendance/config');
+    const p = r.work_schedule_policy;
+    if (!p) return;
+    const w = p.weekday_rules;
+    const lines = [
+      '<strong>作息时间</strong>（自 ' + JR.esc(p.effective_from) + ' 起 · 全校区）',
+      '周一：固定休息',
+      '周二：14:00-18:00',
+      '周三至周五：10:30-12:00、14:00-20:00',
+      '周六至周日：9:00-12:00、14:00-20:00',
+      '<span style="color:var(--muted)">' + JR.esc(p.exceptions) + '</span>',
+    ];
+    document.getElementById('schedulePolicy').innerHTML = lines.join('<br/>');
+  })();
+  const toast = document.getElementById('toast');
+  function tip(msg, ok){ toast.textContent=msg; toast.className='toast show'+(ok?' ok':''); setTimeout(()=>toast.className='toast',2200); }
+  document.getElementById('lvStart').value = JR.todayISO();
+  document.getElementById('lvEnd').value = JR.todayISO();
+  document.getElementById('mnDate').value = JR.todayISO();
+
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      ['leave','approve','manual'].forEach(p=>{
+        document.getElementById('pane-'+p).classList.toggle('hidden', t.dataset.pane!==p);
+      });
+      if(t.dataset.pane==='approve') loadApprove();
+      if(t.dataset.pane==='manual') loadManual();
+    };
+  });
+
+  document.getElementById('btnSubmitLeave').onclick=async()=>{
+    const body={
+      applicant: document.getElementById('lvName').value.trim(),
+      campus: document.getElementById('lvCampus').value,
+      start_date: document.getElementById('lvStart').value,
+      end_date: document.getElementById('lvEnd').value,
+      leave_type: document.getElementById('lvType').value,
+      reason: document.getElementById('lvReason').value.trim(),
+    };
+    const r=await JR.apiPost('/api/attendance/leave', body);
+    tip(r.success?'已提交，待校长审批':(r.error||'提交失败'), r.success);
+  };
+
+  async function loadApprove(){
+    const role=document.getElementById('apRole').value;
+    const statusMap={principal:'pending_principal',gm:'pending_gm',hr:'pending_hr'};
+    const r=await JR.apiGet('/api/attendance/leave',{status:statusMap[role]});
+    const el=document.getElementById('approveList');
+    if(!r.success||!r.items.length){ el.innerHTML='<div class="item">暂无待办</div>'; return; }
+    el.innerHTML=r.items.map(it=>`
+      <div class="item">
+        <strong>${JR.esc(it.applicant)}</strong> · ${JR.esc(it.campus)}
+        <span class="badge">${JR.esc(it.status)}</span>
+        <div>${JR.esc(it.start_date)} ~ ${JR.esc(it.end_date)} · ${JR.esc(it.leave_type)}</div>
+        <div style="color:var(--muted);margin-top:4px">${JR.esc(it.reason||'')}</div>
+        <div class="actions">
+          <button data-id="${it.id}" data-act="approve">通过</button>
+          <button data-id="${it.id}" data-act="reject">驳回</button>
+        </div>
+      </div>`).join('');
+    el.querySelectorAll('button').forEach(b=>{
+      b.onclick=async()=>{
+        const actor=document.getElementById('apActor').value.trim()||'审批人';
+        const res=await JR.apiPost('/api/attendance/leave/approve',{
+          id:+b.dataset.id, role, action:b.dataset.act, actor,
+          reject_reason: b.dataset.act==='reject'?'驳回':'',
+        });
+        tip(res.success?'已处理':(res.error||'失败'), res.success);
+        loadApprove();
+      };
+    });
+  }
+
+  async function loadManual(){
+    const d=document.getElementById('mnDate').value;
+    const r=await JR.apiGet('/api/attendance/manual',{date:d});
+    const el=document.getElementById('manualList');
+    if(!r.items||!r.items.length){ el.innerHTML='<div class="item">当日无记录</div>'; return; }
+    el.innerHTML=r.items.map(it=>`<div class="item">${JR.esc(it.campus)} ${JR.esc(it.name)} · ${JR.esc(it.status)} ${it.minutes_late?it.minutes_late+'分钟':''}</div>`).join('');
+  }
+
+  document.getElementById('btnSaveManual').onclick=async()=>{
+    const body={
+      work_date: document.getElementById('mnDate').value,
+      campus: document.getElementById('mnCampus').value.trim(),
+      name: document.getElementById('mnName').value.trim(),
+      status: document.getElementById('mnStatus').value,
+      minutes_late: +document.getElementById('mnLate').value||0,
+      recorded_by: document.getElementById('mnRecorder').value.trim()||'人事',
+    };
+    const r=await JR.apiPost('/api/attendance/manual', body);
+    tip(r.success?'已保存':(r.error||'失败'), r.success);
+    loadManual();
+  };
+})();
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

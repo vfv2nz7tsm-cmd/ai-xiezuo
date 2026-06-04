@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jingrui - Multi-dimensional Business Analysis Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-container": "#626567",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-background": "#1b1b1e",
+                        "surface-container-low": "#f5f3f6",
+                        "secondary-fixed": "#e0e3e5",
+                        "tertiary-fixed": "#ffddb1",
+                        "on-surface-variant": "#44474e",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#fbf8fc",
+                        "primary-fixed-dim": "#b6c6ef",
+                        "surface-container-high": "#e9e7eb",
+                        "primary": "#031635",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-highest": "#e4e2e5",
+                        "on-tertiary-fixed": "#291800",
+                        "surface-variant": "#e4e2e5",
+                        "inverse-on-surface": "#f2f0f3",
+                        "on-primary": "#ffffff",
+                        "secondary": "#5c5f61",
+                        "on-secondary-fixed": "#191c1e",
+                        "primary-container": "#1a2b4b",
+                        "tertiary": "#231400",
+                        "surface-tint": "#4e5e81",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed-dim": "#e8c08a",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "inverse-surface": "#303033",
+                        "background": "#fbf8fc",
+                        "surface-container": "#efedf0",
+                        "surface": "#fbf8fc",
+                        "on-primary-fixed": "#081b3a",
+                        "primary-fixed": "#d8e2ff",
+                        "outline-variant": "#c5c6cf",
+                        "outline": "#75777f",
+                        "on-primary-fixed-variant": "#364768",
+                        "on-primary-container": "#8293b8",
+                        "on-tertiary-container": "#b08d5b",
+                        "secondary-container": "#e0e3e5",
+                        "on-tertiary-fixed-variant": "#5d4217",
+                        "inverse-primary": "#b6c6ef",
+                        "on-surface": "#1b1b1e",
+                        "tertiary-container": "#3e2700",
+                        "surface-dim": "#dbd9dc",
+                        "success-green": "#10B981",
+                        "warning-amber": "#F59E0B",
+                        "error-red": "#EF4444",
+                        "border-subtle": "#E2E8F0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "sm": "0.25rem",
+                        "md": "0.75rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-margin": "2rem",
+                        "gutter-md": "1.5rem",
+                        "element-gap-sm": "0.5rem",
+                        "element-gap-md": "1rem",
+                        "section-padding": "1.25rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid theme('colors.border-subtle');
+        }
+        .soft-shadow {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+        .data-card {
+            background-color: theme('colors.surface-container-lowest');
+            border: 1px solid theme('colors.border-subtle');
+            border-radius: theme('borderRadius.lg');
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            padding: theme('spacing.section-padding');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body antialiased">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-low shadow-sm docked full-width top-0 z-50">
+<div class="flex justify-between items-center w-full px-container-margin h-16 border-b border-outline-variant dark:border-outline">
+<!-- Brand & Search -->
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<img alt="Jingrui Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9YdQDoWlyfrc9pWGyWJ0TNHf6fmQqHWgYTYscwksp-cVyEghCrMIq4xUonkx91ek_YKpxDLn9FsovE7B3404_PD50_gzWh7J5t4LnThn4pIWNY6NdeP1QfYVQBt0DRiPpAVVtUvuZ4635S7baWCmx7-pmOPpEuYtGTdpJo92ZiiqbRxQh1sVU_mL6RA2PQupBjdKiPmfi12VhL6q0CKYaCQPwjhjFzDM1_5aEg-Gqe26JG-PMXR8J4MNTTFpjxUVrYP3pksOM80NA"/>
+<span class="text-headline-md font-bold text-primary dark:text-primary-fixed tracking-tight">Luminous Enterprise</span>
+</div>
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="pl-9 pr-4 py-1.5 bg-surface-container-low border border-outline-variant rounded-full text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all" placeholder="Search operations..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-lg px-3 py-2 transition-all duration-200 ease-in-out active:scale-95 font-body text-body-md font-medium" href="#">Daily Reports</a>
+<a class="text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed pb-1 font-semibold hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-lg px-3 py-2 transition-all duration-200 ease-in-out active:scale-95 font-body text-body-md" href="#">Operations</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-lg px-3 py-2 transition-all duration-200 ease-in-out active:scale-95 font-body text-body-md font-medium" href="#">HR</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-lg px-3 py-2 transition-all duration-200 ease-in-out active:scale-95 font-body text-body-md font-medium" href="#">Inventory</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-lg px-3 py-2 transition-all duration-200 ease-in-out active:scale-95 font-body text-body-md font-medium" href="#">Config</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error-red rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined">help</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden border border-outline-variant">
+<img alt="Administrator Profile" class="w-full h-full object-cover" data-alt="A professional headshot of an administrator in a corporate setting. The lighting is soft and natural, suggesting a modern, well-lit office environment. The color palette emphasizes clean whites and subtle navys, aligning with a reliable enterprise aesthetic. The individual appears confident and approachable, suitable for a high-level operational role." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAibDwgIQv48qYqeHMTQ4eIwP8FjTbNwIAqo7qSs4GSlsEhpx7XpYpFFX1QjJijeywMQbOl9j2q9V46vASIQcfGHUAXBjL5GYi0cVaGs0nSDvFMD-CONzLM5IOcvZlGha9yPTndn65z48vweLGUQIep3XTo1TGetT_GxO_nJERMjdzHVnJ7LUr-atc5hn1aMucea5HwxdiFzSTC3xHLY0XRBn6no9DJA5yimokjf5uKGNiis5zqQMEsGI__prMYfbQv1LdWysegxUVi"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-low dark:bg-surface-dim shadow-md docked left-0 h-full w-64 rounded-r-lg z-40 hidden md:flex flex-col">
+<div class="flex flex-col h-full p-4 gap-2 bg-surface-container-low dark:bg-surface-dim">
+<!-- Header -->
+<div class="mb-6 px-3">
+<h2 class="text-headline-sm font-semibold text-primary dark:text-primary-fixed">Campus Ops</h2>
+<p class="text-xs text-on-surface-variant mt-1">Main Campus v2.1</p>
+</div>
+<!-- CTA -->
+<button class="mb-6 bg-primary text-on-primary hover:bg-primary-container px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 font-medium text-sm transition-colors shadow-sm">
+<span class="material-symbols-outlined text-sm">add</span>
+                    New Report
+                </button>
+<!-- Navigation Tabs -->
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 text-secondary dark:text-secondary-fixed-dim p-3 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-lg font-body text-label-sm duration-200 ease-in-out cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">dashboard</span>
+                            Overview
+                        </a>
+<a class="flex items-center gap-3 bg-primary-container text-on-primary-container dark:bg-primary-fixed-dim dark:text-on-primary-fixed rounded-lg p-3 font-semibold font-body text-label-sm duration-200 ease-in-out cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">analytics</span>
+                            Analytics
+                        </a>
+<a class="flex items-center gap-3 text-secondary dark:text-secondary-fixed-dim p-3 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-lg font-body text-label-sm duration-200 ease-in-out cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">badge</span>
+                            Staff
+                        </a>
+<a class="flex items-center gap-3 text-secondary dark:text-secondary-fixed-dim p-3 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-lg font-body text-label-sm duration-200 ease-in-out cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">school</span>
+                            Students
+                        </a>
+<a class="flex items-center gap-3 text-secondary dark:text-secondary-fixed-dim p-3 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-lg font-body text-label-sm duration-200 ease-in-out cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">domain</span>
+                            Facilities
+                        </a>
+</nav>
+<!-- Footer Tabs -->
+<div class="mt-auto pt-4 border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-3 text-secondary p-3 hover:bg-surface-container-high rounded-lg text-sm transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-lg">contact_support</span>
+                            Support
+                        </a>
+<a class="flex items-center gap-3 text-secondary p-3 hover:bg-surface-container-high rounded-lg text-sm transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-lg">history</span>
+                            Logs
+                        </a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto bg-surface p-container-margin">
+<!-- Page Header & Filters -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+<div>
+<h1 class="text-2xl font-bold text-primary tracking-tight">多维经营分析 (Business Intelligence)</h1>
+<p class="text-sm text-on-surface-variant mt-1">Comprehensive overview of campus operational efficiency and financial health.</p>
+</div>
+<div class="flex items-center gap-3 glass-panel px-4 py-2 rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">calendar_today</span>
+<select class="bg-transparent border-none text-sm font-medium text-primary focus:ring-0 cursor-pointer">
+<option>Q3 2023 (Jul - Sep)</option>
+<option>Q2 2023 (Apr - Jun)</option>
+<option>Q1 2023 (Jan - Mar)</option>
+</select>
+<div class="h-4 w-px bg-outline-variant mx-2"></div>
+<button class="text-sm text-on-surface-variant hover:text-primary flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                        Filters
+                    </button>
+</div>
+</div>
+<!-- Dashboard Grid -->
+<div class="flex flex-col gap-6">
+<!-- Row 1: Financial Performance -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1: ROI -->
+<div class="data-card flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-sm font-semibold text-on-surface-variant">ROI Analysis (投资回报率)</h3>
+<div class="text-3xl font-bold text-primary mt-1 flex items-baseline gap-2">
+                                    24.8%
+                                    <span class="text-xs font-medium text-success-green flex items-center">
+<span class="material-symbols-outlined text-[10px]">arrow_upward</span> 2.1%
+                                    </span>
+</div>
+</div>
+<div class="p-2 bg-primary-container/10 rounded-md">
+<span class="material-symbols-outlined text-primary text-xl">trending_up</span>
+</div>
+</div>
+<div class="h-24 w-full relative">
+<canvas id="roiChart"></canvas>
+</div>
+</div>
+<!-- Card 2: Revenue per Sqm -->
+<div class="data-card">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-sm font-semibold text-on-surface-variant">Revenue/Sqm (坪效分析)</h3>
+<div class="text-3xl font-bold text-primary mt-1 flex items-baseline gap-2">
+                                    ¥1,240
+                                    <span class="text-xs font-medium text-warning-amber flex items-center">
+<span class="material-symbols-outlined text-[10px]">arrow_downward</span> 0.5%
+                                    </span>
+</div>
+</div>
+<div class="p-2 bg-secondary-container rounded-md">
+<span class="material-symbols-outlined text-secondary text-xl">square_foot</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex justify-between text-xs text-on-surface-variant mb-1">
+<span>Actual vs Target</span>
+<span>92%</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 92%"></div>
+</div>
+<p class="text-xs text-on-surface-variant mt-2 text-right">Target: ¥1,350</p>
+</div>
+</div>
+<!-- Card 3: Labor Cost Ratio -->
+<div class="data-card">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-sm font-semibold text-on-surface-variant">Labor Cost Ratio (人效比)</h3>
+<div class="text-3xl font-bold text-primary mt-1 flex items-baseline gap-2">
+                                    32.5%
+                                    <span class="text-xs font-medium text-success-green flex items-center">
+<span class="material-symbols-outlined text-[10px]">arrow_downward</span> 1.2%
+                                    </span>
+</div>
+</div>
+<div class="p-2 bg-tertiary-container/20 rounded-md">
+<span class="material-symbols-outlined text-tertiary text-xl">group</span>
+</div>
+</div>
+<div class="mt-4 flex gap-4">
+<div class="flex-1">
+<p class="text-xs text-on-surface-variant mb-1">Instructional</p>
+<p class="text-sm font-semibold text-primary">18.2%</p>
+</div>
+<div class="w-px bg-outline-variant"></div>
+<div class="flex-1">
+<p class="text-xs text-on-surface-variant mb-1">Administrative</p>
+<p class="text-sm font-semibold text-primary">14.3%</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2: Customer Life Cycle -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Card 4: Renewal Warning -->
+<div class="data-card border-l-4 border-l-warning-amber">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-sm font-semibold text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-warning-amber text-lg">warning</span>
+                                Renewal Warning (续费预警)
+                            </h3>
+<button class="text-xs font-medium text-primary hover:underline">View All</button>
+</div>
+<div class="flex items-center gap-8">
+<div class="text-center">
+<p class="text-4xl font-bold text-error-red">42</p>
+<p class="text-xs text-on-surface-variant uppercase tracking-wider mt-1">High Risk</p>
+</div>
+<div class="flex-1 grid grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-3 rounded-lg">
+<p class="text-xs text-on-surface-variant mb-1">Medium Risk</p>
+<p class="text-lg font-semibold text-primary">128</p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg">
+<p class="text-xs text-on-surface-variant mb-1">Expiring &lt; 30 Days</p>
+<p class="text-lg font-semibold text-primary">85</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 5: Churn Probability -->
+<div class="data-card">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-sm font-semibold text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-lg">insights</span>
+                                Churn Probability (流失预测)
+                            </h3>
+<span class="px-2 py-0.5 bg-success-green/10 text-success-green text-[10px] font-bold rounded uppercase tracking-wide">Healthy Trend</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-sm text-on-surface-variant">Absence &gt; 3 weeks</span>
+<div class="flex items-center gap-3 w-1/2">
+<div class="w-full bg-surface-container-highest rounded-full h-1.5">
+<div class="bg-warning-amber h-1.5 rounded-full" style="width: 45%"></div>
+</div>
+<span class="text-xs font-medium w-8 text-right">45%</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm text-on-surface-variant">Low Engagement</span>
+<div class="flex items-center gap-3 w-1/2">
+<div class="w-full bg-surface-container-highest rounded-full h-1.5">
+<div class="bg-primary h-1.5 rounded-full" style="width: 30%"></div>
+</div>
+<span class="text-xs font-medium w-8 text-right">30%</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm text-on-surface-variant">Payment Delays</span>
+<div class="flex items-center gap-3 w-1/2">
+<div class="w-full bg-surface-container-highest rounded-full h-1.5">
+<div class="bg-error-red h-1.5 rounded-full" style="width: 15%"></div>
+</div>
+<span class="text-xs font-medium w-8 text-right">15%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 3: Data Table -->
+<div class="data-card p-0 overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+<h3 class="text-base font-semibold text-primary">Campus Performance Detail</h3>
+<div class="flex gap-2">
+<button class="p-1.5 border border-outline-variant rounded hover:bg-surface-container-low transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">download</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-xs text-on-surface-variant uppercase tracking-wider border-b border-outline-variant">
+<th class="px-6 py-3 font-medium">Campus Name</th>
+<th class="px-6 py-3 font-medium text-right">ROI (%)</th>
+<th class="px-6 py-3 font-medium text-right">Area Eff. (¥/sqm)</th>
+<th class="px-6 py-3 font-medium text-right">Pending Renewal</th>
+<th class="px-6 py-3 font-medium text-center">Risk Status</th>
+</tr>
+</thead>
+<tbody class="text-sm divide-y divide-outline-variant/50">
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4 font-medium text-primary">Jing'an Main</td>
+<td class="px-6 py-4 text-right">28.4%</td>
+<td class="px-6 py-4 text-right">1,450</td>
+<td class="px-6 py-4 text-right text-error-red font-medium">18</td>
+<td class="px-6 py-4 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-warning-amber/10 text-warning-amber">Medium</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4 font-medium text-primary">Pudong East</td>
+<td class="px-6 py-4 text-right">22.1%</td>
+<td class="px-6 py-4 text-right">1,120</td>
+<td class="px-6 py-4 text-right">5</td>
+<td class="px-6 py-4 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-success-green/10 text-success-green">Low</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4 font-medium text-primary">Xuhui Central</td>
+<td class="px-6 py-4 text-right text-error-red">15.3%</td>
+<td class="px-6 py-4 text-right">980</td>
+<td class="px-6 py-4 text-right text-error-red font-medium">24</td>
+<td class="px-6 py-4 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-error-red/10 text-error-red">High</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4 font-medium text-primary">Minhang South</td>
+<td class="px-6 py-4 text-right">25.7%</td>
+<td class="px-6 py-4 text-right">1,280</td>
+<td class="px-6 py-4 text-right">12</td>
+<td class="px-6 py-4 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-warning-amber/10 text-warning-amber">Medium</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+        // Micro-interaction: Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('roiChart').getContext('2d');
+            
+            // Subtle gradient for the line chart
+            let gradient = ctx.createLinearGradient(0, 0, 0, 100);
+            gradient.addColorStop(0, 'rgba(3, 22, 53, 0.2)'); // primary color with opacity
+            gradient.addColorStop(1, 'rgba(3, 22, 53, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'ROI Trend',
+                        data: [21.5, 22.0, 21.8, 23.4, 24.1, 24.8],
+                        borderColor: '#031635', // theme primary
+                        borderWidth: 2,
+                        backgroundColor: gradient,
+                        fill: true,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#303033', // inverse-surface
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 8,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, min: 20 }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            });
+        });
+    </script>
+</body></html>

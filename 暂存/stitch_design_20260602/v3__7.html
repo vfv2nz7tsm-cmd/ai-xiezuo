@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jingrui Daily Report Control Console - Role &amp; Permissions</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#44474e",
+                        "on-secondary-container": "#626567",
+                        "surface-variant": "#e4e2e5",
+                        "surface-dim": "#dbd9dc",
+                        "on-surface": "#1b1b1e",
+                        "on-tertiary-fixed": "#291800",
+                        "surface-container-highest": "#e4e2e5",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#b6c6ef",
+                        "on-primary-fixed-variant": "#364768",
+                        "on-primary": "#ffffff",
+                        "secondary": "#5c5f61",
+                        "primary-fixed": "#d8e2ff",
+                        "outline": "#75777f",
+                        "tertiary-container": "#3e2700",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-primary-fixed": "#081b3a",
+                        "tertiary-fixed": "#ffddb1",
+                        "surface-bright": "#fbf8fc",
+                        "outline-variant": "#c5c6cf",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f5f3f6",
+                        "on-tertiary-fixed-variant": "#5d4217",
+                        "primary-container": "#1a2b4b",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#e0e3e5",
+                        "secondary-container": "#e0e3e5",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "error": "#ba1a1a",
+                        "on-tertiary-container": "#b08d5b",
+                        "background": "#fbf8fc",
+                        "on-primary-container": "#8293b8",
+                        "inverse-surface": "#303033",
+                        "inverse-primary": "#b6c6ef",
+                        "surface-container": "#efedf0",
+                        "inverse-on-surface": "#f2f0f3",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#e9e7eb",
+                        "on-background": "#1b1b1e",
+                        "tertiary": "#231400",
+                        "tertiary-fixed-dim": "#e8c08a",
+                        "surface": "#fbf8fc",
+                        "on-secondary-fixed": "#191c1e",
+                        "surface-tint": "#4e5e81",
+                        "primary": "#031635",
+                        "border-subtle": "#E2E8F0",
+                        "success-green": "#10B981",
+                        "warning-amber": "#F59E0B",
+                        "text-muted": "#64748B"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px",
+                        "sm": "0.25rem",
+                        "md": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-margin": "2rem",
+                        "gutter-md": "1.5rem",
+                        "element-gap-sm": "0.5rem",
+                        "element-gap-md": "1rem",
+                        "section-padding": "1.25rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-metric": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "headline-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500" }],
+                        "caption": ["11px", { lineHeight: "14px", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .icon-fill { font-variation-settings: 'FILL' 1; }
+        
+        /* Glassmorphism subtle depth */
+        .card-shadow {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-primary border-b border-outline-variant dark:border-primary-container shadow-sm flex justify-between items-center w-full px-container-margin h-16 shrink-0 z-20 sticky top-0 relative">
+<div class="flex items-center gap-element-gap-md">
+<img alt="Jingrui Logo" class="h-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6lKxiRf28xtIZVAhqPEyr2bUpZQSg7RGIhAyrGFXDloNPRxaYqwe0tVGLLlXJfO3_037J_bIPwzrlvm2vG3h4ecHaj9jpMI-UBuu84Ge3aUF3GoRF3rsuW_0ciLHZhMkP1zWiylE31kkq6TGTuG0Vgw8sEMn_qhTJM9TE7ej1kbgjt06Gd94ko7mEnXw1lsYDHcxV6vOLaeqpwRQCuqMidJdV13BeTRrI_TuAxSus1j1PpIp5H86gLAheckrebf6cztBpHF1i-PbS"/>
+<span class="text-headline-md font-headline font-bold text-primary dark:text-primary-fixed ml-2">Jingrui Daily Report Control Console</span>
+</div>
+<nav class="hidden md:flex items-center gap-element-gap-md h-full">
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 flex flex-col justify-center h-full" href="#">Daily Reports</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 flex flex-col justify-center h-full" href="#">Operations</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 flex flex-col justify-center h-full" href="#">HR</a>
+<a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed-dim transition-colors cursor-pointer active:opacity-80 flex flex-col justify-center h-full" href="#">Inventory</a>
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary dark:border-primary-fixed pb-1 flex flex-col justify-center h-full" href="#">Config</a>
+</nav>
+<div class="flex items-center gap-element-gap-md">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="pl-9 pr-4 py-1.5 bg-surface-container-low border border-border-subtle rounded-full text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-48 text-on-surface transition-colors" placeholder="Search..." type="text"/>
+</div>
+<button class="text-on-surface-variant hover:bg-surface-container-low rounded-full p-2 transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-low rounded-full p-2 transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container overflow-hidden ml-2 flex-shrink-0 cursor-pointer">
+<img alt="Administrator profile" class="h-full w-full object-cover" data-alt="A close up, high quality headshot of a professional adult male with a neutral expression, serving as an avatar. The image has a clean, professional lighting setup against a soft, blurred background to fit seamlessly into a modern enterprise dashboard's top navigation bar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqrpqaxct9GlqdQShdOyK3XM_2vYYk3s_OQGEy3Al8YO4-sbplHBD-3PES7eI2MjTM-4MX7JhkJlyUyR3PXHOzRzQXg4iAIQ4d3lACWbj2F0l355iX7NRrNmcVYtRrEpQN26aMSQslngJdGvHZOUHGGYI02bQdncanUQq7cyK9CwFLJNKN-165wQB9iTDqFeere5R7KVRNyMM8ycIQR-k62NjzLiyjOzWm544DCs6Zvj7ESVfPX_ZRsPxz2A2OUiqASAmyNvsLq6ID"/>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface dark:bg-primary border-r border-border-subtle shrink-0 hidden md:flex flex-col w-64 h-[calc(100vh-4rem)] p-section-padding gap-element-gap-md overflow-y-auto">
+<div class="flex items-center gap-element-gap-md mb-4 px-2">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined icon-fill">admin_panel_settings</span>
+</div>
+<div>
+<h2 class="text-body-lg font-bold text-primary">Console Modules</h2>
+<p class="text-caption text-text-muted">Enterprise Control</p>
+</div>
+</div>
+<nav class="flex flex-col gap-element-gap-sm mt-2">
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-body-md font-medium">Overview</span>
+</a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-body-md font-medium">Analytics</span>
+</a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-body-md font-medium">Staff</span>
+</a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-body-md font-medium">Inventory</span>
+</a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95 mb-4" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="text-body-md font-medium">Audit</span>
+</a>
+<div class="h-px bg-border-subtle my-2 mx-2"></div>
+<div class="px-4 py-2 text-label-sm text-text-muted uppercase tracking-wider font-semibold">System Settings</div>
+<a class="flex items-center gap-element-gap-md bg-secondary-container dark:bg-on-primary-container text-on-secondary-container dark:text-primary-fixed-dim rounded-lg px-4 py-2 transition-transform duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined icon-fill">shield_person</span>
+<span class="text-body-md font-bold">Role &amp; Permissions</span>
+</a>
+<a class="flex items-center gap-element-gap-md text-on-surface-variant dark:text-on-primary-container px-4 py-2 hover:bg-surface-container-high dark:hover:bg-primary rounded-lg transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">tune</span>
+<span class="text-body-md font-medium">System Preferences</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto bg-surface p-container-margin">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-element-gap-md mb-8">
+<div>
+<h1 class="text-headline-lg font-headline text-primary mb-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">security</span>
+                        配置中心 - 角色与权限 (Config Center - Role &amp; Permissions)
+                    </h1>
+<p class="text-body-md text-text-muted">Manage access control levels and module permissions across the enterprise.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 bg-surface-container-lowest border border-border-subtle text-on-surface px-4 py-2 rounded font-medium text-body-md hover:bg-surface-container-low transition-colors card-shadow">
+<span class="material-symbols-outlined text-sm">history</span>
+                        Audit Log
+                    </button>
+<button class="flex items-center gap-2 bg-primary text-on-primary px-4 py-2 rounded font-medium text-body-md hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-sm">add</span>
+                        Add New Role
+                    </button>
+</div>
+</div>
+<!-- Dashboard Layout (Bento-style Grid) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+<!-- Roles List (Left Col) -->
+<div class="lg:col-span-4 flex flex-col gap-element-gap-md">
+<div class="bg-surface-container-lowest rounded-lg border border-border-subtle card-shadow overflow-hidden flex flex-col h-full">
+<div class="p-section-padding border-b border-border-subtle bg-surface-bright flex justify-between items-center">
+<h2 class="text-headline-md text-primary">Active Roles</h2>
+<span class="bg-primary-container text-on-primary-container text-label-sm px-2 py-0.5 rounded-full font-bold">12 Total</span>
+</div>
+<div class="flex-1 overflow-y-auto p-2">
+<!-- Role Item: Active -->
+<div class="p-3 mb-2 rounded border border-primary bg-primary-fixed/20 cursor-pointer flex items-start gap-3 relative">
+<div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-sm icon-fill">star</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="text-body-md font-bold text-primary">Administrator</h3>
+<span class="text-caption text-text-muted">Level 5</span>
+</div>
+<p class="text-caption text-text-muted line-clamp-1">Full system access and configuration rights.</p>
+<div class="mt-2 flex gap-1">
+<span class="text-[10px] bg-surface-container-highest px-1.5 py-0.5 rounded text-on-surface-variant font-medium">Global</span>
+<span class="text-[10px] bg-error-container text-on-error-container px-1.5 py-0.5 rounded font-medium">Critical</span>
+</div>
+</div>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 text-primary">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+<!-- Role Item -->
+<div class="p-3 mb-2 rounded border border-transparent hover:border-border-subtle hover:bg-surface-container-lowest cursor-pointer flex items-start gap-3 transition-colors">
+<div class="w-8 h-8 rounded bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-sm">apartment</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="text-body-md font-semibold text-on-surface">Campus Manager</h3>
+<span class="text-caption text-text-muted">Level 3</span>
+</div>
+<p class="text-caption text-text-muted line-clamp-1">Regional oversight and approval authority.</p>
+<div class="mt-2 flex gap-1">
+<span class="text-[10px] bg-surface-container-highest px-1.5 py-0.5 rounded text-on-surface-variant font-medium">Regional</span>
+</div>
+</div>
+</div>
+<!-- Role Item -->
+<div class="p-3 mb-2 rounded border border-transparent hover:border-border-subtle hover:bg-surface-container-lowest cursor-pointer flex items-start gap-3 transition-colors">
+<div class="w-8 h-8 rounded bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-sm">engineering</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="text-body-md font-semibold text-on-surface">Operations Staff</h3>
+<span class="text-caption text-text-muted">Level 1</span>
+</div>
+<p class="text-caption text-text-muted line-clamp-1">Daily task execution and data entry.</p>
+<div class="mt-2 flex gap-1">
+<span class="text-[10px] bg-surface-container-highest px-1.5 py-0.5 rounded text-on-surface-variant font-medium">Local</span>
+</div>
+</div>
+</div>
+<!-- Role Item -->
+<div class="p-3 mb-2 rounded border border-transparent hover:border-border-subtle hover:bg-surface-container-lowest cursor-pointer flex items-start gap-3 transition-colors">
+<div class="w-8 h-8 rounded bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-sm">account_balance_wallet</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="text-body-md font-semibold text-on-surface">Finance Auditor</h3>
+<span class="text-caption text-text-muted">Level 4</span>
+</div>
+<p class="text-caption text-text-muted line-clamp-1">Read-only access to financial reports.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Permission Matrix (Right Col) -->
+<div class="lg:col-span-8 flex flex-col gap-element-gap-md">
+<!-- Role Details Header -->
+<div class="bg-surface-container-lowest rounded-lg border border-border-subtle card-shadow p-section-padding flex justify-between items-start">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<h2 class="text-headline-md text-primary font-bold">Administrator Settings</h2>
+<span class="bg-success-green/10 text-success-green border border-success-green/20 px-2 py-0.5 rounded text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] icon-fill">check_circle</span> Active
+                                </span>
+</div>
+<p class="text-body-md text-text-muted max-w-2xl">This role represents the highest level of system access. Changes made here affect 3 users globally. Exercise extreme caution when modifying base permissions.</p>
+</div>
+<button class="text-on-surface-variant border border-border-subtle hover:bg-surface-container-low px-3 py-1.5 rounded text-body-md font-medium transition-colors">
+                            Edit Role Details
+                        </button>
+</div>
+<!-- Matrix Table Container -->
+<div class="bg-surface-container-lowest rounded-lg border border-border-subtle card-shadow overflow-hidden flex-1 flex flex-col">
+<div class="p-4 border-b border-border-subtle bg-surface-bright flex justify-between items-center">
+<h3 class="text-body-lg font-semibold text-on-surface">Module Permissions Matrix</h3>
+<div class="flex gap-4">
+<div class="flex items-center gap-1.5 text-label-sm text-text-muted">
+<span class="material-symbols-outlined text-success-green text-sm icon-fill">check_box</span> View
+                                </div>
+<div class="flex items-center gap-1.5 text-label-sm text-text-muted">
+<span class="material-symbols-outlined text-warning-amber text-sm icon-fill">edit_square</span> Edit
+                                </div>
+<div class="flex items-center gap-1.5 text-label-sm text-text-muted">
+<span class="material-symbols-outlined text-primary text-sm icon-fill">verified</span> Approve
+                                </div>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-subtle">
+<th class="p-3 text-label-sm text-text-muted font-semibold uppercase tracking-wider w-1/3">Module / Resource</th>
+<th class="p-3 text-label-sm text-text-muted font-semibold uppercase tracking-wider text-center">View</th>
+<th class="p-3 text-label-sm text-text-muted font-semibold uppercase tracking-wider text-center">Edit</th>
+<th class="p-3 text-label-sm text-text-muted font-semibold uppercase tracking-wider text-center">Approve</th>
+<th class="p-3 text-label-sm text-text-muted font-semibold uppercase tracking-wider text-center">Delete</th>
+</tr>
+</thead>
+<tbody class="text-body-md divide-y divide-border-subtle">
+<!-- Row: Daily Reports -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">description</span>
+<span class="font-medium text-on-surface">Daily Reports</span>
+</div>
+<div class="text-caption text-text-muted ml-6">Campus metrics and summaries</div>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+</tr>
+<!-- Row: Operations -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">construction</span>
+<span class="font-medium text-on-surface">Operations</span>
+</div>
+<div class="text-caption text-text-muted ml-6">Facility and workflow management</div>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+</tr>
+<!-- Row: HR -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">group</span>
+<span class="font-medium text-on-surface">HR (Staffing)</span>
+</div>
+<div class="text-caption text-text-muted ml-6">Personnel and shift scheduling</div>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer disabled:opacity-50" disabled="" type="checkbox"/>
+</td>
+</tr>
+<!-- Row: Inventory -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">inventory_2</span>
+<span class="font-medium text-on-surface">Inventory</span>
+</div>
+<div class="text-caption text-text-muted ml-6">Stock levels and asset tracking</div>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer disabled:opacity-50" disabled="" type="checkbox"/>
+</td>
+</tr>
+<!-- Row: Config Center -->
+<tr class="bg-surface-container/30 hover:bg-surface-container-lowest transition-colors">
+<td class="p-3 border-l-2 border-primary">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">settings_suggest</span>
+<span class="font-bold text-primary">Config Center</span>
+</div>
+<div class="text-caption text-text-muted ml-6">System-wide settings (Current)</div>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-3 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4 border-border-subtle cursor-pointer" type="checkbox"/>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Action Footer -->
+<div class="p-4 border-t border-border-subtle bg-surface-bright flex justify-end gap-3 mt-auto">
+<button class="px-4 py-2 rounded text-body-md font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors">Discard Changes</button>
+<button class="px-4 py-2 rounded text-body-md font-medium bg-primary text-on-primary hover:bg-primary-container transition-colors shadow-sm">Save Permissions</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

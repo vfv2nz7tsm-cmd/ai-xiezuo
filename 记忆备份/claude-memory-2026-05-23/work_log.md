@@ -11,6 +11,67 @@ metadata:
 
 ---
 
+## 2026-05-26 鲸锐 Logo v1 资产归档
+
+**背景：** opendesign 2026-05-24 在 `~/open-design/.od/projects/0b387e7d-a27b-4886-a0c0-3a923955ac84/` 交付了 logo 配色精修页（4 套配色 + 4 套单色），主推 #2 国韵金墨。用户要求把这次成果"制作生成"为可直接使用的正式品牌资产。
+
+**做了什么：**
+
+1. 在 `/Volumes/Lexar2T/鲸锐体育/文档/品牌/2026-05-26-logo-v1/` 建立 4 个分桶（主版本 / 原始素材 / 单色版 / 常用尺寸）。
+2. **主版本** —— 复制 v2-heritage 为 `主版本/jingrui-logo-primary.png`（3463×2406 透明底 PNG）。
+3. **原始素材** —— 4 套配色方向归档（aurora / heritage / court / ningxia），保持 opendesign 原图分辨率不动。
+4. **单色版** —— 黑 / 白 / 金 / 红 4 个版本归档。
+5. **常用尺寸** —— 用 sips 从主版本切出 favicon-16/32/48、apple-touch-icon-180、微信群头像-256、公众号头像-512、PPT 角标-1024、social-2048，外加单色版的 favicon-mono-16/32 与印章-单色-256，共 11 个尺寸。
+6. **总览 HTML** —— 写 `index.html` 串起所有产物，深色主推 hero + 4 配色卡 + 4 单色卡 + 7 行常用尺寸表 + 路径速查块，沿用 opendesign 精修页的金墨风格。
+7. 在浏览器实测打开总览页，路径正常显示。
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/鲸锐体育/文档/品牌/2026-05-26-logo-v1/`（21 个文件 · 1 HTML + 20 PNG）
+
+**验证：** find 列出 21 个文件齐全；`open` 在浏览器打开总览页能正确加载所有图片；sips 输出尺寸符合预期（16/32/48/180/256/512/1024/2048）。
+
+**回滚锚点：** 整个目录是新增，删除 `/Volumes/Lexar2T/鲸锐体育/文档/品牌/2026-05-26-logo-v1/` 即可还原。原始 opendesign 项目未动。
+
+**追加（10:35）：** 用户要求"以后只要生产产出的东西有用的，就都记录进 OB"。已：
+- 在 OB 新建 `鲸锐体育/品牌资产/`，写 `品牌资产索引.md` + `鲸锐体育Logo-v1-国韵金墨-20260526.md`
+- 业务记忆总索引"当前优先记忆区"和"已确认导入"两处都加了品牌资产入口
+- 长期记忆 `deliverable_rules.md` 增补 OB 索引规则段（生产成果落盘后默认补 OB 索引，挂总索引；脚本/草稿不进），下次新会话生效
+
+---
+
+## 2026-05-25 跨工具个人画像整理 + user_identity 补全
+
+**背景：** 用户要一份跨 AI 工具复用的个人使用画像（指令/身份/职业/项目/偏好五分类），用于 Codex / Claude Code / WorkBuddy / Obsidian / OpenDesign 一致协作体验。Codex 先给了一版，要求与 Claude 这边对比。
+
+**做了什么：**
+
+1. **基于 Claude 端 12 份长期记忆 + 当前会话 CLAUDE.md/AGENTS.md 整理初版** —— 5 分类、按日期排列、代码块包裹便于复制。
+2. **与 Codex 版本对比** —— Codex 主干更全（时间线追到 2026-05-12，覆盖小麦/Obsidian/视频自动化偏好等 Claude 这边没记的事件），Claude 这边补了 7 条 Codex 漏掉的硬指令（一字回复放行、md 不让审、agent_memory 三件套范围、Open Design 装位置 + 不走 Docker、superpowers-zh、~/.claude/projects/ 历史合并、OpenDesign 设计稿是建议不是规范）。
+3. **合并最终版** —— Codex 主干 + Claude 7 条补充 + 用户新补的 1987-02-01 出生 + 大学本科保留。103 行 / 12.9KB。
+4. **落盘到暂存区** —— `/Volumes/Lexar2T/AI协作/暂存/个人画像_20260525.md`（按规约草稿先放暂存，不直接进鲸锐体育/桶）。
+5. **同步更新长期记忆** —— 在 `~/.claude/projects/-Volumes-Lexar2T-AI--/memory/user_identity.md` 补 1987-02-01 出生、大学本科、宁夏业务地域、个人兴趣关注点 4 个字段，下次新会话直接生效。
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/AI协作/暂存/个人画像_20260525.md`
+- 改 `/Users/sardguo/.claude/projects/-Volumes-Lexar2T-AI--/memory/user_identity.md`（在角色描述前后插入身份字段块）
+
+**验证：**
+- `wc -l` 确认画像 103 行，文件大小 12.9KB
+- user_identity.md Edit 工具返回 success（精确字符串匹配通过）
+
+**可回滚锚点：**
+- 画像本身：直接 `rm /Volumes/Lexar2T/AI协作/暂存/个人画像_20260525.md`
+- user_identity.md 回滚：删除新增的"出生日期/教育背景/所在业务地域/个人兴趣"4 行 + 还原原始结构（原文只有"用户/角色"两段）
+
+**遗留：** 用户家庭、人际关系、语言能力、个人爱好细节四个维度仍空，等用户主动补充再加。Codex 端 user_identity 也建议同步补 1987-02-01 + 大学本科，避免下次跨工具又出现"Codex 知道生日 / Claude 不知道"的不一致。
+
+**2026-05-25 后续：**
+- Codex 端已同步补 user_identity 并落盘 `Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.{md,html}`（md+html 双格式合规）
+- 并轨决定：以 Codex 那份为单一权威版，Claude 暂存版 `暂存/个人画像_20260525.md` 已删除，避免双源漂移
+- 下次更新画像只动 `Codex能力建设/个人使用画像/`，Claude 这边只读不写
+
+---
+
 ## 2026-05-24 顾问端异议分类 + 教练端重点学员标记上线
 
 **背景：** opendesign 原方案把顾问 lostReason / 教练 parentFeedback+attendanceIssue 从自由文本升级成结构化字段，目的是 summary 端做月度堆叠分析（"今天卡在哪类异议 / 哪类学员问题"）。前一段会话挂了，重新接续。
@@ -707,3 +768,530 @@ OpenDesign（`~/Documents/open-design`）给了一套"日报提交入口"设计�
 
 参见 [[business-systems]] [[work-log-discipline]]
 
+
+---
+
+## 2026-05-27 新增 skill：karpathy-mindset
+
+**做了什么：** 在 `~/.claude/skills/karpathy-mindset/` 落地一个新 skill，把 Karpathy 公开发言里和 LLM/AI 不确定性任务相关的方法论结构化成 4 条心法 + 强制工作流：
+
+- A · Context engineering 优先于 prompt engineering（窗口预算、噪声盘点、位置敏感性）
+- C · "几个九"可靠性框架（当前几个九 / 目标几个九 / 补差距代价 / 兜底策略）
+- D · Spec-as-code（prompt 入仓库、走 review、版本号、配套 eval）
+- F · Eval-first（没 eval 不优化，至少 20 条样本起步）
+
+**触发设计**：中等粒度——纯 LLM 任务（anthropic/openai/langchain/prompt/eval/agent）触发；非纯 LLM 但带 AI 不确定性的任务（OCR/分类/抽取/AI 摘要/nano-banana 出图/语音转写/智能 X）也触发；纯 SQL CRUD / 运维 / 前端样式 / 无 AI 的 Excel 清洗 / git 操作不触发。误触发场景明面声明退出。
+
+**防幻觉策略（用户特别要求）**：
+- 三色来源标注：【已公开来源】/【思想转述】/【行业共识/补充】贯穿全文
+- 不出现带引号的"Karpathy 说："直接引语
+- 估算必标"未验证"
+- 用户随时可以触发"幻觉纠偏"：把可疑条款移到待核实区 + 改写成中性方法论 + 进 work_log
+
+**改了哪些文件：**
+- 新建 /Users/sardguo/.claude/skills/karpathy-mindset/SKILL.md（232 行）
+- 改 /Users/sardguo/.claude/CLAUDE.md：技能数 20 → 21，索引列表加一条 karpathy-mindset
+
+**规格自检发现并修复 4 处问题：**
+1. F 章节误用 Drucker 名言伪装成 Karpathy 引语 → 删引号、重写
+2. eval 样本量两处不一致（10-30 vs 至少 20）→ 统一为"至少 20，10 条算探索性"
+3. 明面声明的"九估算"模板只给一个数 → 改成"当前 ~[X] / 目标 ~[Y]"
+4. 反触发场景被误激活时无退出协议 → 加"误触发退出协议"段
+
+**验证方式：**
+- `ls ~/.claude/skills/` 确认 karpathy-mindset 目录存在
+- `grep` 确认 4 处修复全部落地（行 40 / 52 / 125 / 133）
+- CLAUDE.md 索引新条目位置正确（按字母序在 finishing-a-development-branch 和 mcp-builder 之间）
+- 实际触发待下次写 LLM/AI 任务时验证
+
+**回滚锚点：**
+- 删 skill：`rm -rf ~/.claude/skills/karpathy-mindset/`
+- 撤 CLAUDE.md 改动：`cd ~/.claude && git diff CLAUDE.md`（如未 commit）或手工删第 13 行附近新增的 karpathy-mindset 条目 + 把"21 个"改回"20 个"
+
+**后续可能的迭代：**
+- skill 用过几次后，把"明面声明模板"按真实场景调短或去掉
+- 4 条心法用下来如果某条几乎不触发，考虑合并或下线
+- 等鲸锐日报里实际有 AI 功能落地（比如教练日报的 AI 摘要、风险检测），把真实 prompt/eval 文件路径回填到 skill 示例区
+
+参见 [[tooling-superpowers]] [[work-log-discipline]]
+
+
+---
+
+## 2026-05-27 鲸锐体育集团汇报 HTML + karpathy-mindset skill
+
+### 1. 鲸锐体育集团汇报合并版
+
+**做了什么：** 生成 `鲸锐体育集团汇报-合并版-20260527.html`（1849 行），整合集团层面汇报内容。
+
+**文件路径：**
+- `/Volumes/Lexar2T/AI协作/暂存/鲸锐体育集团汇报-合并版-20260527.html`
+
+**验证方式：** 文件存在，1849 行，浏览器可直接打开。
+
+**回滚锚点：** 删除暂存目录下该 HTML 即可，无生产改动。
+
+---
+
+### 2. karpathy-mindset skill 新建
+
+**做了什么：** 在 `~/.claude/skills/karpathy-mindset/` 新建 skill，把 Karpathy 方法论结构化为 4 条心法（Context engineering / 几个九可靠性 / Spec-as-code / Eval-first），含防幻觉三色来源标注机制。同步更新 `~/.claude/CLAUDE.md` 技能数 20→21。
+
+**改了哪些文件：**
+- 新建 `/Users/sardguo/.claude/skills/karpathy-mindset/SKILL.md`（232 行）
+- 改 `/Users/sardguo/.claude/CLAUDE.md`（技能数 +1，索引加条目）
+
+**验证方式：** `ls ~/.claude/skills/` 确认目录存在；`grep` 确认 4 处规格修复落地。
+
+**回滚锚点：** `rm -rf ~/.claude/skills/karpathy-mindset/` + 手工撤 CLAUDE.md 改动。
+
+
+---
+## 2026-05-28 运营驾驶舱 7 模块移植 + 数据接入
+
+**做了什么：**
+- 把 open-design `ops-dashboard.html` 的 7 个模块（sparkline KPI、三线趋势、漏斗、校区堆叠柱、热力图、donut、顶尖员工）移植到生产 `ops_dashboard_content.html`
+- 删除旧的简版 KPI ribbon、营收趋势简版、校区排行，重新整合排版
+- 修复 null classList、poll 逻辑失效、出勤字段名、donut 双计等多个 bug
+- 趋势图改为 P95 截断 + 异常值标注（5/20 活动款尖峰）
+- 新增 `/api/staff/ranking` 路由，个人营收 Top10（教练新签+续费、顾问新签+续费、校长个人业绩）+ 教练消课 Top10
+- analytics_range 新增 trial_count/trial_convert/leads/referral/new_num/renew_num 字段
+- 驾驶舱 KPI ribbon 扩展到 7 格，加体验转化率、线索数、转介绍
+- 回退校长校区汇总字段双计问题
+- 校长提报页面新增"个人业绩"区块（personal_new_amt/personal_renew_amt/personal_new_num）
+
+**改了哪些文件：**
+- `/opt/jingrui-daily-v2/html/ops_dashboard_content.html`
+- `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- `/opt/jingrui-daily-v2/app.py`（analytics_range 扩展字段）
+- `/opt/jingrui-daily-v2/routes/staff_ranking.py`（新建）
+- `/opt/jingrui-daily-v2/routes/__init__.py`（注册 staff_ranking）
+
+**验证：**
+- 所有页面 HTTP 200
+- `/api/analytics` totals 新字段有数据
+- `/api/staff/ranking` 返回真实排名数据
+
+**可回滚：**
+- `ops_dashboard_content.html.bak.add7modules_*`、`.bak.restructure_*`
+- `principal_feishu.html.bak.personal_*`
+- `app.py.bak.analytics_extend_*`
+
+---
+## 2026-05-28 驾驶舱漏斗/热力图接真实数据 + 校长个人业绩
+
+**做了什么：**
+- 新建 `/api/funnel`：聚合 leads/trial/trial_convert/new_sign/renew，三角色合并
+- 新建 `/api/heatmap`：按周×星期聚合教练 consume_num，返回 4 周×7 天矩阵
+- 漏斗和热力图前端改为动态渲染，不再是 mock
+- 校长提报页面加"个人业绩"区块（personal_new_amt/personal_renew_amt/personal_new_num）
+- staff_ranking 加入校长个人业绩（personal_new_amt+personal_renew_amt）
+- 回退校长校区汇总字段双计（consume/new_revenue）
+
+**改了哪些文件：**
+- `/opt/jingrui-daily-v2/routes/funnel_heatmap.py`（新建）
+- `/opt/jingrui-daily-v2/routes/__init__.py`（注册 funnel_heatmap）
+- `/opt/jingrui-daily-v2/html/ops_dashboard_content.html`
+- `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- `/opt/jingrui-daily-v2/routes/staff_ranking.py`
+- `/opt/jingrui-daily-v2/app.py`（回退校长双计）
+
+**验证：** HTTP 200，API 返回真实数据
+
+---
+## 2026-05-28 提报字段补全 + 驾驶舱指标扩展
+
+**做了什么：**
+- 驾驶舱 KPI ribbon 扩展到 9 格，加退款金额（v2mRefund）、月卡销售数（v2mCards）
+- analytics totals 加 visit_count（顾问到访）、new_cards（教练+顾问月卡）
+- 教练提报加"家长反馈/投诉风险"输入框（parentFeedback），payload 从空字符串改为真实取值
+- 校长提报 updateGoal 加个人业绩达标率显示（personal_new_amt+personal_renew_amt vs revenue_target）
+- funnel API 加教练 renew_num、校长 trial_convert/referral/renew_num
+- analytics 加校长 trial_convert/referral/renew_num
+- summary_report.html 确认无需改动（职责是日报明细+填报覆盖，不是指标大盘）
+
+**改了哪些文件：**
+- `/opt/jingrui-daily-v2/html/ops_dashboard_content.html`
+- `/opt/jingrui-daily-v2/html/coach_feishu.html`
+- `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- `/opt/jingrui-daily-v2/app.py`
+- `/opt/jingrui-daily-v2/routes/funnel_heatmap.py`
+
+**验证：** HTTP 200，analytics totals 新字段有数据（visit_count:11, new_cards:1, refund:25217）
+
+---
+## 2026-05-28 数据问题管理 + 提报校验 + 月卡下线 + 考勤规划
+
+**做了什么：**
+- 新建 /api/quality/resolve（手动关闭问题）和 /api/quality/list-open（列出非缺报 open 问题）
+- 配置中心新增"数据问题"tab，列表+关闭按钮
+- analytics issue_summary 排除 missing_report 类型，只统计数据/系统异常
+- 教练 softCheck 补充：上课有节数但消课为0、续费人数有但金额为0
+- 月卡字段从驾驶舱/教练/顾问/校长提报/汇总页全部移除
+- 校长提报加"个人业绩"区块（personal_new_amt/personal_renew_amt/personal_new_num）
+- 校长 updateGoal 加个人业绩达标率显示
+- 驾驶舱 KPI ribbon 加退款金额（v2mRefund）
+- analytics 加 visit_count、new_cards（后移除）字段
+- 教练提报加家长反馈输入框（parentFeedback）
+- 漏斗扩展到 8 步（加跟进/邀约/到访中间环节）
+- 校长提报加 referral/trial_convert 字段
+- 教练提报加 renew_num 字段
+- funnel/analytics 同步更新三角色字段
+
+**考勤模块规划（待开发）：**
+- 替代钉钉考勤，6月1日硬截止
+- 打卡方式：GPS 围栏（手机浏览器，待确认是否接受）
+- 请假流程：员工提交 → 校长审批 → 总经理（郭仲奇）审批 → 石曼归档
+- 排班：个人实际排班，早班/晚班，8校区统一时间
+- 扣款规则待郭仲奇提供
+- 分两期：6/1 上线请假+手动考勤录入；6月中旬上线 GPS 打卡+报表
+
+**改了哪些文件：**
+- /opt/jingrui-daily-v2/routes/quality_resolve.py（新建）
+- /opt/jingrui-daily-v2/routes/__init__.py
+- /opt/jingrui-daily-v2/html/admin_config_content.html
+- /opt/jingrui-daily-v2/html/coach_feishu.html
+- /opt/jingrui-daily-v2/html/consult_feishu.html
+- /opt/jingrui-daily-v2/html/principal_feishu.html
+- /opt/jingrui-daily-v2/html/ops_dashboard_content.html
+- /opt/jingrui-daily-v2/html/summary_report.html
+- /opt/jingrui-daily-v2/app.py
+
+---
+
+## 2026-05-29 考勤系统基础数据模板 v2 补字段
+
+**做了什么：**
+审查 Codex 制作的考勤系统上线准备 Excel，发现缺少工资自动生成所需的关键字段，重建生成 v2 版本。
+
+**新增字段：**
+- `base_salary` 底薪（月薪制必填）
+- `per_session_rate` 课时单价（兼职/课时制必填）
+- `commission_rate` 提成比例 + `commission_base` 提成基数（顾问必填）
+- `daily_report_name` 日报系统姓名（与日报 name 字段对齐，自动匹配关键）
+- `working_days_rule` 应出勤口径（影响日薪折算，HR 必须三选一确认）
+- `punch_reset_cycle` 扣款重置周期（忘打卡豁免次数按月/年重置）
+- Sheet 6 月度导出口径新增：课时工资、提成金额、应发工资合计
+
+**改了哪些文件：**
+- 输出：`/Volumes/Lexar2T/鲸锐体育/数据/HR/考勤系统上线准备/鲸锐体育考勤系统基础数据填写模板_2026-06上线_v2.xlsx`
+- 原文件保留未动
+
+**验证方式：** Python openpyxl 生成成功，文件路径确认存在
+
+**可回滚锚点：** 原文件 `_2026-06上线.xlsx` 未修改，v2 是新文件，直接删除 v2 即可回滚
+
+---
+
+## 2026-05-29 日报页面增加日期选择器（后补功能）
+
+**做了什么：**
+教练/顾问/校长三个日报提报页面增加日期选择器，支持补填昨日忘记提交的日报。
+
+**改了哪些文件：**
+- `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- `/opt/jingrui-daily-v2/html/coach_feishu.html`
+- `/opt/jingrui-daily-v2/html/consult_feishu.html`
+
+**改动内容：**
+- `<p id="todayDate">` 替换为带 `<input type="date" id="reportDate">` 的日期选择器
+- `localDate()` 函数改为优先读 `reportDate` 的值，无选择时降级取当天
+- 日期范围限制昨天～今天，选昨天时标签变橙色显示「补填」提示
+- 静态文件，无需重启服务
+
+**验证方式：** curl 200，grep reportDate 各 3 处确认
+
+**可回滚锚点：**
+```
+/opt/jingrui-daily-v2/html/principal_feishu.html.bak.datesel_*
+/opt/jingrui-daily-v2/html/coach_feishu.html.bak.datesel_*
+/opt/jingrui-daily-v2/html/consult_feishu.html.bak.datesel_*
+```
+
+---
+## 2026-05-30 物资领用进销存模块上线
+
+**做了什么：** 在鲸锐日报系统新增物资管理模块（进销存 + 固定资产盘点）
+
+**改了哪些文件：**
+- 新增 `/opt/jingrui-daily-v2/routes/inventory.py`（329行，14个API接口）
+- 新增 `/opt/jingrui-daily-v2/html/inventory_stock.html`（库存总览）
+- 新增 `/opt/jingrui-daily-v2/html/inventory_items.html`（物资档案）
+- 新增 `/opt/jingrui-daily-v2/html/inventory_in.html`（入库录入）
+- 新增 `/opt/jingrui-daily-v2/html/inventory_out.html`（出库申请+审批）
+- 新增 `/opt/jingrui-daily-v2/html/inventory_check.html`（固定资产盘点）
+- 追加 `/opt/jingrui-daily-v2/routes/__init__.py`（加 `from . import inventory`）
+- 自动建表：inv_items / inv_in / inv_out / inv_check_period / inv_check（5张表）
+
+**验证方式：** 6个API接口全部200+success，5个HTML页面全部200，服务 active
+
+**可回滚锚点：** 删除 routes/inventory.py + 删除 __init__.py 最后一行 + 删除5个html文件即可完全回滚，不影响现有功能
+
+---
+## 2026-05-30 物资管理模块记忆同步
+
+**做了什么：** 将物资管理模块信息同步到 Claude memory 和 Obsidian
+
+**改了哪些文件：**
+- 新增 `~/.claude/projects/-Volumes-Lexar2T-AI--/memory/inventory_module.md`
+- 更新 `MEMORY.md` 索引追加一行
+- 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/物资管理模块.md`
+- 追加 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`
+
+**验证方式：** 文件均已写入，OB 索引已接入日报系统索引
+
+## 2026-06-01 教练提报防敷衍填报改造
+
+**做了什么：**
+1. 训练复盘关键词拦截：填"无/暂无"等触发 warnModal
+2. 重点学员改为"有/没有"单选（必选），选"有"才展开填写区
+3. 班级饱和度：未填任何条目触发 warnModal 提示至少1条
+4. 三个提报页明日动作改为 3 条固定必填：教练/顾问 textarea → 3条 input；校长动态行强制 ≥3 条
+
+**改了哪些文件：**
+- `/opt/jingrui-daily-v2/html/coach_feishu.html`
+- `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- `/opt/jingrui-daily-v2/html/consult_feishu.html`
+
+**备份：**
+- `coach_feishu.html.bak.ab_validation_20260601`
+- `coach_feishu.html.bak.actions3_20260601`
+- `principal_feishu.html.bak.actions3_20260601`
+- `consult_feishu.html.bak.actions3_20260601`
+
+**验证：** 静态 HTML 无需重启，浏览器实测待用户确认
+
+**回滚：** `cp *.bak.actions3_20260601 <原文件名>` 即可
+
+---
+## 2026-06-02 Stitch 设计稿对接生产 · v3 视觉升级
+
+### 做了什么
+将 Stitch 导出的 v3 设计稿（Luminous Enterprise 主题，Tailwind + Inter + glassmorphism）对接鲸锐日报生产系统，分两种方式：
+
+**视觉覆盖（保留全部 JS/API 逻辑，只替换样式）：**
+- `summary_report.html` — 注入 v3 CSS 变量覆盖 + Inter 字体
+- `ops_dashboard_content.html` — 同上
+- `admin_config_content.html` — 同上
+- `inventory_check.html` — 完整 HTML 重写为 Tailwind v3 风格，JS 一行不动
+
+**新建页面（含真实接口对接）：**
+- `roles_permissions.html` — 读 `/api/roster` 展示成员角色分配，支持搜索/筛选
+- `approval_flow.html` — 读 `/api/admin/config` 的 approval_flows 字段，展示审批流配置
+- `audit_logs.html` — 读 `/api/audit-logs`，支持日期/操作类型/校区/操作人筛选
+
+**summary.html 导航扩展：** 新增角色权限、审批流配置、审计日志三个 tab
+
+### 改了哪些文件（生产 81.70.174.77）
+- `/opt/jingrui-daily-v2/html/summary.html` — 新增 3 个 tab
+- `/opt/jingrui-daily-v2/html/summary_report.html` — v3 主题注入
+- `/opt/jingrui-daily-v2/html/ops_dashboard_content.html` — v3 主题注入
+- `/opt/jingrui-daily-v2/html/admin_config_content.html` — v3 主题注入
+- `/opt/jingrui-daily-v2/html/inventory_check.html` — 完整重写
+- `/opt/jingrui-daily-v2/html/roles_permissions.html` — 新建
+- `/opt/jingrui-daily-v2/html/approval_flow.html` — 新建
+- `/opt/jingrui-daily-v2/html/audit_logs.html` — 新建
+
+### 验证方式
+8 个页面全部 HTTP 200，`curl http://127.0.0.1:8898/<page>?token=<token>&embed=1` 验证通过
+
+### 可回滚锚点
+- `summary.html.bak.stitch_20260602`
+- `summary_report.html.bak.stitch_20260602`
+- `ops_dashboard_content.html.bak.stitch_20260602`
+- `admin_config_content.html.bak.stitch_20260602`
+- `inventory_check.html.bak.stitch_20260602`
+
+---
+## 2026-06-02 Cursor 接管为唯一 Agent · 全量上下文对齐
+
+**做了什么：**
+- 用户指定 Cursor 为 Lexar2T 唯一 Agent，要求掌握 AGENTS + Obsidian + agent_memory + 近期 work_log 全貌
+- 更新 `USER.md`、`agent_memory/context.md`；Obsidian `AI协作索引.md` 标注唯一 Agent
+- 汇总业务/生产/知识库/进行中项目，供后续会话直接接续
+
+**改了哪些文件：**
+- `/Volumes/Lexar2T/AI协作/USER.md`
+- `/Volumes/Lexar2T/AI协作/agent_memory/context.md`
+- `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+- 本文件
+
+**验证方式：** 文件已写入；上下文与 AGENTS.md、Obsidian 首页/业务记忆总索引、个人使用画像一致
+
+**可回滚锚点：** 还原上述三文件 git/备份即可；不影响生产
+
+---
+## 2026-06-02 删除 jingrui-v3 冗余 .cursorrules
+
+**做了什么：** 用户确认采用方案 1，删除 `暂存/jingrui-v3/.cursorrules`（与 AGENTS.md 重复的「终极记忆体」复印件）；全局规约仅以 `AGENTS.md` + `USER.md` + Obsidian 为准。
+
+**改了哪些文件：**
+- 删除 `/Volumes/Lexar2T/AI协作/暂存/jingrui-v3/.cursorrules`
+
+**验证方式：** 文件不存在；`AI协作/` 下无其他 `.cursorrules`
+
+**可回滚锚点：** 从 git 或 Claude Code 历史恢复该文件即可；不影响生产
+
+---
+## 2026-06-02 鲸锐日报系统 SaaS 化体检（生产只读）
+
+**做了什么：**
+- 生产只读检查：daily-report active、health v2、smoke 17/17、DB ~30MB、27 HTML、routes 扩展、5 timers
+- 评估域名/SaaS 差距：单租户+全局 Token、Nginx 仅 HTTP:80、无多租户 schema
+- 交付 HTML 路线图 + Obsidian 摘要
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/鲸锐体育/技术系统/鲸锐日报系统_SaaS化体检与路线图_20260602.html`
+- 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统SaaS化体检-20260602.md`
+- 更新 `Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`
+- 本文件
+
+**验证方式：** smoke 全通过；HTML 浏览器可直接打开
+
+**可回滚锚点：** 删除上述新增文件即可；未改生产
+
+---
+## 2026-06-02 日报 SaaS 决策拍板 · 实施排期
+
+**做了什么：** 用户确认：①鲸锐自用+域名 ②企微登录 ③考勤同域同应用 ④继续SQLite；固定物资盘点并入蓝图（生产已有 inventory_check）。输出实施决策 HTML，更新 OB 待办/体检笔记，物资 OB 笔记去掉明文 token。
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/鲸锐体育/技术系统/鲸锐日报系统_实施决策与排期_20260602.html`
+- 更新 `Obsidian知识库/鲸锐体育/日报系统/日报系统SaaS化体检-20260602.md`
+- 更新 `日报系统待办与风险.md`、`日报系统索引.md`、`物资管理模块.md`
+- 本文件
+
+**验证方式：** HTML 可直接打开；决策与体检报告一致
+
+**可回滚锚点：** 删除/还原上述文件；未改生产
+
+---
+## 2026-06-02 V3 一体化口径 · 不分先后一次上线
+
+**做了什么：** 用户要求 V3 各块不分前后、一起做完；输出一体化实施清单 HTML，更新 agent_memory/progress、OB 索引。
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/鲸锐体育/技术系统/鲸锐日报系统_V3一体化实施清单_20260602.html`
+- 更新 `AI协作/agent_memory/progress.md`
+- 更新 `Obsidian知识库/鲸锐体育/日报系统/日报系统SaaS化体检-20260602.md`、`日报系统索引.md`
+- 本文件
+
+**验证方式：** HTML 可浏览器打开；清单含 A～F 并行流与唯一上线窗口步骤
+
+**可回滚锚点：** 删除新增 HTML；progress 可还原；未改生产
+
+---
+## 2026-06-02 V3 暂存包开工（备案等待期）
+
+**做了什么：** 用户批准默认开工；在 `暂存/jingrui-v3-bundle_20260602/` 并行开发：考勤 routes+页面、企微 OAuth 草稿、common.js、summary/entry 物资考勤入口、nginx 草稿、DEPLOY.md。未改生产。
+
+**改了哪些文件：**
+- 新增目录 `AI协作/暂存/jingrui-v3-bundle_20260602/`（routes、html、nginx、secure-template、DEPLOY.md、V3开发进度 HTML）
+- 更新 `agent_memory/progress.md`
+- 本文件
+
+**验证方式：** 本地文件齐全；生产未 SSH 写入
+
+**可回滚锚点：** 删除整个 `jingrui-v3-bundle_20260602` 目录即可
+
+---
+## 2026-06-02 企微凭证收齐 + wecom_auth 真接口（暂存）
+
+**做了什么：** 用户私发 corp_id/secret；说明 OB 花名册无 userid、按姓名匹配；重写 `wecom_auth.py`（gettoken/getuserinfo/user/get + staff_wecom_map）；凭证不落 OB/work_log，secure/ 已 gitignore。
+
+**改了哪些文件：** `routes/wecom_auth.py`、`secure/README.txt`、`secure/wecom.json` 模板、企微指南 OB 笔记、本文件
+
+**验证方式：** 域名备案后部署 wecom.json 至服务器再测 callback；可用 gettoken  curl 自测
+
+**可回滚锚点：** 删除 wecom_auth import；建议用户重置已暴露在对话中的 Secret
+
+---
+## 2026-06-02 企微 Secret 已重置
+
+**做了什么：** 用户确认已在企微后台重置 Secret；旧串作废。新串仅在备案后部署时写入服务器 `secure/wecom.json`，不写入 OB/work_log/对话。
+
+**验证方式：** 部署后 `curl` 企微 gettoken 或 `/api/wecom/config` configured
+
+**待办：** 用户私发新 Secret（可选，仅部署前）或上线窗口当面写入；域名备案通过后配可信域名并测 callback
+
+---
+## 2026-06-02 录入公司作息时间通知（2026-06-01 起）
+
+**做了什么：** 将用户提供的考勤通知写入 V3 `WORK_SCHEDULE_POLICY`、考勤页展示、业务 HTML、Obsidian 薪酬绩效索引。
+
+**改了哪些文件：**
+- `暂存/jingrui-v3-bundle_20260602/routes/attendance.py`
+- `暂存/jingrui-v3-bundle_20260602/html/attendance.html`
+- 新增 `/Volumes/Lexar2T/鲸锐体育/文档/考勤/鲸锐体育作息时间通知_20260601.html`
+- 新增 `Obsidian知识库/鲸锐体育/薪酬绩效/作息时间调整通知-20260601.md`
+- 更新 `薪酬绩效索引.md`、本文件
+
+**验证方式：** `WORK_SCHEDULE_POLICY` 含三至日分段；HTML 可浏览器打开
+
+**可回滚锚点：** 还原 attendance.py 中 `DEFAULT_WORK_HOURS` 旧常量即可
+
+---
+## 2026-06-02 作息时间补充：周一休、周二 14:00-18:00
+
+**做了什么：** 老板补充周一固定休息、周二 14:00-18:00；同步 V3 attendance、考勤页、通知 HTML、Obsidian。
+
+**改了哪些文件：** `attendance.py`、`attendance.html`、`鲸锐体育作息时间通知_20260601.html`、`作息时间调整通知-20260601.md`、本文件
+
+**验证方式：** `WORK_SCHEDULE_POLICY.weekday_rules.mon.type=rest`；周二单段 14:00-18:00
+
+---
+## 2026-06-02 Agent 技能收口 · 总索引 + USER/AGENTS + Cursor 符号链接
+
+**做了什么：**
+- 扫描 `~/.codex/skills/` 共 82 个 skill，生成浏览器版《Agent技能总索引》HTML
+- `USER.md` 增加鲸锐常用 12 项；`AGENTS.md` 新增 §7.5
+- `~/.cursor/skills/` 对 12 个常用 skill 符号链接到 Codex 同路径
+- Obsidian 摘要 + AI协作索引接入
+
+**改了哪些文件：**
+- 新增 `/Volumes/Lexar2T/AI协作/Codex能力建设/Agent技能总索引_20260602.html`
+- 更新 `USER.md`、`AGENTS.md`、`README.md`
+- 新增 `Obsidian知识库/AI协作/工作日志与提示词/Agent技能总索引-20260602.md`
+- 更新 `AI协作索引.md`
+- 本机 `~/.cursor/skills/*` 符号链接（12 个）
+
+**验证方式：** HTML 生成成功；`ls ~/.cursor/skills` 可见链接
+
+**可回滚锚点：** 删除 HTML/OB 笔记；`rm ~/.cursor/skills/*` 链接；还原 USER/AGENTS 段落
+
+---
+
+## 2026-06-02 日报目标三处修复（配置中心 / 汇总 / 运营驾驶舱）
+
+**做了什么：**
+1. 配置中心个人目标：修复按校区筛选或搜索后行号错位，导致改值写到别人身上的 bug；改为 campus+name 稳定主键；营收字段同步 `revenue`/`newRevenue`；数字框用 `oninput` 即时生效。
+2. 汇总页「各校区目标完成率」：表格新增「营收目标」「消课目标」列，与顶部总目标区分。
+3. 运营驾驶舱：默认起止日期改为当月 1 日～今天（原默认近 7 天，看起来像从 5 月末才开始）。
+4. 校长提报页：`goal.revenue` 兼容 API 返回的 `newRevenue`。
+
+**改了哪些文件：**
+- 生产 `/opt/jingrui-daily-v2/html/admin_config_content.html`
+- 生产 `/opt/jingrui-daily-v2/html/summary_report.html`
+- 生产 `/opt/jingrui-daily-v2/html/ops_dashboard_content.html`
+- 生产 `/opt/jingrui-daily-v2/html/principal_feishu.html`
+- 本地暂存 `/Volumes/Lexar2T/AI协作/暂存/日报目标修复_20260602/`
+
+**验证方式：** `tools/smoke_test.sh` 17 接口 + 6 页面全 200；生产文件含 `personalPk`、汇总表头「营收目标」、驾驶舱 `localIso(…, 1)`
+
+**可回滚锚点：**
+- `html/*.html.bak.goal_fix_20260602`（四个文件各一份）
+
+---
+
+## 2026-06-02 日报总控台 summary 左上角 Logo
+
+**做了什么：** 将 `jingrui-logo-primary.png` 部署到生产 `html/`，`summary.html` 顶栏左侧「鲸」字方块改为真实 Logo 图。
+
+**改了哪些文件：**
+- 生产 `/opt/jingrui-daily-v2/html/summary.html`
+- 生产 `/opt/jingrui-daily-v2/html/jingrui-logo-primary.png`（新增）
+- 本地 `/Volumes/Lexar2T/AI协作/暂存/日报目标修复_20260602/summary.html`
+
+**验证方式：** 带 token 访问 `/summary.html`、`/jingrui-logo-primary.png` 返回 200；浏览器打开总控台查看顶栏。
+
+**可回滚锚点：** `summary.html.bak.logo_20260602`；删除 `jingrui-logo-primary.png` 并恢复备份即可。

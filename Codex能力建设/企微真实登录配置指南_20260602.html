@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>鲸锐日报 · 企微真实登录配置指南</title>
+<style>
+body{font-family:"PingFang SC",sans-serif;background:#f7f8fa;color:#1b1b1e;line-height:1.65;padding:2rem 1rem 3rem;max-width:680px;margin:0 auto}
+.card{background:#fff;border:1px solid #e4e8ee;border-radius:12px;padding:1.25rem 1.5rem;margin:1rem 0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+h1{font-size:1.35rem;color:#1e2a3b;margin:0 0 .35rem}
+.sub{color:#5a6678;font-size:.88rem;margin-bottom:1rem}
+h2{font-size:1.05rem;color:#b27a1f;margin:1.25rem 0 .5rem}
+ol,ul{padding-left:1.25rem} li{margin:.35rem 0}
+.step{font-weight:600;color:#1e2a3b}
+code{background:#eef2f7;padding:.12rem .35rem;border-radius:4px;font-size:.84em;word-break:break-all}
+.warn{background:#fbf2e3;border:1px solid #e8d4a8;border-radius:8px;padding:.75rem 1rem;font-size:.88rem;margin:.75rem 0}
+.ok{background:#e8f5ef;border:1px solid #b8dfc8;border-radius:8px;padding:.75rem 1rem;font-size:.88rem;margin:.75rem 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.75rem 0}
+th,td{border:1px solid #e4e8ee;padding:.45rem .55rem;text-align:left}
+th{background:#eef2f7}
+footer{text-align:center;font-size:.78rem;color:#8893a7;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<h1>企微真实登录 · 你怎么操作</h1>
+<p class="sub">给老板 / 管理员 · 2026-06-02 · 技术实现由 Cursor 部署，你只需完成企微后台 + 花名册对照</p>
+
+<div class="ok">
+  <strong>你要做的事就三块：</strong>① 企微后台建应用并抄 3 个参数 → ② 私发给我（别进群）→ ③ 花名册里把「企微账号」和「姓名」对上。
+</div>
+
+<h2>一、企微管理后台（需管理员权限）</h2>
+<div class="card">
+  <p>用电脑打开 <a href="https://work.weixin.qq.com/" target="_blank" rel="noopener">work.weixin.qq.com</a>，用<strong>企业管理员</strong>扫码登录。</p>
+
+  <p><span class="step">步骤 1 · 确认企业 ID</span></p>
+  <ol>
+    <li>进入 <strong>我的企业</strong> → <strong>企业信息</strong></li>
+    <li>复制 <strong>企业 ID</strong>（也叫 corpId）→ 记作 <code>corp_id</code></li>
+  </ol>
+
+  <p><span class="step">步骤 2 · 新建自建应用</span></p>
+  <ol>
+    <li><strong>应用管理</strong> → <strong>应用</strong> → <strong>自建</strong> → <strong>创建应用</strong></li>
+    <li>名称建议：<strong>鲸锐日报</strong>（或「经营日报」）</li>
+    <li>可见范围：先选<strong>总部 + 8 校区负责人 + HR（石曼）</strong>；全员要登录再扩大</li>
+    <li>创建后记下 <strong>AgentId</strong>（应用 ID）→ 记作 <code>agent_id</code></li>
+  </ol>
+
+  <p><span class="step">步骤 3 · 拿 Secret（你截图里显示「查看」是正常的）</span></p>
+  <ol>
+    <li>在应用详情页找到 <strong>Secret</strong> 一行，右侧不是明文，而是蓝色 <strong>「查看」</strong> —— 必须点它</li>
+    <li>点「查看」后，企微通常会：
+      <ul>
+        <li>弹窗要求 <strong>管理员扫码</strong>，或</li>
+        <li>给<strong>企业微信手机端</strong>发一条「查看 Secret」确认，你在手机上点同意</li>
+      </ul>
+    </li>
+    <li>验证通过后，网页上会短暂显示一串英文+数字（约 40 位），<strong>立刻复制</strong>到备忘录，记作 <code>secret</code></li>
+    <li>关闭页面后可能再次隐藏；若没抄到，点 <strong>「重置」</strong>（或「重新获取」）→ 同样要手机确认 → 会生成<strong>新</strong> Secret（旧的就作废）</li>
+  </ol>
+  <div class="warn">
+    <strong>若点「查看」没反应 / 没有权限：</strong><br/>
+    ① 确认你是<strong>企业管理员</strong>或该应用的<strong>管理员</strong>（你截图里管理员是郭仲奇，用本人企微扫码）；<br/>
+    ② 换电脑浏览器或关广告拦截，用 Chrome / Edge；<br/>
+    ③ 手机企业微信 → 消息列表里找「应用提醒 / 管理后台」类通知，点同意；<br/>
+    ④ 仍不行：让另一位企业管理员登录后台帮你点「查看」或「重置」。
+  </div>
+  <p>你当前应用 <strong>AgentId = 1000005</strong>（截图已可见，可先记下）；缺的主要就是 Secret 这一次查看。</p>
+
+  <p><span class="step">步骤 4 · 配置网页授权（必须等域名，你已确认企微不接受 IP）</span></p>
+  <div class="ok">
+    <strong>结论：</strong>网页授权、可信域名、OAuth 回调 —— <strong>全部等 <code>jrsport.cn</code> 管局备案通过并解析好</strong> 再配。备案前<strong>不要</strong>再折腾 IP，日报继续用现有 token 入口即可。
+  </div>
+  <ol>
+    <li>备案通过后：应用 → <strong>网页授权及 JS-SDK</strong> → <strong>设置可信域名</strong> → 只填 <code>jrsport.cn</code>（不要 https、不要端口、不要路径）</li>
+    <li>系统回调地址填：<code>https://jrsport.cn/api/wecom/callback</code>（与我在 <code>wecom.json</code> 里写的一致）</li>
+    <li>保存后等几分钟再测；用手机<strong>企业微信</strong>打开应用</li>
+  </ol>
+
+  <p><span class="step">步骤 5 · 权限 / 敏感信息（找不到开关时的做法）</span></p>
+  <p>企微后台改版频繁，「敏感信息」可能不叫这个名字。按下面顺序找；<strong>找不到也能先做登录</strong>（见下条）。</p>
+  <table>
+    <tr><th>可能位置</th><th>要找什么</th></tr>
+    <tr><td>应用「鲸锐日报」→ <strong>API / 接口权限 / 权限详情</strong></td><td>通讯录、读取成员、成员基本信息、授权登录 等勾选</td></tr>
+    <tr><td>同一页 → <strong>开发者接口</strong></td><td>是否已开启「企业微信 OAuth / 网页授权」</td></tr>
+    <tr><td><strong>管理工具</strong> → 通讯录同步 / 通讯录管理</td><td>有时在企业级，不在应用里</td></tr>
+    <tr><td>顶部搜索框搜</td><td>「敏感」「通讯录」「授权」「成员信息」</td></tr>
+  </table>
+  <div class="warn">
+    <strong>找不到「敏感信息」开关 —— 正常，用方案 B：</strong><br/>
+    登录改用 <code>snsapi_base</code>（只拿企微 <strong>userid</strong>，不拉姓名/手机号）。<br/>
+    姓名、校区、岗位<strong>完全靠花名册对照表</strong>（userid → 中文名），我们 V3 已按这个设计。<br/>
+    你只需把通讯录里每人的 <strong>账号 userid</strong> 和花名册姓名对齐即可，不依赖那个权限开关。
+  </div>
+</div>
+
+<div class="warn">
+  <strong>注意：</strong>登录必须在<strong>企业微信 App</strong>里打开链接（或企微内置浏览器）。用普通微信 / 电脑 Chrome 直接打开，OAuth 会失败。
+</div>
+
+<h2>二、你要交给 Cursor 的信息（私发）</h2>
+<div class="card">
+  <table>
+    <tr><th>字段</th><th>说明</th></tr>
+    <tr><td><code>corp_id</code></td><td>企业 ID</td></tr>
+    <tr><td><code>agent_id</code></td><td>应用 AgentId</td></tr>
+    <tr><td><code>secret</code></td><td>应用 Secret</td></tr>
+    <tr><td><code>redirect_uri</code></td><td>与后台一致的完整回调 URL（上表二选一）</td></tr>
+    <tr><td><code>session_secret</code></td><td>自己编一串 32 位随机字母数字（和 secret 不同）</td></tr>
+  </table>
+  <p>我会写入服务器 <code>/opt/jingrui-daily-v2/secure/wecom.json</code>（权限 600），<strong>不会</strong>写进 Obsidian、群聊、HTML 交付物。</p>
+</div>
+
+<h2>三、绑花名册（登录后知道「你是谁」）</h2>
+<div class="card">
+  <p>日报系统花名册来源：<code>/api/roster</code> + 配置中心里的 <code>staff_members</code>（姓名、校区、岗位）。</p>
+  <p>企微登录后拿到的是 <strong>userid</strong>（英文账号，如 <code>ZhangSan</code>），和中文姓名不一定相同，所以要<strong>做一次对照表</strong>。</p>
+
+  <p><span class="step">推荐做法（你或石曼操作）</span></p>
+  <ol>
+    <li>企微后台 → <strong>通讯录</strong> → 导出或逐人查看 <strong>账号（userid）</strong> 与 <strong>姓名</strong></li>
+    <li>用 Excel 两列：<code>企微userid</code> | <code>花名册姓名</code>（必须与日报里选的名字完全一致）</li>
+    <li>总部 / 校长 / HR 等需要进总控台的人先对照 10～20 人试点</li>
+    <li>把 Excel 发我（可脱敏手机号），我上线时在数据库加 <code>wecom_userid</code> 字段并导入</li>
+  </ol>
+
+  <p><span class="step">登录后系统怎么认人</span></p>
+  <ol>
+    <li>用户在企业微信里打开「鲸锐日报」应用或授权链接</li>
+    <li>企微返回 <code>code</code> → 服务器换成 <code>userid</code> + 姓名</li>
+    <li>用 <code>userid</code> 查花名册 → 得到校区、岗位、权限（老板 / 校长 / HR）</li>
+    <li>写入登录 cookie，进 <code>summary.html</code> 总控台，<strong>不再依赖 URL 里的 token</strong></li>
+  </ol>
+</div>
+
+<h2>四、你怎么自测（我部署完成后）</h2>
+<div class="card">
+  <ol>
+    <li>手机打开<strong>企业微信</strong></li>
+    <li>工作台 → 点「鲸锐日报」应用（或我发你的授权链接）</li>
+    <li>同意授权 → 应跳转到总控台</li>
+    <li>若提示未绑定花名册：把该账号的 userid 和姓名发我补对照</li>
+  </ol>
+  <p>电脑调试：浏览器访问 <code>/api/wecom/config</code> 看 <code>configured: true</code>；<code>/api/wecom/login-url</code> 拿链接后仍须在企微里打开。</p>
+</div>
+
+<h2>五、分工（避免重复劳动）</h2>
+<table>
+  <tr><th>谁</th><th>做什么</th></tr>
+  <tr><td><strong>你 / 石曼</strong></td><td>企微后台 5 步 + 花名册 userid 对照表</td></tr>
+  <tr><td><strong>Cursor</strong></td><td>补全 callback 真接口、写 wecom.json、导入 userid、部署后 smoke</td></tr>
+  <tr><td><strong>备案下来后</strong></td><td>把回调改 <code>https://jrsport.cn/...</code>，企微可信域名改域名</td></tr>
+</table>
+
+<footer>路径：/Volumes/Lexar2T/AI协作/Codex能力建设/企微真实登录配置指南_20260602.html</footer>
+</body>
+</html>

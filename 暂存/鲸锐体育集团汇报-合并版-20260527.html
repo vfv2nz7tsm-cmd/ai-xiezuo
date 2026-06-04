@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲸锐体育集团汇报 · 成交型内容营销落地方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Noto+Sans+SC:wght@200;300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(默认: 🔵 克莱因蓝 IKB) ============
+       切换主题: 从 references/themes-swiss.md 复制对应的 :root 块
+       整体替换标有"主题色"注释的所有变量,其他散落的 var() 引用无需逐处改 */
+    --paper:#fafaf8;          /* 主底色: 高级灰白 */
+    --paper-rgb:250,250,248;
+    --ink:#0a0a0a;            /* 文字主色: 近黑 */
+    --ink-rgb:10,10,10;
+    --grey-1:#f0f0ee;         /* 浅灰底 */
+    --grey-2:#d4d4d2;         /* 中灰(分割线) */
+    --grey-3:#737373;         /* 暗灰(辅助文字) */
+    --accent:#002FA7;         /* 高亮色: 克莱因蓝 IKB */
+    --accent-rgb:0,47,167;
+    --accent-on:#ffffff;      /* accent 上的反色文字 */
+    --accent-bright:#5B7BFF;  /* 暗底高亮: IKB 提亮版 */
+
+    /* ============ Carbon 文本角色 token (role-based,代替 opacity) ============
+       亮底:  primary 主文 / secondary 次文 / helper 辅助 / placeholder 占位
+       暗底:  inverse 自动反向 */
+    --text-primary:#0a0a0a;        /* = ink, 100% */
+    --text-secondary:#525252;      /* gray 70 */
+    --text-helper:#737373;         /* gray 60 */
+    --text-placeholder:#a3a3a3;    /* gray 40 */
+    --text-on-color:#ffffff;       /* accent/dark 反色 */
+    --border-subtle:#e0e0e0;       /* gray 20, 极细分隔 */
+    --border-strong:#a3a3a3;       /* gray 40, 强分隔 */
+
+    /* ============ 字体(跨主题固定) ============ */
+    --sans:"Inter","Helvetica Neue","Helvetica","Arial","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
+    --sans-zh:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","微软雅黑",sans-serif;
+    --mono:"JetBrains Mono","IBM Plex Mono","SF Mono","Cascadia Code","Consolas","Courier New",ui-monospace,monospace;
+
+    /* ============ Carbon 2x Grid 间距模数 (基础 8px) ============
+       参考: https://carbondesignsystem.com/elements/2x-grid/overview/
+       任何 padding/gap/margin 优先用这套 token,确保 8px 基线对齐 */
+    --sp-3:8px;     /* 02 token */
+    --sp-4:12px;    /* 03 */
+    --sp-5:16px;    /* 04 */
+    --sp-6:24px;    /* 05 */
+    --sp-7:32px;    /* 06 */
+    --sp-8:40px;    /* 07 */
+    --sp-9:48px;    /* 08 */
+    --sp-10:64px;   /* 09 */
+    --sp-11:80px;   /* 10 */
+    --sp-12:96px;   /* 11 */
+    --sp-13:160px;  /* 12 */
+
+    /* ============ Carbon Motion tokens ============
+       https://carbondesignsystem.com/guidelines/motion/overview/
+       两套体系:productive (功能) 短 + 锐 / expressive (叙事) 长 + 软 */
+    --ease-prod:cubic-bezier(.2,0,.38,.9);          /* productive standard */
+    --ease-exp:cubic-bezier(.4,.14,.3,1);            /* expressive standard */
+    --ease-entry-prod:cubic-bezier(0,0,.38,.9);     /* productive entrance */
+    --ease-entry-exp:cubic-bezier(0,0,.3,1);         /* expressive entrance */
+    --dur-fast-1:.07s;   /* 70ms */
+    --dur-fast-2:.11s;   /* 110ms */
+    --dur-mod-1:.15s;    /* 150ms */
+    --dur-mod-2:.24s;    /* 240ms */
+    --dur-slow-1:.4s;    /* 400ms */
+    --dur-slow-2:.7s;    /* 700ms */
+
+    /* 底部分页组件安全区: 主内容最低处不要进入这条区域 */
+    --nav-safe-bottom:8vh;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans),var(--sans-zh);
+    font-feature-settings:"ss01","cv11";
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+  }
+
+  /* ============ WebGL 网格背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;opacity:.55;mix-blend-mode:multiply;pointer-events:none}
+  body.dark-bg canvas.bg{mix-blend-mode:screen;opacity:.42}
+  body.low-power canvas.bg,
+  body.low-power canvas.ascii-bg{display:none!important}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{
+    width:100vw;height:100vh;flex:0 0 100vw;
+    position:relative;
+    padding:5.5vh 5vw 7vh 5vw;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    background:var(--paper);color:var(--ink);
+  }
+  .slide.grey{background:var(--grey-1)}
+  .slide.dark{background:var(--ink);color:var(--paper)}
+  .slide.dark .grey-only{display:none}
+  .slide.accent{background:var(--accent);color:var(--accent-on)}
+  .slide.accent .accent-block{background:var(--accent-on);color:var(--accent)}
+
+  /* Hero 页透出网格背景多一点 */
+  .slide.hero{background:transparent}
+  .slide.hero.grey{background:rgba(var(--paper-rgb),.86);backdrop-filter:blur(1px)}
+  .slide.hero.dark{background:rgba(var(--ink-rgb),.92);color:var(--paper)}
+
+  /* ============ 装饰: 极细分隔线 + 点阵矩阵 ============ */
+  .rule{width:100%;height:1px;background:currentColor;opacity:.18;margin:0}
+  .rule.thick{height:2px;opacity:.85}
+  .rule.accent{background:var(--accent);opacity:1;height:2px}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* 点阵矩阵 (dot matrix) - 用 radial-gradient */
+  .dots{
+    background-image:radial-gradient(currentColor 1px, transparent 1px);
+    background-size:12px 12px;
+    background-position:0 0;
+    opacity:.18;
+  }
+  .dots-fine{
+    background-image:radial-gradient(currentColor 0.8px, transparent 0.8px);
+    background-size:8px 8px;
+    opacity:.14;
+  }
+  .dots-bold{
+    background-image:radial-gradient(currentColor 1.4px, transparent 1.4px);
+    background-size:18px 18px;
+    opacity:.22;
+  }
+
+  /* ============ Chrome (顶部 meta) + Foot (底部) ============ */
+  .chrome{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    opacity:.7;margin-bottom:auto
+  }
+  .chrome .l,.chrome .r{display:flex;gap:1.6em;align-items:center}
+  .chrome .sep{width:24px;height:1px;background:currentColor;opacity:.5}
+
+  .foot{
+    margin-top:auto;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    opacity:.55;
+    padding-top:2vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.25)
+  }
+  .foot .nb{font-family:var(--sans);font-weight:600;letter-spacing:.04em}
+
+  /* ============ Tag / Kicker / Meta 标签 ============ */
+  .kicker{
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    opacity:.65;margin-bottom:2.4vh;
+    display:inline-flex;align-items:center;gap:.8em
+  }
+  .kicker::before{
+    content:"";width:24px;height:1px;background:currentColor;opacity:.6
+  }
+  .kicker.no-line::before{display:none}
+  .kicker.accent{color:var(--accent);opacity:1;font-weight:600}
+
+  .tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    padding:5px 10px;border:1px solid currentColor;opacity:.85
+  }
+  .tag.solid{background:currentColor;color:var(--paper);border-color:transparent}
+  .tag.accent{background:var(--accent);color:var(--accent-on);border-color:transparent;opacity:1}
+
+  /* ============ 标题层级 (无衬线 · 极轻字重 · 极致字号对比) ============ */
+  .h-hero{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:200;
+    font-size:11vw;
+    line-height:.92;
+    letter-spacing:-.04em;
+  }
+  .h-hero-zh{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:200;
+    font-size:8.4vw;
+    line-height:.96;
+    letter-spacing:-.025em;
+  }
+  .h-xl{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:200;
+    font-size:6vw;
+    line-height:1;
+    letter-spacing:-.03em;
+  }
+  .h-xl-zh{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:200;
+    font-size:5vw;
+    line-height:1.05;
+    letter-spacing:-.025em;
+  }
+  .h-md{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:300;
+    font-size:2.6vw;
+    line-height:1.18;
+    letter-spacing:-.015em;
+  }
+  .h-sub{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:2.2vw;
+    line-height:1.3;
+    letter-spacing:-.01em;
+    opacity:.7;
+  }
+
+  /* ============ 正文 / 引语 / 元数据 ============ */
+  .lead{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:1.55vw;
+    line-height:1.4;
+    letter-spacing:-.005em;
+    opacity:.86;
+  }
+  .body{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:max(13px,1.05vw);
+    line-height:1.6;
+    letter-spacing:0;
+    opacity:.78;
+  }
+  .body-sm{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:max(11px,.84vw);
+    line-height:1.55;
+    opacity:.7;
+  }
+  .meta{
+    font-family:var(--mono);
+    font-size:max(10px,.78vw);
+    letter-spacing:.18em;text-transform:uppercase;
+    opacity:.6;
+  }
+  .meta-row{
+    display:flex;gap:1.4em;align-items:baseline;flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:max(11px,.85vw);letter-spacing:.18em;text-transform:uppercase;
+    opacity:.65;
+  }
+  .meta-row span:not(.dot){display:inline-block}
+  .meta-row .dot{
+    display:inline-block;width:4px;height:4px;border-radius:50%;
+    background:currentColor;opacity:.5;vertical-align:middle
+  }
+
+  /* ============ KPI Hero (视觉英雄数据) ============ */
+  .kpi-hero{
+    font-family:var(--sans);
+    font-weight:800;
+    font-size:22vw;
+    line-height:.82;
+    letter-spacing:-.05em;
+    font-feature-settings:"tnum","ss01";
+  }
+  .kpi-hero .unit{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:500;
+    font-size:.18em;
+    letter-spacing:0;
+    opacity:.5;
+    margin-left:.12em;
+    vertical-align:.5em;
+  }
+  .kpi-hero.accent{color:var(--accent)}
+  .kpi-big{
+    font-family:var(--sans);
+    font-weight:800;
+    font-size:11vw;
+    line-height:.85;
+    letter-spacing:-.04em;
+    font-feature-settings:"tnum"
+  }
+  .kpi-mid{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:6vw;
+    line-height:.88;
+    letter-spacing:-.03em;
+    font-feature-settings:"tnum"
+  }
+
+  /* ============ Stat Card (数据卡片 · 极简) ============ */
+  .stat-card{
+    display:flex;flex-direction:column;
+    gap:.6vh;align-items:flex-start;
+    padding-top:1.6vh;
+    border-top:2px solid currentColor;
+  }
+  .stat-card.thin{border-top-width:1px;border-color:rgba(127,127,127,.4)}
+  .stat-card.accent-top{border-top-color:var(--accent);border-top-width:3px}
+  .stat-card .stat-label{
+    font-family:var(--mono);
+    font-size:max(10px,.78vw);
+    letter-spacing:.24em;text-transform:uppercase;
+    opacity:.6;
+  }
+  .stat-card .stat-nb{
+    font-family:var(--sans);
+    font-weight:800;
+    font-size:5.6vw;
+    line-height:.88;
+    letter-spacing:-.035em;
+    font-feature-settings:"tnum";
+    margin-top:.4vh;
+  }
+  .stat-card .stat-nb .stat-unit{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:500;
+    font-size:.32em;
+    letter-spacing:0;
+    opacity:.6;
+    margin-left:.14em;
+    vertical-align:.4em;
+  }
+  .stat-card .stat-note{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:max(12px,.95vw);
+    line-height:1.5;
+    opacity:.7;
+    margin-top:.6vh;
+  }
+  .grid-4 .stat-card .stat-nb{font-size:4.6vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.4vw}
+  .grid-6 .stat-card .stat-nb{font-size:4vw}
+
+  /* ============ Accent Block (高亮色块包裹内容) ============ */
+  .accent-block{
+    background:var(--accent);color:var(--accent-on);
+    padding:2.4vh 2vw;
+  }
+  .accent-block.tight{padding:1.4vh 1.4vw}
+  .accent-block .h-md,.accent-block .h-xl,.accent-block .kpi-mid{color:var(--accent-on)}
+
+  .ink-block{
+    background:var(--ink);color:var(--paper);
+    padding:2.4vh 2vw
+  }
+  .grey-block{
+    background:var(--grey-1);
+    padding:2.4vh 2vw
+  }
+
+  /* 高亮文字 (mark 风格) */
+  .mark{
+    background:var(--accent);color:var(--accent-on);
+    padding:0 .2em;
+    box-decoration-break:clone;
+    -webkit-box-decoration-break:clone;
+  }
+  .mark.ink{background:var(--ink);color:var(--paper)}
+  .underline-accent{
+    background-image:linear-gradient(to bottom, transparent 70%, var(--accent) 70%, var(--accent) 96%, transparent 96%);
+    padding:0 .05em
+  }
+
+  /* ============ Pipeline / Step ============ */
+  .pipeline-section{margin-top:3.2vh;padding-top:2.2vh;border-top:1px solid rgba(127,127,127,.3)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:2.4vh}
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:max(10px,.82vw);
+    letter-spacing:.24em;text-transform:uppercase;
+    opacity:.6;margin-bottom:1.8vh;
+  }
+  .pipeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1vw;
+  }
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{
+    display:flex;flex-direction:column;gap:.6vh;
+    padding-top:1.2vh;
+    border-top:2px solid currentColor;
+  }
+  .step.accent-top{border-top-color:var(--accent);border-top-width:3px}
+  .step-nb{
+    font-family:var(--mono);
+    font-weight:500;
+    font-size:1vw;
+    opacity:.5;letter-spacing:.04em
+  }
+  .step-title{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:700;
+    font-size:1.4vw;
+    letter-spacing:-.01em;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:400;
+    font-size:max(11px,.88vw);
+    line-height:1.45;
+    opacity:.7;
+  }
+
+  /* ============ 网格系统 (模块化网格) ============ */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-2-4-8,
+  .frame.grid-3-3,
+  .frame.grid-12,
+  .frame.grid-6,
+  .frame.grid-4,
+  .frame.grid-3{display:grid}
+
+  /* 12 列模块化网格 (瑞士风核心) */
+  .grid-12{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:2vh 1.2vw;
+    align-items:start;
+  }
+  .span-2{grid-column:span 2}
+  .span-3{grid-column:span 3}
+  .span-4{grid-column:span 4}
+  .span-5{grid-column:span 5}
+  .span-6{grid-column:span 6}
+  .span-7{grid-column:span 7}
+  .span-8{grid-column:span 8}
+  .span-9{grid-column:span 9}
+  .span-12{grid-column:span 12}
+
+  /* 经典分栏 */
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-2-4-8{display:grid;grid-template-columns:4fr 8fr;gap:3vw 4vh;align-items:start}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:3vh 3vw;flex:1;align-content:center}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:3vh 2.4vw;flex:1;align-content:center}
+
+  /* 工具类 */
+  .col{display:flex;flex-direction:column;gap:2vh}
+  .row{display:flex;align-items:center;gap:2vw}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .right{text-align:right;justify-self:end}
+  .top{align-self:start}
+  .bottom{align-self:end}
+  .va-center{align-self:center}
+  .nowrap{white-space:nowrap}
+
+  /* 非对称定位 */
+  .pos-absolute{position:absolute}
+  .bottom-left{position:absolute;left:5vw;bottom:8vh;max-width:50vw}
+  .bottom-right{position:absolute;right:5vw;bottom:8vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:5vw;top:5.5vh;text-align:right}
+  .top-left{position:absolute;left:5vw;top:5.5vh}
+
+  /* ============ Callout (引用框 · 极简) ============ */
+  .callout{
+    padding:2vh 2vw;
+    border-left:3px solid var(--accent);
+    font-family:var(--sans),var(--sans-zh);
+    font-size:max(13px,1vw);
+    line-height:1.55;
+    opacity:.9;
+  }
+  .callout.ink{border-left-color:currentColor}
+  .callout .cite,.callout .callout-src{
+    display:block;margin-top:1.2vh;
+    font-family:var(--mono);
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ============ Icons (Lucide via CDN) ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.4vw;height:2.4vw;stroke-width:1.4;display:inline-block}
+  .ico-md{width:1.6vw;height:1.6vw;stroke-width:1.6;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1vw;height:1vw;stroke-width:1.8;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 几何小图标 (装饰) ============ */
+  .geo-dot{width:.7vw;height:.7vw;border-radius:50%;background:var(--accent);display:inline-block;vertical-align:middle}
+  .geo-square{width:.7vw;height:.7vw;background:var(--accent);display:inline-block;vertical-align:middle}
+  .geo-line{width:2vw;height:2px;background:var(--accent);display:inline-block;vertical-align:middle}
+  .geo-circle-o{width:.9vw;height:.9vw;border:2px solid currentColor;border-radius:50%;display:inline-block;vertical-align:middle}
+
+  /* ============ 图片 frame-img ============ */
+  .frame-img{overflow:hidden;position:relative;background:var(--paper);box-sizing:border-box;width:100%}
+  .slide.dark .frame-img{background:rgba(255,255,255,.06)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.pos-top > img{object-position:top center}
+  .frame-img.pos-face > img{object-position:center 35%}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-21x9{aspect-ratio:21/9;max-height:54vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-img.h-32{height:32vh}
+  .frame-img.swiss-lined{border-top:2px solid var(--accent)}
+  .frame-img.swiss-keyline{border:0}
+
+  /* P22 Image Hero: 下半屏内容区必须和图片拉开距离,不要贴在图下沿 */
+  .image-hero-body{
+    display:grid;grid-template-columns:6fr 6fr;gap:3vw;
+    padding:6.6vh 5vw 4.4vh;flex:1;align-content:start
+  }
+  .image-hero-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;align-items:start
+  }
+  .img-cap{
+    display:block;margin-top:.8vh;
+    font-family:var(--mono);
+    font-size:max(10px,.78vw);
+    letter-spacing:.2em;text-transform:uppercase;
+    opacity:.6;
+  }
+  figure.frame-img,figure.tile{margin:0;display:flex;flex-direction:column;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* 瑞士风图文混排: 只用直角、发丝线、单一 accent；图像容器不加圆角/阴影 */
+  .swiss-img-split{display:grid;grid-template-columns:5fr 7fr;gap:3vw;align-items:start;flex:1;min-height:0}
+  .swiss-img-split.reverse{grid-template-columns:7fr 5fr}
+  .swiss-img-split.align-bottom{align-items:end}
+  .swiss-img-split.align-bottom .swiss-img-copy{align-self:end}
+  .swiss-img-split.align-image-bottom{align-items:end;padding-bottom:var(--nav-safe-bottom)}
+  .swiss-img-split.align-image-bottom .swiss-img-copy{align-self:end}
+  .swiss-img-split.align-image-bottom figure.tile{align-self:end;position:relative}
+  .swiss-img-split.align-image-bottom figure.tile > .swiss-img-caption{
+    position:absolute;left:0;right:0;top:calc(100% + var(--sp-4));margin-top:0
+  }
+  .nav-safe-bottom{padding-bottom:var(--nav-safe-bottom)}
+  .nav-safe-bottom-tight{padding-bottom:calc(var(--nav-safe-bottom) * .65)}
+  .swiss-img-copy{display:flex;flex-direction:column;gap:var(--sp-6);min-width:0}
+  .swiss-img-copy .rule{margin:0}
+  .swiss-img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5);align-items:start;margin-top:var(--sp-7)}
+  .swiss-img-grid.two{grid-template-columns:repeat(2,1fr)}
+  .swiss-img-grid.tight{margin-top:0}
+  .swiss-img-caption{
+    display:flex;justify-content:space-between;gap:var(--sp-5);
+    margin-top:var(--sp-4);
+    font-family:var(--mono);font-size:max(9px,.68vw);
+    letter-spacing:.16em;text-transform:uppercase;color:var(--text-helper);
+    border-top:1px solid var(--border-subtle);padding-top:var(--sp-4)
+  }
+  .swiss-img-caption strong{
+    font-family:var(--sans),var(--sans-zh);font-size:max(12px,.88vw);
+    font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-primary)
+  }
+
+  /* ============ Bar Chart (扁平几何图表) ============ */
+  .bar-chart{display:flex;flex-direction:column;gap:1.4vh}
+  .bar-row{display:grid;grid-template-columns:8em 1fr 4em;gap:1.4vw;align-items:center}
+  .bar-row .bar-label{font-family:var(--mono);font-size:max(10px,.82vw);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+  .bar-row .bar-track{height:14px;background:rgba(127,127,127,.18);position:relative}
+  .bar-row .bar-fill{height:100%;background:var(--accent);position:absolute;left:0;top:0}
+  .bar-row .bar-fill.ink{background:currentColor}
+  .bar-row .bar-value{font-family:var(--sans);font-weight:700;font-size:max(13px,1.05vw);text-align:right;font-feature-settings:"tnum"}
+
+  /* ============ 导航 ============ */
+  /* 底部分页导航: 仅保留方块本身,无背景无描边 */
+  #nav{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:0;background:transparent;border:0}
+  #nav .dot{width:6px;height:6px;background:rgba(0,0,0,.28);cursor:pointer;transition:all .25s ease;border:0;padding:0;border-radius:0}
+  #nav .dot:hover{background:rgba(0,0,0,.55)}
+  #nav .dot.active{background:var(--accent);width:18px}
+  body.dark-bg #nav .dot{background:rgba(255,255,255,.32)}
+  body.dark-bg #nav .dot.active{background:var(--accent)}
+
+  #hint{position:fixed;bottom:2.4vh;right:2.5vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.4;color:var(--ink-tint, currentColor)}
+  body.dark-bg #hint{color:var(--paper);opacity:.4}
+  body.low-power #hint{color:var(--accent);opacity:.72}
+  body.dark-bg.low-power #hint{color:var(--paper);opacity:.72}
+
+  /* ESC 索引页: 动画元素强制可见 (覆盖 motion-ready 的 opacity:0) */
+  #overview [data-anim]{opacity:1!important;transform:none!important}
+  #overview .slide *{animation:none!important;transition:none!important}
+
+  /* 统一卡片样式 token: card-fill (默认灰底 · 中性) + card-ink (反转高对比) + card-accent (单一焦点) */
+  .card-fill{background:#f5f5f4;border:0;color:var(--text-primary)}
+  .card-ink{background:var(--ink);border:0;color:var(--paper)}
+  .card-ink .t-meta,.card-ink .t-cat{color:rgba(255,255,255,.6)}
+  .card-accent{background:var(--accent);border:0;color:var(--accent-on)}
+  .card-accent .t-meta,.card-accent .t-cat{color:var(--accent-on)}
+
+  /* ============ 动效 (与原模板一致) ============ */
+  [data-anim]{opacity:1}
+  body.motion-ready [data-anim]{opacity:0}
+  body.motion-ready [data-anim="left"]{transform:translateX(-24px)}
+  body.motion-ready [data-anim="right"]{transform:translateX(24px)}
+  body.motion-ready [data-anim="line"]{opacity:0;transform:translateY(10px)}
+  body.motion-ready [data-animate="pipeline"] [data-anim]{opacity:.15}
+  body.low-power #deck{transition:none!important}
+  body.low-power *,
+  body.low-power *::before,
+  body.low-power *::after{animation:none!important;transition:none!important}
+  body.low-power.motion-ready [data-anim],
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+
+  /* ============================================================
+     ↓↓↓ V2 EXTENSIONS · Canvas Mode + 参考图新类
+     验证效果后沉淀回 template-swiss.html
+     ============================================================ */
+
+  /* Windows 适配:雅黑没有 ExtraLight 200,中文大字号字重补偿 */
+  body.is-win .name-mega,
+  body.is-win .num-mega,
+  body.is-win .kpi-thin,
+  body.is-win .tl-node .multi{
+    font-weight:300;letter-spacing:-.02em;
+  }
+  body.is-win [style*="font-weight:200"]{font-weight:300 !important}
+
+  /* 全屏铺满模式 · 关闭 WebGL · 卡片即页面 */
+  body.canvas-mode{background:var(--paper)}
+  body.canvas-mode canvas.bg{display:none !important}
+  body.canvas-mode .slide{background:var(--paper);padding:0;align-items:stretch;justify-content:stretch}
+  body.canvas-mode .slide.hero{background:var(--paper)}
+
+  .canvas-card{
+    width:100vw;
+    height:100vh;
+    background:var(--paper);color:var(--ink);
+    padding:5.6vh 5vw 4.4vh;
+    display:flex;flex-direction:column;
+    position:relative;overflow:hidden;
+    box-shadow:none;
+    border-radius:0;
+  }
+  .slide.dark .canvas-card{background:var(--ink);color:var(--paper)}
+  .slide.accent .canvas-card{background:var(--accent);color:var(--accent-on)}
+  .slide.grey .canvas-card{background:var(--grey-1);color:var(--ink)}
+  .slide.split .canvas-card{padding:0;flex-direction:row}
+
+  /* ============ ASCII 点阵呼吸场 · IKB 封面/封底专用 ============
+     用法:在 .canvas-card(或 split .half.b-accent)内首位插入 <canvas class="ascii-bg" aria-hidden="true">.
+     动画由本文件底部的 ASCII IIFE 自动启动,所有 canvas.ascii-bg 都会被扫到.
+     其他内容靠 .canvas-card > *:not(.ascii-bg){z-index:1} 自动浮在上层. */
+  canvas.ascii-bg{
+    position:absolute;inset:0;width:100%;height:100%;
+    pointer-events:none;z-index:0;
+    mix-blend-mode:screen;opacity:.92;
+  }
+  .canvas-card > *:not(.ascii-bg){position:relative;z-index:1}
+  .slide.accent .canvas-card .chrome-min{color:rgba(255,255,255,.62)}
+  .slide.accent .canvas-card .t-meta{color:rgba(255,255,255,.7)}
+  .split-half > .half.b-accent .chrome-min{color:rgba(255,255,255,.62)}
+
+  /* 编号目录页 · 超大数字 + 国家名风格 — 越大越细 */
+  .num-mega{
+    font-family:var(--sans);font-weight:200;
+    font-size:9vw;line-height:1;letter-spacing:-.04em;
+    font-feature-settings:"tnum"
+  }
+  .num-mega.thin{font-weight:200}
+  .name-mega{
+    font-family:var(--sans);font-weight:200;
+    font-size:9vw;line-height:1;letter-spacing:-.035em;
+  }
+  .name-mega.muted{color:var(--grey-3)}
+
+  /* 细体超大 KPI — 字号越大权重越低 */
+  .kpi-thin{
+    font-family:var(--sans);font-weight:200;
+    font-size:14vw;line-height:.92;letter-spacing:-.045em;
+    font-feature-settings:"tnum"
+  }
+  .kpi-thin .unit{font-size:.3em;font-weight:300;opacity:.55;margin-left:.15em;vertical-align:.6em}
+  .kpi-thin.accent{color:var(--accent)}
+  .kpi-thin-sm{
+    font-family:var(--sans);font-weight:250;
+    font-size:5.6vw;line-height:1.04;letter-spacing:-.03em;
+    font-feature-settings:"tnum"
+  }
+  .kpi-thin-sm .unit{font-size:.3em;font-weight:300;opacity:.55;margin-left:.12em;vertical-align:.45em}
+
+  /* 4 列细线 KPI 行 — 顶部一根 hairline,内部不再加竖线 */
+  /* 4 列 KPI: 用纵向分割线建立网格感 (Carbon 2x grid 模数) */
+  .kpi-row-4{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:0;padding-top:2.4vh;
+    border-top:1px solid var(--grey-2)
+  }
+  .kpi-row-4 > .kpi-cell{
+    padding:1.6vh 1.6vw 0;
+    border-left:1px solid var(--grey-2)
+  }
+  .kpi-row-4 > .kpi-cell:first-child{padding-left:0;border-left:none}
+  .kpi-cell .lbl{font-family:var(--mono);font-size:max(10px,.74vw);letter-spacing:.22em;text-transform:uppercase;opacity:.55;margin-bottom:1.2vh}
+  .kpi-cell .nb{font-family:var(--sans);font-weight:250;font-size:3.2vw;line-height:1;letter-spacing:-.025em;font-feature-settings:"tnum"}
+  .kpi-cell .nb .unit{font-size:.32em;font-weight:300;opacity:.6;margin-left:.1em;vertical-align:.4em}
+  .kpi-cell .note{font-family:var(--sans),var(--sans-zh);font-size:max(11px,.82vw);line-height:1.5;opacity:.7;margin-top:1.2vh}
+
+  /* 时间线轴 — 通用 axis token, 横纵共享
+     axis 列 = 24px 固定宽,dot 直径 8px,绝对居中在 axis 列中线 (12px)
+     虚线绝对定位 left:12px,与 dot 中心严格对齐 */
+  .timeline-v{
+    --tl-axis-w:24px;        /* axis 列固定宽度 */
+    --tl-dot:8px;            /* 圆点直径 */
+    position:relative;margin-top:var(--sp-7)
+  }
+  .timeline-v::before{
+    content:"";position:absolute;
+    left:calc(var(--tl-axis-w) / 2);
+    transform:translateX(-50%);
+    top:var(--sp-5);bottom:var(--sp-5);
+    width:1px;
+    background:repeating-linear-gradient(to bottom,currentColor 0 4px,transparent 4px 8px);
+    opacity:.35;pointer-events:none;z-index:0
+  }
+  .tl-node{
+    position:relative;
+    display:grid;
+    grid-template-columns:var(--tl-axis-w) minmax(0,7em) minmax(0,7.6em) 1fr;
+    gap:0 var(--sp-5);
+    align-items:center;
+    padding:var(--sp-7) 0
+  }
+  /* 进度点: 纯色实心圆,无背景无描边,精确居中在 axis 列中线 */
+  .tl-node .dot{
+    width:var(--tl-dot);height:var(--tl-dot);
+    border-radius:50%;
+    background:currentColor;
+    justify-self:center;
+    z-index:1
+  }
+  .tl-node.accent .dot{background:var(--accent)}
+  .tl-node .yr{
+    font-family:var(--mono);font-weight:500;
+    font-size:max(13px,1vw);letter-spacing:.04em
+  }
+  .tl-node .multi{
+    font-family:var(--sans);font-weight:200;
+    font-size:clamp(28px,2.8vw,56px);
+    line-height:.95;letter-spacing:-.025em;
+    white-space:nowrap;
+    overflow:hidden;
+    min-width:0
+  }
+  .tl-node .multi .unit{
+    font-size:.36em;font-weight:300;opacity:.6;
+    margin-left:.2em;
+    vertical-align:.42em;
+    letter-spacing:0
+  }
+  .tl-node.accent .multi{color:var(--accent)}
+  .tl-node .desc{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:max(12px,.9vw);line-height:1.55;opacity:.78;
+    min-width:0
+  }
+
+  /* 横向时间线 (.timeline-h) — 与 .timeline-v 共享 axis token, 视觉语言一致 */
+  .timeline-h{
+    --tl-axis-w:8px;
+    --tl-dot:8px;
+    position:relative;
+    flex:1;
+    display:flex;align-items:center
+  }
+  .timeline-h::before{
+    content:"";position:absolute;
+    top:50%;left:5%;right:5%;height:1px;
+    transform:translateY(-50%);
+    background:repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 8px);
+    opacity:.35;pointer-events:none;z-index:0
+  }
+  .timeline-h .tl-row{
+    position:relative;width:100%;
+    display:grid;grid-template-columns:repeat(5,1fr);
+    align-items:center
+  }
+  .timeline-h .th-node{
+    position:relative;display:flex;justify-content:center
+  }
+  /* 横向 dot: 8px 纯色实心,无描边无阴影 (与 P2 保持一致) */
+  .timeline-h .th-node .dot{
+    width:var(--tl-dot);height:var(--tl-dot);
+    border-radius:50%;
+    background:var(--ink);
+    z-index:1;position:relative
+  }
+  .timeline-h .th-node.accent .dot{background:var(--accent)}
+  .timeline-h .th-node .label{
+    position:absolute;left:50%;transform:translateX(-50%);
+    width:13vw;text-align:center;
+    display:flex;flex-direction:column;gap:.4vh
+  }
+  .timeline-h .th-node.up .label{bottom:calc(50% + 22px)}
+  .timeline-h .th-node.down .label{top:calc(50% + 22px)}
+  .timeline-h .th-node .yr{
+    font-family:var(--mono);font-size:max(10px,.74vw);letter-spacing:.06em;
+    color:var(--text-helper);font-weight:500
+  }
+  .timeline-h .th-node.accent .yr{color:var(--accent)}
+  .timeline-h .th-node .name{
+    font-family:var(--sans);font-size:max(13px,1.05vw);font-weight:300;
+    color:var(--text-primary);line-height:1.2;letter-spacing:-.005em
+  }
+  .timeline-h .th-node.accent .name{color:var(--accent)}
+  .timeline-h .th-node .desc{
+    font-family:var(--sans),var(--sans-zh);font-size:max(10px,.78vw);
+    color:var(--text-secondary);font-weight:300;line-height:1.4
+  }
+
+  /* 几何图示 (参考图 5) — SVG-friendly 容器 */
+  .geo-icon{width:5vw;height:5vw;display:block;margin-bottom:2.2vh;color:var(--ink);flex-shrink:0}
+  .slide.dark .geo-icon{color:var(--paper)}
+  .geo-icon svg{width:100%;height:100%;overflow:visible}
+  .geo-icon .stroke{fill:none;stroke:currentColor;stroke-width:1.4}
+  .geo-icon .stroke-accent{fill:none;stroke:var(--accent);stroke-width:1.4}
+  .geo-icon .fill-accent{fill:var(--accent)}
+
+  /* 卡片网格 (参考图 1 卡片漂浮) — 在 canvas-card 内部再分卡 */
+  .sub-grid-3-2{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:1.4vh 1.4vw;flex:1;align-content:stretch;margin-top:3vh}
+  .sub-card{
+    background:var(--grey-1);
+    padding:2.4vh 1.6vw 2vh;
+    display:flex;flex-direction:column;
+    position:relative;border-radius:3px;
+    min-height:0
+  }
+  .slide.dark .sub-card{background:rgba(255,255,255,.06)}
+  .sub-card.accent{background:var(--accent);color:var(--accent-on)}
+  .sub-card.ink{background:var(--ink);color:var(--paper)}
+  .sub-card .nb-corner{
+    position:absolute;top:1.6vh;right:1.4vw;
+    font-family:var(--mono);font-size:max(10px,.78vw);
+    letter-spacing:.18em;opacity:.55
+  }
+  .sub-card .ttl{font-family:var(--sans),var(--sans-zh);font-weight:500;font-size:max(15px,1.5vw);line-height:1.2;letter-spacing:-.015em;margin-bottom:1vh}
+  .sub-card .desc{font-family:var(--sans),var(--sans-zh);font-size:max(11px,.86vw);line-height:1.55;opacity:.78;margin-top:auto}
+  .sub-card .lucide{width:2.4vw;height:2.4vw;stroke-width:1.4;color:currentColor;margin-bottom:1.6vh;flex-shrink:0}
+  .sub-card.accent .lucide{color:var(--accent-on)}
+
+  /* 三层架构纯色块拼图 (参考图 4 + 6) — 横排等高色块 */
+  .stack-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;flex:1;margin-top:6vh;align-items:stretch}
+  .stack-block{
+    display:flex;flex-direction:column;
+    padding:3.2vh 1.8vw 2.4vh;
+    position:relative;
+    min-height:0
+  }
+  .stack-block.b-accent{background:var(--accent);color:var(--accent-on)}
+  .stack-block.b-grey{background:var(--grey-1);color:var(--ink)}
+  .stack-block.b-ink{background:var(--ink);color:var(--paper)}
+  .stack-block .layer-nb{font-family:var(--mono);font-size:max(11px,.82vw);letter-spacing:.22em;opacity:.65;margin-bottom:auto}
+  .stack-block .layer-icon{margin-bottom:1.6vh}
+  .stack-block .layer-icon svg{width:3vw;height:3vw}
+  .stack-block .layer-icon .stroke{fill:none;stroke:currentColor;stroke-width:1.6}
+  .stack-block .layer-ttl{font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(17px,2vw);line-height:1.1;margin-top:1vh;letter-spacing:-.02em}
+  .stack-block .layer-desc{font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(11px,.88vw);line-height:1.55;opacity:.88;margin-top:1.4vh}
+  .stack-block .lucide{width:2.6vw;height:2.6vw;stroke-width:1.4;margin-bottom:1.6vh;flex-shrink:0}
+  .stack-block .layer-tag{font-family:var(--mono);font-size:max(9px,.7vw);letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-top:1.6vh;border-top:1px solid currentColor;padding-top:1vh}
+
+  /* 不等高柱状 KPI 塔 (参考图 6) */
+  .bar-towers{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:1.2vw;flex:1;align-items:end;margin-top:auto
+  }
+  .bar-tower{
+    display:flex;flex-direction:column;justify-content:flex-end;
+    min-height:0;height:100%
+  }
+  .bar-tower .cap{
+    background:var(--grey-1);
+    height:5.6vh;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:.4vh
+  }
+  .bar-tower .cap svg{width:1.6vw;height:1.6vw;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .bar-tower .body-block{
+    flex:0 1 auto;
+    padding:2vh 1.2vw 2vh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    min-height:18vh
+  }
+  .bar-tower .body-block.h-1{min-height:22vh}
+  .bar-tower .body-block.h-2{min-height:30vh}
+  .bar-tower .body-block.h-3{min-height:38vh}
+  .bar-tower .body-block.h-4{min-height:46vh}
+  /* 默认所有 KPI 塔统一为浅描边卡 — 不抢戏;只有 .b-accent 突出为 IKB */
+  .bar-tower .body-block{background:var(--paper);color:var(--ink);border:1px solid var(--grey-2)}
+  .bar-tower .body-block.b-accent{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+  .bar-tower .lbl{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.65;margin-bottom:1vh}
+  .bar-tower .nb{font-family:var(--sans);font-weight:250;font-size:max(20px,2.8vw);line-height:1;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .bar-tower .body-block.b-accent .nb{font-weight:300}
+  .bar-tower .nb .unit{font-size:.36em;font-weight:300;opacity:.7;margin-left:.08em;vertical-align:.4em}
+  .bar-tower .sub{font-family:var(--sans),var(--sans-zh);font-size:max(11px,.84vw);opacity:.75;margin-top:1.2vh;line-height:1.5}
+  .bar-tower .cap{background:var(--grey-1);color:var(--ink)}
+  .bar-tower .lucide{width:1.6vw;height:1.6vw;stroke-width:1.4}
+
+  /* ============ Carbon Productive Type Tokens ============
+     用于 PPT 中的"productive 时刻": 列表、表格行、说明文、章节标签
+     固定 px 字号,密集紧凑;与 vw-based 的 Expressive 巨字形成双极对比 */
+
+  /* category label / eyebrow / section tag — small, bold, uppercase */
+  .t-cat{
+    font-family:var(--mono);
+    font-size:11px;font-weight:600;
+    letter-spacing:.18em;text-transform:uppercase;
+    color:var(--text-helper);line-height:1.3
+  }
+  .t-cat.accent{color:var(--accent)}
+  .t-cat.on-dark{color:rgba(255,255,255,.78)}
+
+  /* page chrome / breadcrumb / running header — extra-small mono */
+  .t-meta{
+    font-family:var(--mono);
+    font-size:11px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;
+    color:var(--text-helper);line-height:1.45
+  }
+
+  /* helper / caption — tiny secondary text */
+  .t-helper{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:12px;font-weight:400;
+    color:var(--text-helper);line-height:1.5;
+    letter-spacing:.005em
+  }
+
+  /* body small — list items, table rows, captions */
+  .t-body-sm{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:14px;font-weight:400;
+    color:var(--text-secondary);line-height:1.55;
+    letter-spacing:0
+  }
+
+  /* body — paragraphs, descriptions */
+  .t-body{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:16px;font-weight:400;
+    color:var(--text-primary);line-height:1.5;
+    letter-spacing:-.005em
+  }
+
+  /* body emphasis — 强调正文 */
+  .t-body-emp{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:16px;font-weight:600;       /* SemiBold per Carbon */
+    color:var(--text-primary);line-height:1.5;
+    letter-spacing:-.005em
+  }
+
+  /* productive heading — section title within slide */
+  .t-h-prod{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:20px;font-weight:600;
+    color:var(--text-primary);line-height:1.4;
+    letter-spacing:-.01em
+  }
+
+  /* dark background variants */
+  .slide.dark .t-cat,.slide.dark .t-meta,.slide.dark .t-helper{color:rgba(255,255,255,.62)}
+  .slide.dark .t-body-sm{color:rgba(255,255,255,.78)}
+  .slide.dark .t-body,.slide.dark .t-body-emp,.slide.dark .t-h-prod{color:var(--paper)}
+  .split-half .half.b-ink .t-cat,.split-half .half.b-ink .t-meta,.split-half .half.b-ink .t-helper{color:rgba(255,255,255,.62)}
+  .split-half .half.b-ink .t-body-sm{color:rgba(255,255,255,.78)}
+  .split-half .half.b-ink .t-body,.split-half .half.b-ink .t-body-emp,.split-half .half.b-ink .t-h-prod{color:var(--paper)}
+
+  /* 斜杠点阵装饰 (参考图 6 左下) */
+  .hatch{
+    background-image:repeating-linear-gradient(135deg,currentColor 0 1px,transparent 1px 8px);
+    opacity:.55
+  }
+
+  /* ========== V3: 高级点阵装饰 — 圆点 / × 号 / 圆圈 ========== */
+  /* 实心圆点矩阵 — 用于大面积装饰 */
+  .dot-mat{
+    --d:14px;
+    background-image:radial-gradient(currentColor 1.4px,transparent 1.6px);
+    background-size:var(--d) var(--d);
+    background-position:0 0;
+    opacity:.5
+  }
+  .dot-mat.lg{--d:22px}
+  .dot-mat.xl{--d:34px}
+  .dot-mat.dense{--d:9px;opacity:.62}
+
+  /* 描边圆圈矩阵 — 工业感 */
+  .ring-mat{
+    --d:18px;
+    background-image:
+      radial-gradient(circle at 50% 50%,transparent 2px,currentColor 2px,currentColor 2.6px,transparent 2.7px);
+    background-size:var(--d) var(--d);
+    opacity:.55
+  }
+  .ring-mat.lg{--d:28px}
+
+  /* × 号矩阵 — SVG mask 实现真正的 × 网格平铺 */
+  .cross-mat{
+    --d:22px;
+    background-color:currentColor;
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><g stroke='black' stroke-width='1.4' stroke-linecap='round' fill='none'><line x1='8' y1='8' x2='14' y2='14'/><line x1='14' y1='8' x2='8' y2='14'/></g></svg>");
+            mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><g stroke='black' stroke-width='1.4' stroke-linecap='round' fill='none'><line x1='8' y1='8' x2='14' y2='14'/><line x1='14' y1='8' x2='8' y2='14'/></g></svg>");
+    -webkit-mask-size:var(--d) var(--d);
+            mask-size:var(--d) var(--d);
+    -webkit-mask-repeat:repeat;mask-repeat:repeat;
+    opacity:.42
+  }
+  .cross-mat.lg{--d:32px}
+
+  /* ========== V3: 几何水平柱状图 ========== */
+  /* 横向柱图: 标签列 + 柱体列 + 数值列 — 严格瑞士网格 */
+  .h-bar-chart{
+    display:grid;
+    grid-template-columns:11em minmax(0,1fr) 8em;
+    gap:1.6vh 1.6vw;
+    align-items:center;
+    margin-top:2.4vh;
+    font-feature-settings:"tnum"
+  }
+  .h-bar-chart .row-lbl{
+    font-family:var(--sans),var(--sans-zh);
+    font-weight:500;font-size:max(13px,1vw);
+    letter-spacing:-.005em;
+    text-align:left
+  }
+  .h-bar-chart .row-track{
+    height:3.2vh;
+    background:var(--grey-1);
+    position:relative;
+    overflow:hidden
+  }
+  .h-bar-chart .row-fill{
+    height:100%;
+    background:var(--ink);
+    transition:width 1s cubic-bezier(.5,0,.2,1)
+  }
+  .h-bar-chart .row-fill.accent{background:var(--accent)}
+  .h-bar-chart .row-fill.grey{background:var(--grey-3)}
+  .h-bar-chart .row-val{
+    font-family:var(--sans);font-weight:250;
+    font-size:max(16px,1.5vw);
+    letter-spacing:-.02em;
+    line-height:1
+  }
+  .h-bar-chart .row-val .unit{
+    font-size:.5em;opacity:.55;font-weight:300;
+    margin-left:.15em;letter-spacing:.04em
+  }
+
+  /* 垂直柱图: 用于 KPI 对比页(章节 P8) */
+  .v-bar-chart{
+    display:grid;
+    grid-template-columns:repeat(var(--cols,4),1fr);
+    align-items:end;
+    gap:1.4vw;
+    height:50vh;
+    margin-top:3vh
+  }
+  .v-bar-chart .col{display:flex;flex-direction:column;gap:1.4vh;align-items:stretch;height:100%}
+  .v-bar-chart .col-bar{
+    flex:1 1 auto;
+    background:var(--grey-1);
+    border-top:2px solid var(--ink);
+    position:relative;
+    display:flex;align-items:flex-start;justify-content:center;
+    padding-top:1vh
+  }
+  .v-bar-chart .col-bar.accent{background:var(--accent);border-top-color:var(--accent);color:var(--accent-on)}
+  .v-bar-chart .col-bar.ink{background:var(--ink);color:var(--paper);border-top-color:var(--ink)}
+  .v-bar-chart .col-bar .v{
+    font-family:var(--sans);font-weight:250;
+    font-size:max(18px,1.6vw);letter-spacing:-.02em
+  }
+  .v-bar-chart .col-lbl{
+    font-family:var(--mono);font-size:max(10px,.74vw);
+    letter-spacing:.18em;text-transform:uppercase;opacity:.6;
+    text-align:center;flex:0 0 auto
+  }
+
+  /* 对仗对比双栏 (章节 P9) */
+  .duo-compare{
+    display:grid;grid-template-columns:1fr 1px 1fr;
+    gap:0 3.4vw;
+    flex:1;align-items:stretch;margin-top:8vh
+  }
+  .duo-compare .vrule{background:var(--grey-2);width:1px;align-self:stretch}
+  .duo-compare .col{display:flex;flex-direction:column;gap:1.6vh;padding:0 .4vw}
+  .duo-compare .col-tag{
+    font-family:var(--mono);font-size:max(10px,.74vw);
+    letter-spacing:.22em;text-transform:uppercase;
+    color:var(--grey-3);
+    display:flex;align-items:center;gap:.6vw
+  }
+  .duo-compare .col-tag .num{
+    font-weight:600;color:var(--ink);
+    border:1px solid var(--ink);
+    padding:.2em .6em;font-size:.92em
+  }
+  .duo-compare .col.accent .col-tag .num{color:var(--accent);border-color:var(--accent)}
+  .duo-compare .col-ttl{
+    font-family:var(--sans),var(--sans-zh);font-weight:200;
+    font-size:3.6vw;line-height:1;letter-spacing:-.03em
+  }
+  .duo-compare .col.accent .col-ttl{color:var(--accent)}
+  .duo-compare .col-desc{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:max(13px,1.04vw);line-height:1.55;opacity:.78;
+    max-width:30vw
+  }
+  .duo-compare .col-list{
+    list-style:none;display:flex;flex-direction:column;gap:1vh;
+    margin-top:auto;padding-top:2vh;border-top:1px solid var(--grey-2)
+  }
+  .duo-compare .col-list li{
+    font-family:var(--sans),var(--sans-zh);
+    font-size:max(11px,.88vw);line-height:1.5;
+    padding-left:1.4em;position:relative
+  }
+  .duo-compare .col-list li::before{
+    content:"";position:absolute;left:0;top:.6em;
+    width:.5em;height:1px;background:currentColor;opacity:.55
+  }
+  .duo-compare .col.accent .col-list li::before{background:var(--accent);opacity:1}
+
+  /* 半屏 statement (参考图 7) */
+  .split-half{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;align-items:stretch}
+  .split-half > .half{padding:5vh 3.4vw;display:flex;flex-direction:column;min-width:0}
+  .split-half > .half.r-border{border-left:1px solid rgba(127,127,127,.22)}
+  .split-half > .half.b-grey{background:var(--grey-1)}
+  .split-half > .half.b-accent{background:var(--accent);color:var(--accent-on)}
+  .split-half > .half.b-ink{background:var(--ink);color:var(--paper)}
+
+  /* 极简页眉 — t-meta 风格 (Carbon productive label-01) */
+  .canvas-card .chrome-min{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-family:var(--mono);font-size:11px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;
+    color:var(--text-helper);
+    flex:0 0 auto;
+    margin-bottom:var(--sp-9);   /* 48px */
+  }
+  .canvas-card .chrome-min.tight{margin-bottom:var(--sp-7)}   /* 32px */
+  .canvas-card .chrome-min .l, .canvas-card .chrome-min .r{
+    max-width:48vw;line-height:1.5
+  }
+  .slide.dark .canvas-card .chrome-min,.split-half .half.b-ink .canvas-card .chrome-min{color:rgba(255,255,255,.62)}
+
+  /* 响应式降级 */
+  @media (max-width:900px){
+    .h-hero{font-size:16vw}
+    .h-hero-zh{font-size:13vw}
+    .h-xl{font-size:9vw}
+    .h-xl-zh{font-size:8vw}
+    .kpi-hero{font-size:32vw}
+    .kpi-big{font-size:16vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4,.grid-2-4-8{grid-template-columns:1fr}
+    .grid-12{grid-template-columns:repeat(6,1fr)}
+  }
+</style>
+</head>
+<body class="canvas-mode">
+<script>
+  if(/Win/i.test(navigator.platform || navigator.userAgentData?.platform || '')){
+    document.body.classList.add('is-win');
+  }
+  (function(){
+    const KEY = 'guizang-ppt-low-power';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stored = localStorage.getItem(KEY);
+    window.__lowPowerMode = stored === '1' || (stored === null && reduced);
+    function updateHint(){
+      const hint = document.getElementById('hint');
+      if(hint) hint.textContent = `← → 翻页 · B ${window.__lowPowerMode ? '动态' : '静态'} · ESC 索引`;
+    }
+    window.__setLowPowerMode = function(on, opts={}){
+      window.__lowPowerMode = !!on;
+      document.body.classList.toggle('low-power', window.__lowPowerMode);
+      if(opts.persist !== false) localStorage.setItem(KEY, window.__lowPowerMode ? '1' : '0');
+      if(window.__lowPowerMode && document.getAnimations){
+        document.getAnimations().forEach(a=>a.cancel());
+      }
+      updateHint();
+      dispatchEvent(new CustomEvent('swiss-low-power-change', {detail:{on:window.__lowPowerMode}}));
+      if(window.__playSlide) window.__playSlide(window.__currentSlideIndex || 0);
+    };
+    document.body.classList.toggle('low-power', window.__lowPowerMode);
+    addEventListener('DOMContentLoaded', updateHint, {once:true});
+  })();
+</script>
+
+<canvas id="bg-grid" class="bg"></canvas>
+<div id="hint">← → 翻页 · B 静态 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- P01 封面 -->
+<section class="slide accent" data-layout="SWISS-COVER-ASCII" data-animate="hero">
+  <div class="canvas-card">
+    <canvas class="ascii-bg" aria-hidden="true"></canvas>
+    <div class="chrome-min">
+      <div class="l">JINGRUI SPORTS · GROUP FIELD NOTE</div>
+      <div class="r">CONTENT MARKETING · 2026.05 · 01 / 18</div>
+    </div>
+    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.6vh">
+      <div data-anim="kicker" class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em">集团汇报 · 成交型内容营销落地方案</div>
+      <h1 data-anim="title" style="align-self:center;font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(7.2vw,12.8vh);line-height:.98;letter-spacing:-.025em;color:#fff">把学习内容<br/>变成鲸锐的<span style="font-style:italic;font-weight:300">增长系统</span></h1>
+      <div data-anim="bottom" style="display:grid;grid-template-rows:auto auto;gap:1.6vh;border-top:1px solid rgba(255,255,255,.22);padding-top:2vh">
+        <div data-anim="lead" class="lead" style="max-width:58ch;color:rgba(255,255,255,.86);font-weight:300">基于成交型内容营销 AI 实战班，将短视频、私域、AI 和组织执行，落到鲸锐体育的招生、转化、复购与校区复制。拍摄剪辑由各校区教务、教练、校长自行承担。</div>
+        <div style="display:flex;justify-content:space-between;align-items:end">
+          <div class="t-meta" style="color:rgba(255,255,255,.6)">集团汇报 / 落地方案</div>
+          <div class="t-meta" style="color:rgba(255,255,255,.6)">→ swipe / arrow keys</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P02 核心判断 -->
+<section class="slide" data-layout="S09" data-animate="statement">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">02 / 18 · CORE JUDGEMENT</div>
+      <div class="r">NOT TACTICS, BUT CHAIN</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:3vh;max-width:76vw">
+      <div class="t-meta">核心学习结论</div>
+      <h2 style="font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(7vw,12vh);line-height:.98;letter-spacing:-.025em;color:var(--text-primary)">不是学会更多技巧，<br/>而是让每个动作<br/>都指向同一条成交链路。</h2>
+    </div>
+    <div data-anim="line" class="dot-mat lg" style="position:absolute;right:5vw;bottom:10vh;width:28vw;height:28vh;color:var(--accent);opacity:.38"></div>
+    <div class="t-body" style="position:absolute;left:5vw;bottom:8vh;max-width:54ch;color:var(--text-secondary)">课程给鲸锐最重要的启发：短视频、直播、私域、朋友圈、社群、AI 工具和团队考核，不能再各做各的，必须围绕"看见、关注、认可、购买、忠诚"分工。</div>
+  </div>
+</section>
+
+<!-- P03 Before/After -->
+<section class="slide" data-layout="S08" data-animate="duo-mirror">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">03 / 18 · BEFORE / AFTER</div>
+      <div class="r">JINGRUI CURRENT STATE</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">从"做内容"切到"做成交系统"</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">鲸锐当前最该补的不是内容数量，是链路一致性</h2>
+    </div>
+    <div class="duo-compare" data-anim="duo">
+      <div class="col">
+        <div class="col-tag"><span class="num">NOW</span> 分散动作</div>
+        <div class="col-ttl">内容像活动</div>
+        <div class="col-desc">训练现场、招生节点、私域沟通、教练反馈各自存在，但没有被统一成可复制的成交资产。</div>
+        <ul class="col-list">
+          <li>账号标签容易混杂，平台不知道推给谁</li>
+          <li>视频有曝光，但不一定带来有效咨询</li>
+          <li>到店体验后的私域承接不够标准化</li>
+          <li>校区与教练经验难以快速复制</li>
+        </ul>
+      </div>
+      <div class="vrule"></div>
+      <div class="col accent">
+        <div class="col-tag"><span class="num">NEXT</span> 系统经营</div>
+        <div class="col-ttl">内容即销售前置</div>
+        <div class="col-desc">每条内容都回答家长在某个阶段最关心的问题，并把线索交给对应承接动作。</div>
+        <ul class="col-list">
+          <li>一类账号喊透一类家长问题</li>
+          <li>流量型、信任型、转化型各司其职</li>
+          <li>私域先建好，再承接公域放量</li>
+          <li>用 AI 把话术、选题、复盘标准化</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P04 成交链路 -->
+<section class="slide" data-layout="S11" data-animate="timeline-walk">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">04 / 18 · DEAL CHAIN</div>
+      <div class="r">SEE · FOLLOW · TRUST · BUY · LOYAL</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">鲸锐成交链路全景</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">把家长决策拆成五个可运营阶段</h2>
+    </div>
+    <div class="timeline-h" data-anim="timeline" style="min-height:54vh;margin-top:2vh">
+      <div class="tl-row">
+        <div class="th-node up accent"><span class="dot"></span><div class="label"><div class="yr">01 · 看见</div><div class="name">本地家长刷到</div><div class="desc">银川/吴忠、青少年运动、体测、假期安排</div></div></div>
+        <div class="th-node down"><span class="dot"></span><div class="label"><div class="yr">02 · 关注</div><div class="name">问题被命中</div><div class="desc">孩子跑不动、协调差、不自信、怎么选课</div></div></div>
+        <div class="th-node up"><span class="dot"></span><div class="label"><div class="yr">03 · 认可</div><div class="name">专业可信</div><div class="desc">测评、纠错、分层训练、安全保护、家长反馈</div></div></div>
+        <div class="th-node down"><span class="dot"></span><div class="label"><div class="yr">04 · 购买</div><div class="name">低门槛体验</div><div class="desc">测评课、体验课、营地、专项班路径清楚</div></div></div>
+        <div class="th-node up accent"><span class="dot"></span><div class="label"><div class="yr">05 · 忠诚</div><div class="name">复购转介绍</div><div class="desc">阶段变化、比赛成果、会员权益、老客裂变</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P05 内容矩阵 -->
+<section class="slide" data-layout="S04" data-animate="grid-reveal">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">05 / 18 · CONTENT MATRIX</div>
+      <div class="r">PUBLIC DOMAIN</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">短视频：三类内容分工</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.8vw,8.6vh)">一个视频不可能同时破圈、成交、建立深信任</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="grid">
+      <div class="sub-card accent"><div class="nb-corner">01</div><i data-lucide="radar"></i><div class="ttl">流量型</div><div class="desc">获取曝光，扩大本地家长标签。讲误区、痛点、常识、项目认知，不挂强转化。</div></div>
+      <div class="sub-card"><div class="nb-corner">02</div><i data-lucide="shield-check"></i><div class="ttl">信任型</div><div class="desc">建立专业感与真实感。教练判断、测评过程、训练拆解、安全管理、学员变化。</div></div>
+      <div class="sub-card"><div class="nb-corner">03</div><i data-lucide="mouse-pointer-click"></i><div class="ttl">转化型</div><div class="desc">促进体验课、测评课、营地、专项班咨询。前 5 秒讲家长能得到什么。</div></div>
+      <div class="sub-card"><div class="nb-corner">04</div><i data-lucide="search"></i><div class="ttl">找对标</div><div class="desc">不只看同行，搜家长会关注的亲子、体测、儿童健康、本地生活话题。</div></div>
+      <div class="sub-card"><div class="nb-corner">05</div><i data-lucide="scissors"></i><div class="ttl">微升级</div><div class="desc">热门结构 + 鲸锐项目类目 + 本地家长问题 + 真实训练现场，降低测试成本。</div></div>
+      <div class="sub-card ink"><div class="nb-corner">06</div><i data-lucide="repeat"></i><div class="ttl">发布复盘</div><div class="desc">抖音看 2/5 秒和完播，小红书看封面点击，视频号看停留与转发。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P06 内容比例 -->
+<section class="slide" data-layout="S06" data-animate="measure-up">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">06 / 18 · STAGE RATIO</div>
+      <div class="r">0-2M · 2-6M · 6M+</div>
+    </div>
+    <div data-anim="head" style="display:grid;grid-template-columns:5fr 7fr;gap:3vw;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:1.4vh">
+        <div class="t-cat accent">内容比例随阶段改变</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">先让平台识别鲸锐，再放大转化</h2>
+      </div>
+      <div class="t-body" style="max-width:48ch;color:var(--text-secondary)">比例不是固定模板，而是账号生命周期判断。鲸锐应先用本地青少年运动标签起号，再逐步增加信任与转化内容。</div>
+    </div>
+    <div class="bar-towers" data-anim="towers" style="margin-top:3vh">
+      <div class="bar-tower"><div class="cap"><i data-lucide="sparkles"></i></div><div class="body-block h-4 b-accent"><div class="lbl">起号期 · 流量型</div><div class="nb">70<span class="unit">%</span></div><div class="sub">每周 5 条，3-4 条回答家长高频问题。</div></div></div>
+      <div class="bar-tower"><div class="cap"><i data-lucide="badge-check"></i></div><div class="body-block h-2"><div class="lbl">起号期 · 信任型</div><div class="nb">20<span class="unit">%</span></div><div class="sub">教练、测评、真实训练过程持续出现。</div></div></div>
+      <div class="bar-tower"><div class="cap"><i data-lucide="ticket-check"></i></div><div class="body-block h-1"><div class="lbl">起号期 · 转化型</div><div class="nb">10<span class="unit">%</span></div><div class="sub">保留测评/体验入口，不急于每条都卖课。</div></div></div>
+      <div class="bar-tower"><div class="cap"><i data-lucide="trending-up"></i></div><div class="body-block h-3"><div class="lbl">成熟期 · 转化型</div><div class="nb">60<span class="unit">%</span></div><div class="sub">围绕招生周期、营地、续费、转介绍放量。</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P07 产品分层 -->
+<section class="slide" data-layout="S05" data-animate="stack-build">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">07 / 18 · PRODUCT LADDER</div>
+      <div class="r">SPORTS EDUCATION OFFER</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">产品必须按成交阶段分层</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">一个产品解决一个阶段问题</h2>
+    </div>
+    <div class="stack-row" data-anim="stack">
+      <div class="stack-block b-grey"><div class="layer-nb">LAYER 01 · 引流层</div><i data-lucide="scan-search"></i><div class="layer-ttl">测评 / 体验课</div><div class="layer-desc">解决"我家孩子适合什么课"的第一次判断。适合短视频转化与私域破冰。</div><div class="layer-tag">low risk entry</div></div>
+      <div class="stack-block b-accent"><div class="layer-nb">LAYER 02 · 转化层</div><i data-lucide="route"></i><div class="layer-ttl">专项课 / 成长营</div><div class="layer-desc">篮球、足球、羽毛球、体适能、体测、中考体育、营地按项目类目承接。</div><div class="layer-tag">main revenue</div></div>
+      <div class="stack-block b-ink"><div class="layer-nb">LAYER 03 · 利润层</div><i data-lucide="crown"></i><div class="layer-ttl">长期训练 / 会员权益</div><div class="layer-desc">靠阶段测评、比赛成果、成长记录与老客权益，提高复购和转介绍。</div><div class="layer-tag">ltv / referral</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P08 内容生产闭环（拍摄改为校区自行） -->
+<section class="slide" data-layout="S14" data-animate="loop-form">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">08 / 18 · CONTENT LOOP</div>
+      <div class="r">CAMPUS SELF-PRODUCED</div>
+    </div>
+    <div data-anim="head" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">内容生产闭环 · 校区自主执行</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">教务、教练、校长自行拍摄剪辑，把训练现场变成内容资产</h2>
+    </div>
+    <div data-anim="loop" style="display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:center;flex:1">
+      <div style="display:flex;flex-direction:column;gap:2vh">
+        <div class="sub-card"><div class="nb-corner">01</div><div class="ttl">收集真实问题</div><div class="desc">访谈家长、整理咨询、记录课堂观察，每周更新问题库。</div></div>
+        <div class="sub-card"><div class="nb-corner">02</div><div class="ttl">拆对标结构</div><div class="desc">开头、画面、评论、可迁移点形成脚本，AI 辅助生成初稿。</div></div>
+        <div class="sub-card accent"><div class="nb-corner">03</div><div class="ttl">校区自主拍摄剪辑</div><div class="desc">教务、教练、校长拍教练纠错、孩子变化、安全保护、家长反馈。手机拍摄即可，真实优先于精美。</div></div>
+        <div class="sub-card ink"><div class="nb-corner">04</div><div class="ttl">复盘沉淀</div><div class="desc">按数据回收选题，进入下周拍摄清单，形成可复用素材库。</div></div>
+      </div>
+      <div style="position:relative;min-height:52vh;border:1px solid var(--border-subtle);display:grid;place-items:center">
+        <div class="ring-mat lg" style="position:absolute;inset:3vh;color:var(--accent);opacity:.34"></div>
+        <div style="width:28vw;height:28vw;border:1px solid var(--ink);display:grid;place-items:center;transform:rotate(45deg)">
+          <div style="transform:rotate(-45deg);text-align:left;max-width:18vw">
+            <div class="t-meta" style="color:var(--accent);margin-bottom:1vh">CONTENT ASSET LOOP</div>
+            <div style="font-size:min(3.4vw,6vh);font-weight:200;line-height:1.05;letter-spacing:-.02em">问题库<br/>脚本库<br/>素材库<br/>复盘库</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P09 私域承接 -->
+<section class="slide" data-layout="S16" data-animate="field-notes">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">09 / 18 · PRIVATE DOMAIN</div>
+      <div class="r">BEFORE PUBLIC SCALE</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">私域：先建承接，再去放量</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">鲸锐应该从老客激活和新客承接两端先做</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="grid">
+      <div class="sub-card accent"><div class="nb-corner">01</div><div class="ttl">企微基础</div><div class="desc">真人头像、自我介绍、标签体系、欢迎语、资料包和体验课入口先就位。</div></div>
+      <div class="sub-card"><div class="nb-corner">02</div><div class="ttl">朋友圈栏目</div><div class="desc">训练现场、教练观察、孩子变化、家长反馈、营地日常，3-5 个固定栏目。</div></div>
+      <div class="sub-card"><div class="nb-corner">03</div><div class="ttl">老客分层</div><div class="desc">按消费、互动、内容生产能力、人脉影响力筛出 A/B/C 类客户。</div></div>
+      <div class="sub-card"><div class="nb-corner">04</div><div class="ttl">24 小时新客承接</div><div class="desc">加好友后兑现福利、解释私域价值、问一个轻互动问题并打标签。</div></div>
+      <div class="sub-card"><div class="nb-corner">05</div><div class="ttl">社群慎开</div><div class="desc">没有运营节奏不急着开群；开群必须 24 小时内展示清楚价值。</div></div>
+      <div class="sub-card ink"><div class="nb-corner">06</div><div class="ttl">转介绍工具包</div><div class="desc">不是只给奖励，而是给家长能晒的点、能说的话术和低成本推荐素材。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P10 AI落地边界 -->
+<section class="slide" data-layout="S17" data-animate="system-diagram">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">10 / 18 · AI AS NEW EMPLOYEE</div>
+      <div class="r">STANDARDIZATION</div>
+    </div>
+    <div data-anim="head" style="display:grid;grid-template-columns:5fr 7fr;gap:3vw;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:1.4vh">
+        <div class="t-cat accent">AI 落地边界</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">AI 不是替代战略，而是复制执行</h2>
+      </div>
+      <div class="t-body" style="color:var(--text-secondary);max-width:58ch">AI 能解决重复劳动、数据整理、灵感发散和标准化落地；不能替代选赛道、定产品、定价格和真实情感连接。鲸锐要把 AI 放在"提效与复制"位置。</div>
+    </div>
+    <div data-anim="system" style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;align-items:stretch;margin-top:5vh">
+      <div class="stack-block b-grey"><div class="layer-nb">CONTENT</div><i data-lucide="file-pen-line"></i><div class="layer-ttl">选题与脚本</div><div class="layer-desc">把家长问题库批量转成脚本初稿、开头 5 秒、封面标题、复拍变体。</div></div>
+      <div class="stack-block b-accent"><div class="layer-nb">SALES</div><i data-lucide="messages-square"></i><div class="layer-ttl">话术自检</div><div class="layer-desc">围绕愿意看、愿意聊、愿意信，优化欢迎语、承接话术、朋友圈文案。</div></div>
+      <div class="stack-block b-ink"><div class="layer-nb">REVIEW</div><i data-lucide="chart-no-axes-combined"></i><div class="layer-ttl">数据复盘</div><div class="layer-desc">整理播放、互动、加微、到店、成交，形成下一轮内容与私域动作。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P11 AI增长流水线（来自文件3） -->
+<section class="slide" data-layout="S17" data-animate="stack-build">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">11 / 18 · AI GROWTH PIPELINE</div>
+      <div class="r">FROM FIELD TO CONVERSION</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">鲸锐 AI 增长流水线</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">从训练现场到成交复购，九个节点全打通</h2>
+    </div>
+    <div data-anim="stack" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vh 3vw;margin-top:3vh;align-content:start">
+      <div style="display:flex;flex-direction:column;gap:1.4vh">
+        <div class="t-meta" style="color:var(--accent);letter-spacing:.22em;margin-bottom:.4vh">内容侧 · Trust Content</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.8vw">
+          <div class="step accent-top"><div class="step-nb">01</div><div class="step-title">采集</div><div class="step-desc">教练课后记录 3 个亮点。</div></div>
+          <div class="step accent-top"><div class="step-nb">02</div><div class="step-title">生成</div><div class="step-desc">AI 生成家长播报、朋友圈文案。</div></div>
+          <div class="step accent-top"><div class="step-nb">03</div><div class="step-title">审美</div><div class="step-desc">人筛掉虚空广告感表达。</div></div>
+          <div class="step accent-top"><div class="step-nb">04</div><div class="step-title">分发</div><div class="step-desc">按校区、渠道分层发布。</div></div>
+          <div class="step accent-top"><div class="step-nb">05</div><div class="step-title">沉淀</div><div class="step-desc">记录互动、咨询、到店。</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.4vh">
+        <div class="t-meta" style="letter-spacing:.22em;margin-bottom:.4vh">转化侧 · Sales Loop</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw">
+          <div class="step"><div class="step-nb">06</div><div class="step-title">识别</div><div class="step-desc">判断家长需求类型。</div></div>
+          <div class="step"><div class="step-nb">07</div><div class="step-title">话术</div><div class="step-desc">AI 生成跟进脚本。</div></div>
+          <div class="step"><div class="step-nb">08</div><div class="step-title">成交</div><div class="step-desc">理由回填知识库。</div></div>
+          <div class="step"><div class="step-nb">09</div><div class="step-title">复盘</div><div class="step-desc">每周看胜率不看感觉。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P12 四类资产沉淀（来自文件3） -->
+<section class="slide" data-layout="S04" data-animate="grid-reveal">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">12 / 18 · ASSET ACCUMULATION</div>
+      <div class="r">AI LEARNS JINGRUI</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">留存不是多用一次功能，而是资产持续沉淀</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">鲸锐要沉淀的，不是文件，是资产</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="grid" style="grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)">
+      <div class="sub-card accent"><div class="nb-corner">01</div><i data-lucide="trending-up"></i><div class="ttl">成长资产</div><div class="desc">孩子的训练轨迹、动作改善、等级晋级、赛事表现——每节课都是可沉淀的用户资产。</div></div>
+      <div class="sub-card"><div class="nb-corner">02</div><i data-lucide="heart-handshake"></i><div class="ttl">信任资产</div><div class="desc">家长关心的问题、顾虑、满意点、复购理由——AI 越懂家长，转化越精准。</div></div>
+      <div class="sub-card"><div class="nb-corner">03</div><i data-lucide="graduation-cap"></i><div class="ttl">教法资产</div><div class="desc">优秀教练的课堂反馈、纠错语言、激励方式——可复制到其他校区和新教练。</div></div>
+      <div class="sub-card ink"><div class="nb-corner">04</div><i data-lucide="map-pin"></i><div class="ttl">校区打法资产</div><div class="desc">一中、二中、吴忠、阅海等各校区最有效的线索来源和活动模式——形成本地化 SOP。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P13 团队设计 -->
+<section class="slide" data-layout="S13" data-animate="three-forces">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">13 / 18 · TEAM DESIGN</div>
+      <div class="r">MINIMUM VIABLE TEAM</div>
+    </div>
+    <div data-anim="forces" style="display:grid;grid-template-columns:4.6fr 7.4fr;gap:3vw;flex:1;align-items:stretch">
+      <div class="stack-block b-ink" style="margin-top:0"><div class="layer-nb">ORGANIZATION</div><div class="layer-ttl" style="font-size:min(4.6vw,8vh);font-weight:200">岗位是链路在组织上的投射</div><div class="layer-desc">不盲目堆高薪人才，先围绕获客、转化、复购建立最小可行团队。拍摄剪辑由各校区教务教练校长自行承担，不单独设岗。</div></div>
+      <div style="display:grid;grid-template-rows:repeat(3,1fr);gap:1.6vh">
+        <div class="sub-card"><div class="nb-corner">01</div><div class="ttl">内容 / 增长运营</div><div class="desc">负责对标拆解、脚本创作、发布复盘、获客成本和线索质量。</div></div>
+        <div class="sub-card accent"><div class="nb-corner">02</div><div class="ttl">私域成交顾问</div><div class="desc">负责新客承接、标签分层、体验邀约、成交跟进、老客维护。</div></div>
+        <div class="sub-card"><div class="nb-corner">03</div><div class="ttl">项目负责人</div><div class="desc">负责全链路数据监控、校区协同、预算节奏、爆款后承接放大。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P14 KPI考核 -->
+<section class="slide" data-layout="S21" data-animate="tech-spec">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">14 / 18 · KPI SPEC</div>
+      <div class="r">WHAT TO WATCH</div>
+    </div>
+    <div data-anim="head" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">考核跟阶段目标走</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.8vw,8.6vh)">不要只看播放量，也不要只看群活跃</h2>
+    </div>
+    <div data-anim="spec" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin-top:6vh">
+      <div class="stat-card accent-top"><div class="stat-label">PUBLIC DOMAIN</div><div class="stat-nb" style="font-size:min(4.2vw,7.4vh)">曝光→线索</div><div class="stat-note">2 秒跳出、5 秒完播、主页访问、私信/加微、单条视频咨询数。</div></div>
+      <div class="stat-card accent-top"><div class="stat-label">PRIVATE DOMAIN</div><div class="stat-nb" style="font-size:min(4.2vw,7.4vh)">线索→到店</div><div class="stat-note">欢迎语触达、24 小时留存、有效对话、体验邀约、到店率。</div></div>
+      <div class="stat-card accent-top"><div class="stat-label">BUSINESS</div><div class="stat-nb" style="font-size:min(4.2vw,7.4vh)">到店→复购</div><div class="stat-note">成交率、客单价、续费率、转介绍率、会员消费占比。</div></div>
+    </div>
+    <div data-anim="line" class="t-body" style="margin-top:auto;border-top:1px solid var(--border-subtle);padding-top:2vh;color:var(--text-secondary)">建议先建立一张周报：每周只复盘"内容表现、加微线索、体验到店、成交复购、下周动作"五件事。</div>
+  </div>
+</section>
+
+<!-- P15 操作动作清单（来自文件2精华） -->
+<section class="slide" data-layout="S02" data-animate="progression">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">15 / 18 · ACTION CHECKLIST</div>
+      <div class="r">7 STEPS</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">短视频操作七步清单</div>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8.2vh)">每一步都有明确动作，不靠感觉</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.8vw;margin-top:3vh;flex:1;align-content:start">
+      <div class="step accent-top"><div class="step-nb">00</div><div class="step-title">摸平台</div><div class="step-desc">抖音/小红书/视频号各刷 3 天，熟悉数据中心和指标。</div></div>
+      <div class="step accent-top"><div class="step-nb">01</div><div class="step-title">想清楚用户</div><div class="step-desc">按项目需求+家长问题识别用户，访谈 10 位现有家长。</div></div>
+      <div class="step accent-top"><div class="step-nb">02</div><div class="step-title">规划配比</div><div class="step-desc">起号期 70/20/10，成长期 40/30/30，稳定期 10/30/60。</div></div>
+      <div class="step accent-top"><div class="step-nb">03</div><div class="step-title">找对标</div><div class="step-desc">搜家长会看的关键词，不只看同行，跨行业借结构。</div></div>
+      <div class="step accent-top"><div class="step-nb">04</div><div class="step-title">拆热门</div><div class="step-desc">记录开头/画面/文案/评论/可迁移点五个维度。</div></div>
+      <div class="step accent-top"><div class="step-nb">05</div><div class="step-title">微升级拍摄</div><div class="step-desc">热门结构+鲸锐项目+本地家长问题+真实训练现场。校区自主拍摄。</div></div>
+      <div class="step accent-top"><div class="step-nb">06</div><div class="step-title">发布复盘</div><div class="step-desc">2秒跳出高→改开头；完播低→减铺垫；点赞高咨询少→改转化型。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P16 落地节奏 -->
+<section class="slide" data-layout="S02" data-animate="progression">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">16 / 18 · 30 / 60 / 90 DAYS</div>
+      <div class="r">ROLL OUT PLAN</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
+      <div class="t-cat accent">落地节奏</div>
+      <h2 class="h-xl-zh" style="font-size:min(3vw,5.3vh);max-width:62vw;line-height:.95">先跑通模型<br/>再复制校区</h2>
+    </div>
+    <div class="timeline-v" data-anim="timeline" style="margin-top:1.2vh">
+      <div class="tl-node accent" style="grid-template-columns:24px minmax(118px,9vw) minmax(170px,13vw) minmax(0,1fr);padding:1.8vh 0"><span class="dot"></span><div class="yr" style="white-space:nowrap;font-size:min(.82vw,1.45vh)">D01-D30</div><div class="multi" style="font-size:min(1.15vw,2.05vh);overflow:visible;white-space:nowrap">建底座</div><div class="desc" style="font-size:min(.78vw,1.35vh)">定账号、定项目、定问题库。建立家长问题库、对标视频库、选题复盘表。</div></div>
+      <div class="tl-node" style="grid-template-columns:24px minmax(118px,9vw) minmax(170px,13vw) minmax(0,1fr);padding:1.8vh 0"><span class="dot"></span><div class="yr" style="white-space:nowrap;font-size:min(.82vw,1.45vh)">D31-D60</div><div class="multi" style="font-size:min(1.15vw,2.05vh);overflow:visible;white-space:nowrap">找信号</div><div class="desc" style="font-size:min(.78vw,1.35vh)">复制小爆款，验证线索质量。找到 3-5 个稳定有效选题方向。</div></div>
+      <div class="tl-node accent" style="grid-template-columns:24px minmax(118px,9vw) minmax(170px,13vw) minmax(0,1fr);padding:1.8vh 0"><span class="dot"></span><div class="yr" style="white-space:nowrap;font-size:min(.82vw,1.45vh)">D61-D90</div><div class="multi" style="font-size:min(1.15vw,2.05vh);overflow:visible;white-space:nowrap">标准化</div><div class="desc" style="font-size:min(.78vw,1.35vh)">沉淀选题、话术和校区 SOP，复制到其他校区。</div></div>
+    </div>
+    <div class="kpi-row-4" data-anim="kpi">
+      <div class="kpi-cell"><div class="lbl">MINIMUM BUDGET</div><div class="nb">5000<span class="unit">元</span></div><div class="note">先验证内容与线索模型。</div></div>
+      <div class="kpi-cell"><div class="lbl">SIGNAL</div><div class="nb">5<span class="unit">咨询</span></div><div class="note">单条内容带来有效咨询。</div></div>
+      <div class="kpi-cell"><div class="lbl">CADENCE</div><div class="nb">5<span class="unit">条/周</span></div><div class="note">低成本稳定发布。</div></div>
+      <div class="kpi-cell"><div class="lbl">COPY</div><div class="nb">3<span class="unit">倍复刻</span></div><div class="note">复制有效结构，不靠灵感。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- P17 集团决策请求 -->
+<section class="slide split" data-layout="SWISS-CLOSING-ASCII" data-animate="split-statement">
+  <div class="canvas-card">
+    <div class="split-half">
+      <div class="half b-accent" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between;position:relative;overflow:hidden">
+        <canvas class="ascii-bg" aria-hidden="true"></canvas>
+        <div class="chrome-min" style="margin-bottom:0;position:relative;z-index:1">
+          <div class="l">17 / 18</div>
+          <div class="r">GROUP DECISION</div>
+        </div>
+        <div data-anim="manifesto" style="display:flex;flex-direction:column;gap:2vh;position:relative;z-index:1">
+          <div class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em;margin-bottom:1.6vh">MANIFESTO</div>
+          <h2 style="font-family:var(--sans),var(--sans-zh);font-size:min(7vw,12.4vh);line-height:.98;letter-spacing:-.025em;font-weight:200;color:#fff">先跑通模型，<br/>再复制<span style="font-style:italic;font-weight:300">校区</span>。</h2>
+          <div style="font-family:var(--sans),var(--sans-zh);font-size:max(13px,1vw);line-height:1.6;color:rgba(255,255,255,.82);font-weight:300;max-width:38ch;margin-top:1.4vh">这次学习不应停在培训感受，而要变成鲸锐未来 90 天的增长试验。拍摄剪辑由校区自主承担，降低启动门槛。</div>
+        </div>
+        <div data-anim="signature" style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid rgba(255,255,255,.22);padding-top:2vh;position:relative;z-index:1">
+          <div class="t-meta" style="color:rgba(255,255,255,.62)">JINGRUI SPORTS</div>
+          <div class="t-meta" style="color:rgba(255,255,255,.62)">2026.05</div>
+        </div>
+      </div>
+      <div class="half" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between">
+        <div class="chrome-min">
+          <div class="l">REQUEST</div>
+          <div class="r">03 DECISIONS</div>
+        </div>
+        <div data-anim="rules" style="display:flex;flex-direction:column;gap:0">
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--text-primary)">01</div>
+            <div>
+              <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--text-primary);margin-bottom:1vh">确定一个试点账号和一个试点校区</h3>
+              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(12px,.92vw);line-height:1.6;color:var(--text-secondary);font-weight:300">建议先用银川/吴忠中转化条件最清楚的校区跑 90 天，教务教练校长自主拍摄。</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--text-primary)">02</div>
+            <div>
+              <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--text-primary);margin-bottom:1vh">批准最小预算和岗位责任</h3>
+              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(12px,.92vw);line-height:1.6;color:var(--text-secondary);font-weight:300">先用小预算验证，不先扩编；每个岗位绑定链路 KPI。</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle);border-bottom:2px solid var(--accent)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--accent)">03</div>
+            <div>
+              <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--accent);margin-bottom:1vh">用周报机制监督落地</h3>
+              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(12px,.92vw);line-height:1.6;color:var(--text-secondary);font-weight:300">每周看内容、线索、到店、成交、下周动作，不让学习成果变成一次性热情。</p>
+            </div>
+          </div>
+        </div>
+        <div data-anim="foot" class="t-meta" style="color:var(--text-helper);text-align:right">→ END · EXECUTE THE LOOP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P18 封底 -->
+<section class="slide accent" data-layout="SWISS-CLOSING-ASCII" data-animate="hero">
+  <div class="canvas-card">
+    <canvas class="ascii-bg" aria-hidden="true"></canvas>
+    <div class="chrome-min">
+      <div class="l">18 / 18 · CLOSING PAGE</div>
+      <div class="r">JINGRUI SPORTS</div>
+    </div>
+    <div style="flex:1;padding:0;display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:center">
+      <div data-anim="title" style="display:flex;flex-direction:column;gap:2vh;align-self:center">
+        <div class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em">THANK YOU</div>
+        <h2 style="font-family:var(--sans),var(--sans-zh);font-size:min(8.4vw,14.8vh);line-height:.92;letter-spacing:-.025em;font-weight:200;color:#fff">谢谢</h2>
+        <div style="font-family:var(--sans),var(--sans-zh);font-size:max(15px,1.25vw);line-height:1.55;color:rgba(255,255,255,.82);font-weight:300;max-width:34ch">让鲸锐的每一次训练、每一次沟通、每一条内容，都沉淀为可复制的增长资产。</div>
+      </div>
+      <div data-anim="bottom" style="justify-self:end;width:min(44vw,560px);display:flex;flex-direction:column;gap:3vh;align-items:stretch">
+        <div style="background:#fff;min-height:30vh;display:grid;place-items:center;position:relative;overflow:hidden">
+          <div style="position:relative;z-index:1;text-align:left;width:78%;border-left:3px solid var(--accent);padding-left:2vw">
+            <div style="font-family:var(--sans),var(--sans-zh);font-size:min(4.4vw,7.8vh);font-weight:200;line-height:1;letter-spacing:-.025em;color:var(--ink)">鲸锐体育</div>
+            <div class="t-meta" style="color:var(--accent);margin-top:1.2vh;letter-spacing:.26em">JINGRUI SPORTS</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.22);padding-top:2vh">
+          <div class="t-meta" style="color:rgba(255,255,255,.62)">JINGRUI SPORTS</div>
+          <div class="t-meta" style="color:rgba(255,255,255,.62)">END</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div id="nav"></div>
+
+<script>
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  window.__currentSlideIndex=idx;
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const isDark=el.classList.contains('dark')||el.classList.contains('accent');
+  document.body.classList.toggle('dark-bg',isDark);
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx),450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(e.key&&e.key.toLowerCase()==='b'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    e.preventDefault();window.__setLowPowerMode(!window.__lowPowerMode);return;
+  }
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){go(idx+1);return;}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelAcc=0,wheelTO=null;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){go(idx+(wheelAcc>0?1:-1));wheelAcc=0;}
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  const dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(idx+(dx<0?1:-1));
+},{passive:true});
+
+/* ESC 索引 */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(250,250,248,.96);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;overflow:hidden;border:2px solid '+(i===idx?'var(--accent)':'rgba(0,0,0,.12)')+';transition:border-color .2s';
+    const wrap=document.createElement('div');
+    const isDark=s.classList.contains('dark')||s.classList.contains('accent');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(isDark?'var(--ink)':'var(--paper)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else ov.style.display='none';
+}
+
+go(0);
+</script>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try { motion=await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm'); }
+catch(e){ document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'}); }
+if(motion){
+  const {animate,stagger}=motion;
+  document.body.classList.add('motion-ready');
+  const EASE=[.22,1,.36,1];
+  const allSlides=[...document.querySelectorAll('.slide')];
+  function playSlide(i){
+    const slide=allSlides[i];
+    if(!slide)return;
+    if(window.__lowPowerMode){
+      slide.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+      return;
+    }
+    slide.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='';el.style.transform='';});
+    const all=[...slide.querySelectorAll('[data-anim]')];
+    if(!all.length)return;
+    animate(all,{opacity:[0,1],y:[14,0]},{duration:.7,delay:stagger(.1,{start:.15}),easing:EASE});
+  }
+  window.__playSlide=playSlide;
+  playSlide(0);
+}
+</script>
+
+<script>
+(function(){
+  const canvases=[...document.querySelectorAll('canvas.ascii-bg')];
+  if(!canvases.length)return;
+  const PALETTE='   ...:::---+++***◦◦••▢▣';
+  const CELL=16,FONT_SIZE=13;
+  function setup(c){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const rect=c.getBoundingClientRect();
+    if(rect.width<4||rect.height<4)return false;
+    c.width=Math.round(rect.width*dpr);c.height=Math.round(rect.height*dpr);
+    c.__dpr=dpr;c.__w=rect.width;c.__h=rect.height;
+    const ctx=c.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.font=`500 ${FONT_SIZE}px monospace`;ctx.textBaseline='top';
+    c.__ctx=ctx;return true;
+  }
+  function draw(c,t){
+    if(!c.__ctx)return;
+    const ctx=c.__ctx,w=c.__w,h=c.__h;
+    ctx.clearRect(0,0,w,h);
+    const cols=Math.ceil(w/CELL),rows=Math.ceil(h/CELL);
+    for(let r=0;r<rows;r++)for(let cc=0;cc<cols;cc++){
+      const n=(Math.sin(cc*.18+t)+Math.sin(r*.24-t*.7)+Math.sin((cc+r)*.12+t*.45)+Math.sin(Math.hypot(cc-cols*.5,r-rows*.5)*.16-t*.55))/4;
+      const v=(n+1)/2;if(v<.22)continue;
+      const idx=Math.min(PALETTE.length-1,Math.floor(v*PALETTE.length));
+      const ch=PALETTE[idx];if(ch===' ')continue;
+      ctx.fillStyle=`rgba(255,255,255,${(0.08+(v-.22)*.55).toFixed(3)})`;
+      ctx.fillText(ch,cc*CELL,r*CELL);
+    }
+  }
+  canvases.forEach(setup);
+  let t0=performance.now(),running=true;
+  function tick(now){
+    if(!running||window.__lowPowerMode)return;
+    const t=(now-t0)/1000*.55;
+    canvases.forEach(c=>draw(c,t));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>课程顾问日报 - 鲸锐体育</title>
+    <style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  /* === OpenDesign 设计令牌 (oklch)===*/
+  --bg:        oklch(98% 0.005 250);
+  --bg-soft:   oklch(96.5% 0.008 250);
+  --surface:   oklch(100% 0 0);
+  --surface-2: oklch(98.5% 0.006 250);
+  --fg:        oklch(20% 0.025 255);
+  --fg-soft:   oklch(35% 0.022 255);
+  --muted:     oklch(52% 0.018 255);
+  --muted-2:   oklch(68% 0.012 255);
+  --border:    oklch(91% 0.008 250);
+  --border-strong: oklch(82% 0.012 250);
+
+  --brand:        oklch(42% 0.14 250);
+  --brand-soft:   oklch(94% 0.04 250);
+  --brand-strong: oklch(34% 0.16 250);
+  --accent:       oklch(58% 0.16 245);
+
+  --success:      oklch(58% 0.15 155);
+  --success-soft: oklch(94% 0.05 155);
+  --warning:      oklch(72% 0.16 75);
+  --warning-soft: oklch(95% 0.07 80);
+  --danger:       oklch(58% 0.20 25);
+  --danger-soft:  oklch(95% 0.06 25);
+  --info:         oklch(60% 0.13 235);
+  --info-soft:    oklch(95% 0.04 235);
+
+  /* 角色色 */
+  --role-coach:           oklch(54% 0.16 195);
+  --role-coach-soft:      oklch(94% 0.05 195);
+  --role-consultant:      oklch(58% 0.18 30);
+  --role-consultant-soft: oklch(95% 0.06 30);
+  --role-principal:       oklch(48% 0.18 285);
+  --role-principal-soft:  oklch(95% 0.05 285);
+
+  --r-sm: 6px;
+  --r:    10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow:    0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-lg: 0 10px 30px -10px rgba(15,23,42,0.18), 0 4px 12px -4px rgba(15,23,42,0.06);
+
+  /* 当前页角色色（被 per-role 文件覆写） */
+  --role-color: oklch(58% 0.18 30);
+  --role-soft:  oklch(95% 0.06 30);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 18px clamp(12px, 3vw, 28px) 100px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.55;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+
+/* ====== Hero ====== */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  margin-bottom: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in oklch, var(--role-color) 14%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--brand) 10%, transparent) 0%, transparent 45%);
+  pointer-events: none;
+}
+.hero > * { position: relative; }
+.hero h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+  color: var(--fg);
+}
+.hero p {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.hero p + p { margin-top: 4px; }
+.avatar {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--role-soft);
+  color: var(--role-color);
+  font-size: 22px;
+  font-weight: 600;
+  border: 1px solid color-mix(in oklch, var(--role-color) 18%, transparent);
+  flex-shrink: 0;
+}
+
+/* ====== Card ====== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ====== Section ====== */
+.section {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+.section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.section.risk-on {
+  background: var(--danger-soft);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  border: 1px solid color-mix(in oklch, var(--danger) 20%, transparent);
+}
+.section-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.section-title h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title h2::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--role-color);
+  border-radius: 2px;
+}
+.section-title span {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ====== Grid ====== */
+.grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.field { margin-bottom: 14px; }
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg-soft);
+  margin-bottom: 7px;
+  letter-spacing: 0.005em;
+}
+.req { color: var(--danger); margin-left: 2px; font-weight: 600; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 14.5px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.55;
+  max-height: 160px;
+  overflow: hidden;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent);
+}
+input[type=number] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-feature-settings: "tnum" 1;
+}
+.field.invalid input, .field.invalid select, .field.invalid textarea {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  animation: shake 0.22s linear;
+}
+.field-error {
+  color: var(--danger);
+  font-size: 11.5px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.hint {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  border: 1px solid color-mix(in oklch, var(--brand) 14%, transparent);
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+/* ====== Sticky actions ====== */
+.actions {
+  position: sticky;
+  bottom: 14px;
+  z-index: 10;
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 12px;
+  margin-top: 18px;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-soft);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+  min-height: 46px;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:hover { background: var(--bg-soft); color: var(--fg); border-color: var(--border-strong); }
+.btn:active { transform: translateY(0.5px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-main {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn-main:hover { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+
+/* ====== Goal ====== */
+.goal {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 13px 15px;
+  font-size: 12.5px;
+  color: var(--fg-soft);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 28px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 500;
+  font-size: 13.5px;
+  z-index: 99;
+  opacity: 0;
+  transition: opacity 0.18s;
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; }
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--success); }
+
+/* ====== Log ====== */
+.log {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r);
+  background: oklch(20% 0.025 255);
+  color: oklch(85% 0.05 195);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.log.show { display: block; }
+
+/* ====== Modal ====== */
+.modal, .success-layer {
+  position: fixed; inset: 0;
+  display: none;
+  place-items: center;
+  background: color-mix(in oklch, var(--fg) 30%, transparent);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  padding: 20px;
+}
+.modal.show, .success-layer.show { display: grid; }
+.modal-card {
+  max-width: 460px; width: 100%;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: 0 24px 70px rgba(15,23,42,0.22);
+  border: 1px solid var(--border);
+}
+.modal-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.modal-card #confirmSummary {
+  color: var(--fg-soft) !important;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.modal-actions #cancelConfirm {
+  background: var(--surface) !important;
+  color: var(--fg-soft) !important;
+  border: 1px solid var(--border);
+}
+.modal-actions #cancelConfirm:hover {
+  background: var(--bg-soft) !important;
+  color: var(--fg) !important;
+}
+.checkmark {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: var(--success);
+  font-size: 50px;
+  animation: pop 0.4s ease;
+  box-shadow: 0 14px 40px rgba(15,23,42,0.18);
+}
+
+/* ====== Bars ====== */
+.offline-bar, .draft-bar {
+  display: none;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-weight: 500;
+  font-size: 13px;
+}
+.offline-bar.show {
+  display: block;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in oklch, var(--danger) 22%, transparent);
+}
+.draft-bar.show {
+  display: block;
+  background: var(--warning-soft);
+  color: oklch(40% 0.13 75);
+  border: 1px solid color-mix(in oklch, var(--warning) 26%, transparent);
+}
+
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes pop { from { transform: scale(0.7); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 640px) {
+  body { padding: 12px 12px 90px; }
+  .hero { padding: 18px; }
+  .hero h1 { font-size: 19px; }
+  .card { padding: 16px; border-radius: var(--r-lg); }
+  .grid, .grid3 { grid-template-columns: 1fr; }
+  .actions { grid-template-columns: 1fr; }
+  .avatar { width: 44px; height: 44px; font-size: 18px; border-radius: 12px; }
+}
+/* Consult-only: funnel + reason tags + gold flash (OpenDesign palette) */
+.funnel { display: grid; gap: 6px; margin: 14px auto; max-width: 520px; position: relative; z-index: 1; }
+.funnel-layer {
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  margin: auto;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s;
+  border: 0;
+  padding: 0 14px;
+  font-family: inherit;
+}
+.funnel-layer.zero {
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.funnel-layer:active { transform: scale(0.98); }
+.reason-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+.reason-tags button {
+  border: 1px solid var(--border);
+  background: var(--role-soft);
+  color: var(--role-color);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 500;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  min-height: auto;
+  font-family: inherit;
+}
+.reason-tags button:hover {
+  background: var(--surface);
+  border-color: var(--role-color);
+}
+.objections-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.obj-row {
+  display: grid;
+  grid-template-columns: 1fr 70px;
+  gap: 8px;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 8px 10px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.obj-row.active {
+  border-color: var(--role-color);
+  background: var(--role-soft);
+}
+.obj-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  margin: 0;
+}
+.obj-row label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--role-color);
+  cursor: pointer;
+}
+.obj-row input[type="number"] {
+  font-size: 13px;
+  padding: 6px 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.obj-row input[type="number"]:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .objections-grid { grid-template-columns: 1fr; }
+}
+#newAmt.gold-flash { animation: goldFlash 1.5s infinite; }
+@keyframes goldFlash {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--role-color) 20%, transparent),
+                0 0 16px color-mix(in oklch, var(--role-color) 30%, transparent);
+    border-color: var(--role-color);
+  }
+}
+/* ====== Stitch Luminous Enterprise refresh ====== */
+:root{--bg:#fbf8fc;--bg-soft:#f5f3f6;--surface:#fff;--surface-2:#efedf0;--fg:#031635;--fg-soft:#44474e;--muted:#64748b;--border:#e2e8f0;--border-strong:#c5c6cf;--brand:#031635;--brand-soft:#d8e2ff;--brand-strong:#1a2b4b;--role-color:#031635;--role-soft:#e0e3e5;--r:8px;--r-lg:16px;--r-xl:16px;--shadow-sm:0 2px 4px rgba(15,23,42,.04);--shadow:0 2px 8px rgba(15,23,42,.06)}
+body{background:var(--bg);padding-top:82px;padding-bottom:124px}.mobile-topbar{position:fixed;inset:0 0 auto 0;z-index:80;height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.04)}.mobile-menu{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--brand);font-size:26px;line-height:1}.mobile-brand{display:flex;flex-direction:column;align-items:center;gap:1px;color:#b08d5b;font-size:11px;font-weight:700;letter-spacing:.02em;width:92px;height:44px;justify-content:center}.mobile-brand:before{content:none;display:none}.mobile-logo{display:block;width:88px;height:42px;object-fit:contain}.mobile-submit{border:0;border-radius:18px;padding:10px 18px;color:#fff;background:var(--brand);font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(3,22,53,.14)}
+.wrap{max-width:430px}.hero{display:block;background:transparent;border:0;box-shadow:none;padding:4px 2px 12px;margin-bottom:4px}.hero:before,.avatar{display:none}.hero h1{font-size:25px;font-weight:800;letter-spacing:-.02em;color:var(--brand)}.hero p{font-size:14px;color:var(--fg-soft)}#todayDate{margin-top:8px!important}#reportDate{width:auto;background:transparent!important;border:0!important;padding:0!important;color:var(--fg-soft)!important}.card{background:transparent;border:0;box-shadow:none;padding:0}.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:18px;margin:16px 0 0}.section:first-child{margin-top:0;padding-top:18px;border-top:1px solid var(--border)}.section.risk-on{border-left:4px solid #ef4444;background:var(--surface)}.section-title{align-items:center;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--border)}.section-title h2{color:var(--brand);font-size:17px;font-weight:800}.section-title h2:before{width:18px;height:18px;background:var(--brand);border-radius:999px;box-shadow:inset 0 0 0 7px #fff;border:2px solid var(--brand)}.section-title span{color:var(--brand);background:var(--brand-soft);border-color:transparent}
+.grid,.grid3{gap:12px}.field{margin-bottom:12px}.field label{color:var(--fg-soft);font-size:12px;font-weight:700}input,select,textarea{min-height:46px;border-radius:8px;border-color:var(--border-strong);background:var(--bg-soft);color:var(--fg);font-size:15px}textarea{min-height:92px}input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(3,22,53,.08)}.hint,.goal{background:var(--bg-soft);border:1px solid var(--border);color:var(--muted)}.actions{position:fixed;left:12px;right:12px;bottom:14px;z-index:70;max-width:430px;margin:0 auto}.btn-main{min-height:52px;border-radius:18px;background:var(--brand);border-color:var(--brand);font-size:15px;font-weight:800}@media (min-width:641px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    </style>
+</head>
+<body>
+<header class="mobile-topbar"><button class="mobile-menu" type="button" aria-label="菜单">☰</button><div class="mobile-brand"><img class="mobile-logo" src="jingrui-logo-primary.png" alt="鲸锐体育"></div><button class="mobile-submit" type="button" onclick="document.getElementById('submitBtn')?.click()">提交</button></header>
+<div class="toast error" id="errorToast"></div>
+<div class="toast success" id="successToast"></div>
+<main class="wrap">
+    <div class="offline-bar" id="offlineBar">网络已断开，草稿会保存在本机，恢复网络后再提交。</div>
+    <div class="draft-bar" id="draftBar">已恢复本地草稿。</div>
+    <section class="hero">
+        <div class="avatar" id="avatar">顾</div><div><h1 id="greeting">课程顾问招生日报</h1>
+        <p id="todayDate" style="display:flex;align-items:center;gap:8px;margin:4px 0;"><input type="date" id="reportDate" style="border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font-size:14px;color:#1e293b;background:#f8fafc;cursor:pointer;" /><span id="todayLabel" style="font-size:12px;color:#64748b;"></span></p>
+        <p>围绕线索、邀约、体验、成交、续费、流失风险填写。新签和续费金额进入经营看板。</p></div>
+    </section>
+    <section class="card">
+        <div class="section">
+            <div class="section-title"><h2>基础信息</h2><span>必填</span></div>
+            <div class="grid">
+                <div class="field"><label>校区 <span class="req">*</span></label><select id="campus"><option value="">请选择校区</option><option>一中校区</option><option>二中校区</option><option>吴忠校区</option><option>阅海校区</option><option>实验二小校区</option><option>湖畔校区</option><option>十二小校区</option><option>中海环宇校区</option></select></div>
+                <div class="field"><label>姓名 <span class="req">*</span></label><select id="name"><option value="">请先选择校区</option></select></div>
+            </div>
+            <div class="hint">建议每天把“新增线索、邀约、到访、体验、成交、未成交原因”写完整，便于校区复盘转化漏斗。</div>
+        </div>
+        <div class="section">
+            <div class="section-title"><h2>成交与续费</h2><span>经营核心</span></div>
+            <div class="grid">
+                <div class="field"><label>新签人数 <span class="req">*</span></label><input type="number" id="newNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>新签金额（元）</label><input type="number" id="newAmt" value="0" inputmode="decimal"></div>
+                <div class="field"><label>续费人数</label><input type="number" id="renewNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>续费金额（元）</label><input type="number" id="renewAmt" value="0" inputmode="decimal"></div>
+                <div class="field"><label>客单价说明</label><input id="dealNote" placeholder="例：2张季卡，1张月卡"></div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title"><h2>线索与转化漏斗</h2><span>招生过程</span></div>
+            <div class="grid">
+                <div class="field"><label>新增线索</label><input type="number" id="newLeads" value="0" inputmode="numeric"></div>
+                <div class="field"><label>跟进潜客</label><input type="number" id="followNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>电话邀约</label><input type="number" id="callNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>到访人数</label><input type="number" id="visitCount" value="0" inputmode="numeric"></div>
+                <div class="field"><label>体验课人数</label><input type="number" id="trialCount" value="0" inputmode="numeric"></div>
+                <div class="field"><label>体验转化</label><input type="number" id="trialConvert" value="0" inputmode="numeric"></div>
+                <div class="field"><label>转介绍</label><input type="number" id="referral" value="0" inputmode="numeric"></div>
+                <div class="field"><label>地推留联</label><input type="number" id="leads" value="0" inputmode="numeric"></div>
+            </div>
+            <div class="field" id="leadSourcesBlock">
+                <label>本日新增线索来源（按勾选项填写人数）</label>
+                <div id="leadSourcesGrid" class="objections-grid"></div>
+                <div class="hint" id="leadSourcesTotal" style="margin-top:6px;">合计：0 人</div>
+                <div id="leadSourcesMismatch" class="hint" style="margin-top:6px;display:none;color:#b45309;"></div>
+            </div>
+            <div class="field" id="objectionsBlock">
+                <label>未成交原因分布 <span style="color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px;">勾选并填人数，月度自动堆叠</span></label>
+                <div id="objectionsGrid" class="objections-grid"></div>
+                <div class="hint" id="objectionsTotal" style="margin-top:6px;">合计：0 人</div>
+            </div>
+            <div class="field"><label>未成交补充说明 / 重点跟进名单</label><textarea id="lostReason" placeholder="例：张同学家长在犹豫，明日上门拜访"></textarea></div>
+            <div id="funnel" class="funnel"></div>
+            <div class="hint" id="convertRate">体验转化率：0%</div>
+        </div>
+        <div class="section">
+            <div class="section-title"><h2>风险与明日动作</h2><span>管理必看</span></div>
+            <div class="grid">
+                <div class="field"><label>退款金额</label><input type="number" id="refundAmount" value="0" inputmode="decimal"></div>
+                <div class="field"><label>退款人数</label><input type="number" id="refundCount" value="0" inputmode="numeric"></div>
+            </div>
+            <div class="field"><label>家长反馈/投诉风险</label><textarea id="parentFeedback" placeholder="无异常可不填"></textarea></div>
+            <div class="field"><label>明日重点动作</label><textarea id="tomorrowPlan" placeholder="例：回访3个体验未成交，邀约5个新线索"></textarea></div>
+            <div class="field"><label>备注</label><input id="remark" placeholder="其他说明"></div>
+        </div>
+        <div class="goal" id="goalCard" style="display:none;">加载个人目标中...</div>
+        <div class="actions">
+            <button class="btn btn-main" id="submitBtn">提交日报到企业微信</button>
+        </div>
+        <div class="log" id="logBox"></div>
+    </section>
+</main>
+<div class="modal" id="confirmModal"><div class="modal-card"><h3>确认提交日报</h3><div id="confirmSummary" style="margin-top:12px;line-height:1.7;color:#624413;"></div><div class="modal-actions"><button class="btn" style="background:#776b5b" id="cancelConfirm">返回修改</button><button class="btn btn-main" id="confirmSubmit">确认提交</button></div></div></div>
+<div class="modal" id="warnModal"><div class="modal-card"><h3 style="color:#b45309;">⚠ 提交前请确认</h3><div id="warnList" style="margin-top:10px;"></div><div class="modal-actions"><button class="btn" style="background:#6b776f" id="cancelWarn">我去改改</button><button class="btn" style="background:#f59e0b;color:#fff;" id="confirmWarn">仍要提交</button></div></div></div>
+<div class="success-layer" id="successLayer"><div class="checkmark">✓</div></div>
+<script>
+const API_SERVER='http://81.70.174.77:8898';
+const API_TOKEN='jingrui2026@report';
+const FETCH_TIMEOUT=15000;
+let personalGoals={};
+let roster={};
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value||0);
+const val=id=>($(id).value||'').trim();
+function localDate(date=new Date()){if(!date||date===new Date()){}const el=document.getElementById('reportDate');if(el&&el.value)return el.value;const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+(function(){const today=new Date();const fmt=d=>d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const inp=document.getElementById('reportDate');inp.value=iso(today);inp.max=iso(today);const yesterday=new Date(today);const firstDay=new Date(today.getFullYear(),today.getMonth(),1);inp.min=iso(firstDay);const lbl=document.getElementById('todayLabel');lbl.textContent=fmt(today);inp.addEventListener('change',()=>{const d=new Date(inp.value+'T00:00:00');lbl.textContent=d.toDateString()===today.toDateString()?fmt(today):`补填：${fmt(d)}`;lbl.style.color=d.toDateString()===today.toDateString()?'#64748b':'#b45309';});})();
+async function fetchWithTimeout(url,options={}){const c=new AbortController();const t=setTimeout(()=>c.abort(),FETCH_TIMEOUT);try{const r=await fetch(url,{...options,signal:c.signal});clearTimeout(t);return r;}catch(e){clearTimeout(t);if(e.name==='AbortError')throw new Error('请求超时，请检查网络后重试');throw e;}}
+function toast(id,msg,duration=2200){const el=$(id);el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),duration);}
+function log(msg){const box=$('logBox');box.classList.add('show');box.textContent+=`${new Date().toLocaleTimeString()} ${msg}\n`;box.scrollTop=box.scrollHeight;}
+async function loadPersonalGoals(){try{const r=await fetchWithTimeout(`${API_SERVER}/api/goals?token=${encodeURIComponent(API_TOKEN)}`);if(r.ok)personalGoals=(await r.json()).personal_goals||{};}catch(e){}}
+async function loadRoster(){try{const r=await fetchWithTimeout(`${API_SERVER}/api/roster?token=${encodeURIComponent(API_TOKEN)}`);if(r.ok)roster=await r.json();}catch(e){}}
+function isConsult(person){return /教务|顾问/.test(person.position||'');}
+function populateNames(){const campus=val('campus');const people=(roster[campus]||[]).filter(isConsult);$('name').innerHTML='<option value="">请选择姓名</option>'+people.map(p=>`<option value="${p.name}">${p.name}（${p.position}）</option>`).join('');updateGoal();}
+function updateGoal(){const campus=val('campus');const name=val('name');const card=$('goalCard');if(!campus||!name){card.style.display='none';return;}const goal=personalGoals[campus]?.[name];card.style.display='block';if(!goal){card.textContent='暂无个人目标配置，不影响日报提交。';return;}const sales=num('newAmt')+num('renewAmt');card.innerHTML=`经营结构：新签 ${num('newAmt')} 元｜续费 ${num('renewAmt')} 元｜合计 ${sales} 元｜跟进 ${num('followNum')} 人｜到访 ${num('visitCount')} 人<br>提示：新签/续费暂不设置单独目标，不计算完成率。`;}
+$('campus').addEventListener('change',populateNames);
+$('name').addEventListener('change',updateGoal);
+['newAmt','renewAmt','followNum','visitCount'].forEach(id=>$(id).addEventListener('input',updateGoal));
+Promise.all([loadPersonalGoals(),loadRoster()]).then(populateNames);
+function buildPayload(force=false){return{type:'consult',date:localDate(),campus:val('campus'),name:val('name'),role:'课程顾问',new_num:num('newNum'),new_amt:num('newAmt'),renew_num:num('renewNum'),renew_amt:num('renewAmt'),new_leads:num('newLeads'),follow_num:num('followNum'),call_num:num('callNum'),visit_count:num('visitCount'),trial_count:num('trialCount'),trial_convert:num('trialConvert'),referral:num('referral'),leads:num('leads'),deal_note:val('dealNote'),lost_reason:val('lostReason'),lead_sources:collectLeadSources(),objections:collectObjections(),parent_feedback:val('parentFeedback'),tomorrow_plan:val('tomorrowPlan'),refund_amount:num('refundAmount'),refund_count:num('refundCount'),remark:val('remark'),force};}
+function validate(p){if(!p.campus)return'请选择校区';if(!p.name)return'请填写姓名';if([p.new_num,p.new_amt,p.renew_num,p.renew_amt,p.follow_num,p.call_num].some(n=>n<0))return'数字不能为负数';return'';}
+function buildText(p){return`【顾问日报】${p.date} ${p.campus} ${p.name}
+成交：新签${p.new_num}人/${p.new_amt}元｜续费${p.renew_num}人/${p.renew_amt}元
+漏斗：新增线索${p.new_leads}｜跟进${p.follow_num}｜电话${p.call_num}｜到访${p.visit_count}｜体验${p.trial_count}｜转化${p.trial_convert}
+转介绍/地推：转介绍${p.referral}｜地推留联${p.leads}
+成交说明：${p.deal_note||'无'}
+线索来源：${formatLeadSourcesForWecom(p.lead_sources)}
+未成交分布：${formatObjectionsForWecom(p.objections)}
+未成交说明：${p.lost_reason||'无'}
+家长反馈/风险：${p.parent_feedback||'无'}
+明日动作：${p.tomorrow_plan||'无'}
+备注：${p.remark||'无'}`;}
+async function submitData(payload){const r=await fetchWithTimeout(`${API_SERVER}/api/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(d.already_submitted&&confirm(`${d.message}\n是否覆盖更新？`))return submitData({...payload,force:true});if(!d.success)throw new Error(d.error||d.message||'提交失败');return d;}
+async function sendWecom(text){const r=await fetchWithTimeout(`${API_SERVER}/api/send-wecom?token=${encodeURIComponent(API_TOKEN)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const d=await r.json();if(!d.success)throw new Error(d.error||'企业微信推送失败');}
+$('submitBtn').addEventListener('click',async()=>{const btn=$('submitBtn');const p=buildPayload();const err=validate(p);if(err)return toast('errorToast',err);btn.disabled=true;btn.textContent='提交中...';try{log('提交日报数据...');await submitData(p);log('推送企业微信...');await sendWecom(buildText(p));toast('successToast','已提交并推送企业微信');log('完成');}catch(e){toast('errorToast',e.message||'提交失败');log(`失败：${e.message}`);const text=buildText(p);if(navigator.clipboard)await navigator.clipboard.writeText(text);}finally{btn.disabled=false;btn.textContent='提交日报到企业微信';}});
+/* V3 草稿、漏斗、转化率、确认弹窗 */
+(function enhanceConsultForm(){const dateKey=localDate(),draftKey=`consult_draft_${dateKey}`,fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>el.id);let confirmedSubmit=false,draftTimer=0;const oldSubmitData=submitData;submitData=async function(payload){const result=await oldSubmitData(payload);localStorage.removeItem(draftKey);try{localStorage.setItem(`consult_last_${payload.campus}_${payload.name}`,JSON.stringify(payload));}catch(e){}$('successLayer').classList.add('show');setTimeout(()=>$('successLayer').classList.remove('show'),1500);return result;};function saveDraftSoon(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,300)}function saveDraft(){const data={};fields.forEach(el=>data[el.id]=el.value);localStorage.setItem(draftKey,JSON.stringify(data))}function restoreDraft(){try{const data=JSON.parse(localStorage.getItem(draftKey)||'{}');Object.entries(data).forEach(([id,v])=>{if($(id))$(id).value=v});if(Object.keys(data).length)$('draftBar').classList.add('show')}catch(e){}}function validateField(el){const box=el.closest('.field');if(!box)return true;box.classList.remove('invalid');const old=box.querySelector('.field-error');if(old)old.remove();let msg='';if(box.textContent.includes('*')&&!el.value)msg='这是必填项';if(el.type==='number'&&Number(el.value)<0)msg='不能为负数';if(msg){box.classList.add('invalid');box.insertAdjacentHTML('beforeend',`<div class="field-error">${msg}</div>`);return false}return true}function updateHero(){const n=val('name');const h=new Date().getHours();$('greeting').textContent=n?`${h<11?'早上好':h<18?'下午好':'晚上好'}，${n}`:'课程顾问招生日报';$('avatar').textContent=(n||'顾').slice(0,1)}function updateFunnel(){const data=[['线索','newLeads',num('newLeads')],['跟进','followNum',num('followNum')],['邀约','callNum',num('callNum')],['到访','visitCount',num('visitCount')],['体验','trialCount',num('trialCount')],['成交','trialConvert',num('trialConvert')]];const max=Math.max(...data.map(x=>x[2]),1);$('funnel').innerHTML=data.map(([k,id,v])=>`<button type="button" class="funnel-layer ${v?'':'zero'}" data-target="${id}" style="width:${v?Math.max(36,v/max*100):32}%">${k} ${v}</button>`).join('');document.querySelectorAll('.funnel-layer').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.target).focus()));const rate=num('trialCount')?Math.round(num('trialConvert')/num('trialCount')*100):0;$('convertRate').textContent=`体验转化率：${rate}%`;$('newAmt').classList.toggle('gold-flash',num('newAmt')>0)}function softCheck(p){const w=[];if(p.trial_convert>p.trial_count){w.push(`体验转化 ${p.trial_convert} 人 大于 体验人数 ${p.trial_count} 人`);}if(p.new_num>0 && p.new_amt===0){w.push(`新签 ${p.new_num} 人但新签金额 0 元`);}if(p.new_num===0 && p.new_amt>0){w.push(`新签金额 ${p.new_amt} 元但新签 0 人`);}if(p.refund_count>0 && !p.lost_reason){w.push(`退款 ${p.refund_count} 人但流失原因为空`);}const acts=[val('tomorrowAction1'),val('tomorrowAction2'),val('tomorrowAction3')];const emptyActs=acts.filter(a=>!a.trim()).length;if(emptyActs>0){w.push('明日 3 件动作必须全部填写，还有 '+emptyActs+' 条为空');}return w;}function showWarn(warnings, onConfirm){$('warnList').innerHTML=warnings.map(w=>`<div style="border-left:3px solid #f59e0b;background:#fffbeb;padding:8px 12px;margin-bottom:6px;border-radius:4px;font-size:13.5px;">• ${w}</div>`).join('');$('warnModal').classList.add('show');$('cancelWarn').onclick=()=>{$('warnModal').classList.remove('show')};$('confirmWarn').onclick=()=>{$('warnModal').classList.remove('show');onConfirm()};}fields.forEach((el,idx)=>{el.addEventListener('input',()=>{saveDraftSoon();validateField(el);updateFunnel();if(el.tagName==='TEXTAREA'){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,150)+'px'}});el.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')$('submitBtn').click();else if(e.key==='Enter'&&el.tagName!=='TEXTAREA'){e.preventDefault();(fields[idx+1]||$('submitBtn')).focus()}})});document.querySelectorAll('.reason-tags button').forEach(btn=>btn.addEventListener('click',()=>{$('lostReason').value=($('lostReason').value?$('lostReason').value+'；':'')+btn.textContent;saveDraftSoon()}));$('name').addEventListener('change',updateHero);$('confirmSubmit').addEventListener('click',()=>{confirmedSubmit=true;$('confirmModal').classList.remove('show');$('submitBtn').click();setTimeout(()=>confirmedSubmit=false,0)});$('cancelConfirm').addEventListener('click',()=>$('confirmModal').classList.remove('show'));$('submitBtn').addEventListener('click',e=>{if(confirmedSubmit)return;const p=buildPayload(),err=validate(p);fields.forEach(validateField);if(err)return;e.preventDefault();e.stopImmediatePropagation();const _showConfirm=()=>{$('confirmSummary').innerHTML=`${p.campus}｜${p.name}<br>新签 ${p.new_num} 人 / ${p.new_amt} 元，续费 ${p.renew_amt} 元<br>体验 ${p.trial_count} 人，转化 ${p.trial_convert} 人<br>未成交分布：${formatObjectionsForWecom(p.objections)}<br>线索来源：${formatLeadSourcesForWecom(p.lead_sources)}`;$('confirmModal').classList.add('show')};const _warns=softCheck(p);if(_warns.length){showWarn(_warns,_showConfirm);return;}_showConfirm();},true);window.addEventListener('online',()=>$('offlineBar').classList.remove('show'));window.addEventListener('offline',()=>$('offlineBar').classList.add('show'));restoreDraft();setInterval(saveDraft,30000);updateHero();updateFunnel();})();
+/* 未成交原因分布 */
+const OBJECTION_TYPES=['价格','时间','距离','再考虑','其他'];
+function collectObjections(){const out={};OBJECTION_TYPES.forEach(k=>{const cb=document.getElementById(`obj-cb-${k}`),inp=document.getElementById(`obj-num-${k}`);if(cb&&cb.checked){const v=Number(inp&&inp.value)||0;if(v>0)out[k]=v;}});return out;}
+function formatObjectionsForWecom(o){if(!o||!Object.keys(o).length)return'无';return Object.entries(o).map(([k,v])=>`${k}${v}人`).join('｜');}
+(function renderObjections(){const grid=document.getElementById('objectionsGrid');if(!grid)return;const total=document.getElementById('objectionsTotal');grid.innerHTML=OBJECTION_TYPES.map(k=>`<div class="obj-row" data-key="${k}"><label><input type="checkbox" id="obj-cb-${k}"> ${k}</label><input type="number" id="obj-num-${k}" value="0" inputmode="numeric" min="0" disabled></div>`).join('');function refresh(){let sum=0;OBJECTION_TYPES.forEach(k=>{const row=grid.querySelector(`[data-key="${k}"]`),cb=document.getElementById(`obj-cb-${k}`),inp=document.getElementById(`obj-num-${k}`);inp.disabled=!cb.checked;row.classList.toggle('active',cb.checked);if(!cb.checked)inp.value='0';sum+=Number(inp.value)||0;});total.textContent=`合计：${sum} 人`;}grid.addEventListener('change',refresh);grid.addEventListener('input',refresh);refresh();})();
+/* 线索来源分布 */
+const LEAD_SOURCE_TYPES=['地推','转介绍','线上','到店','老带新','其他'];
+function collectLeadSources(){
+  const out=[];
+  LEAD_SOURCE_TYPES.forEach(k=>{
+    const cb=document.getElementById(`ls-cb-${k}`);
+    const inp=document.getElementById(`ls-num-${k}`);
+    if(cb&&cb.checked){const v=Number(inp&&inp.value)||0;if(v>0)out.push({type:k,count:v});}
+  });
+  return out;
+}
+function formatLeadSourcesForWecom(arr){
+  if(!arr||!arr.length) return '无';
+  return arr.map(x=>`${x.type}${x.count}人`).join('｜');
+}
+(function renderLeadSources(){
+  const grid=document.getElementById('leadSourcesGrid');if(!grid)return;
+  const total=document.getElementById('leadSourcesTotal');
+  const mis=document.getElementById('leadSourcesMismatch');
+  grid.innerHTML=LEAD_SOURCE_TYPES.map(k=>`<div class="obj-row" data-key="${k}"><label><input type="checkbox" id="ls-cb-${k}"> ${k}</label><input type="number" id="ls-num-${k}" value="0" inputmode="numeric" min="0" disabled></div>`).join('');
+  function refresh(){
+    let sum=0;
+    LEAD_SOURCE_TYPES.forEach(k=>{
+      const row=grid.querySelector(`[data-key="${k}"]`);
+      const cb=document.getElementById(`ls-cb-${k}`);
+      const inp=document.getElementById(`ls-num-${k}`);
+      inp.disabled=!cb.checked;
+      row.classList.toggle('active',cb.checked);
+      if(!cb.checked) inp.value='0';
+      sum+=Number(inp.value)||0;
+    });
+    total.textContent=`合计：${sum} 人`;
+    const newLeads=Number(document.getElementById('newLeads').value)||0;
+    if(sum>0 && sum!==newLeads){
+      mis.style.display='block';
+      mis.innerHTML=`新增线索 ${newLeads} 与来源合计 ${sum} 不一致 <button type="button" id="lsApply" style="margin-left:8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;padding:2px 10px;cursor:pointer;">用合计覆盖</button>`;
+      const btn=document.getElementById('lsApply');
+      if(btn) btn.onclick=()=>{document.getElementById('newLeads').value=sum;refresh();};
+    } else {
+      mis.style.display='none';
+    }
+  }
+  grid.addEventListener('change',refresh);
+  grid.addEventListener('input',refresh);
+  document.getElementById('newLeads').addEventListener('input',refresh);
+  refresh();
+})();
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

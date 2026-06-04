@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鲸锐体育考勤系统基础数据填写说明</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Microsoft YaHei",sans-serif;margin:0;color:#17202a;background:#f7f8fa;line-height:1.65}
+main{max-width:980px;margin:0 auto;padding:36px 22px 56px}
+h1{font-size:30px;margin:0 0 8px;color:#0f2f4a}
+h2{font-size:20px;margin:30px 0 10px;color:#173f5f}
+.meta{color:#5d6d7e;margin-bottom:22px}
+section{background:#fff;border:1px solid #e6e9ef;border-radius:8px;padding:20px 22px;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #d9dee7;padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#173f5f;color:white}
+.tag{display:inline-block;background:#eaf3f8;color:#173f5f;border:1px solid #c8dbe8;border-radius:4px;padding:2px 7px;margin-right:6px}
+code{background:#eef2f6;padding:2px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>鲸锐体育考勤系统基础数据填写说明</h1>
+<div class="meta">用于 2026 年 6 月上线日报服务器独立考勤模块。本说明配套 Excel 模板交由 HR 补齐。</div>
+<section>
+<h2>本次要 HR 先补齐什么</h2>
+<p><span class="tag">员工主档</span><span class="tag">审批关系</span><span class="tag">班次排班</span><span class="tag">请假规则</span><span class="tag">扣款规则</span><span class="tag">薪酬导出字段</span></p>
+<p>这批基础数据会决定后续系统能否自动生成每日出勤、请假审批、月度考勤报表、缺勤预警和工资表扣款导出。</p>
+</section>
+<section>
+<h2>Excel 页签说明</h2>
+<table>
+<tr><th>页签</th><th>填写重点</th><th>用途</th></tr>
+<tr><td>1_员工主档</td><td>员工编号、姓名、校区、岗位、入离职日期、审批校长、是否参与考勤</td><td>决定系统为谁生成考勤记录</td></tr>
+<tr><td>2_校区审批关系</td><td>每个校区的校长、备用审批人、HR复核人</td><td>决定请假和异常考勤流向</td></tr>
+<tr><td>3_班次与排班规则</td><td>早班、晚班、大小周、兼职/按课表规则</td><td>决定应出勤天数和迟到判定</td></tr>
+<tr><td>4_请假类型规则</td><td>事假、病假、年假、调休等是否扣薪、是否需附件</td><td>决定请假审批和月报统计</td></tr>
+<tr><td>5_考勤扣款规则</td><td>迟到、漏打卡、旷工、病假工资规则</td><td>决定薪酬导出扣款口径</td></tr>
+<tr><td>6_月度报表导出口径</td><td>月报和工资表需要哪些字段</td><td>决定后续导出格式</td></tr>
+<tr><td>7_上线检查清单</td><td>6 月上线前责任人、截止日期、状态</td><td>项目推进表</td></tr>
+</table>
+</section>
+<section>
+<h2>建议上线节奏</h2>
+<p><strong>6月5日前：</strong>补齐员工主档和校区审批关系。</p>
+<p><strong>6月10日前：</strong>确认班次、大小周、请假、扣款、薪酬导出口径。</p>
+<p><strong>6月中旬：</strong>搭建数据库和页面，在 1-2 个校区试运行。</p>
+<p><strong>6月底：</strong>用系统月报与现有 HR 汇总表对账，确认后再进入正式薪酬导出。</p>
+</section>
+<section>
+<h2>后续系统建议表结构</h2>
+<p>核心表建议包括：<code>employees</code>、<code>attendance</code>、<code>leave_requests</code>、<code>attendance_approvals</code>、<code>attendance_monthly_summary</code>、<code>attendance_rules</code>。其中用户提出的新建 <code>attendance</code> 表用于每日出勤状态记录，月度报表从每日记录和请假审批汇总生成。</p>
+</section>
+</main>
+</body>
+</html>

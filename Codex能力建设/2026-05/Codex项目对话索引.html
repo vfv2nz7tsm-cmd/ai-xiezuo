@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex 项目对话索引</title>
+  <style>
+    :root {
+      --bg: #f6f7f2;
+      --ink: #1f2933;
+      --muted: #667085;
+      --line: #d7dccf;
+      --panel: #ffffff;
+      --accent: #1f7a6b;
+      --accent-2: #b54708;
+      --soft: #e7f2ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      padding: 42px 28px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f6f7f2 100%);
+    }
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+    .header-inner {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      letter-spacing: 0;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 16px;
+    }
+    .notice {
+      margin: 24px 0;
+      padding: 16px 18px;
+      background: var(--soft);
+      border: 1px solid #c3ded7;
+      border-radius: 8px;
+      color: #17594f;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-height: 178px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    .card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .card a:hover { text-decoration: underline; }
+    .section {
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+    .paths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    code {
+      display: block;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #344054;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px 0 0;
+    }
+    @media (max-width: 860px) {
+      .grid, .paths { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      header { padding: 32px 20px 18px; }
+      main, .header-inner { width: min(100% - 28px, 1120px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="tag">Lexar2T / AI 协作工作台</span>
+      <h1>Codex 项目对话索引</h1>
+      <p class="sub">在 Codex app 的 API 模式、中文显示和项目管理稳定前，用文件系统承接长期项目上下文。VS Code 负责执行，这里负责沉淀。</p>
+    </div>
+  </header>
+  <main>
+    <div class="notice">
+      当前主入口：每个项目维护一份对话摘要；完成阶段性工作后追加更新。定稿业务文件再归档到鲸锐体育对应目录。
+    </div>
+
+    <section class="grid" aria-label="项目入口">
+      <article class="card">
+        <div>
+          <h2>鲸锐日报系统</h2>
+          <p>生产云端、路由扩展、页面修改、smoke 测试和部署纪律。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/鲸锐日报系统-对话摘要.md">打开摘要</a>
+      </article>
+      <article class="card">
+        <div>
+          <h2>小麦 API</h2>
+          <p>接口口径、RSA2 签名、订单课耗同步和只读边界。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/小麦API-对话摘要.md">打开摘要</a>
+      </article>
+      <article class="card">
+        <div>
+          <h2>目录治理</h2>
+          <p>Lexar2T 分桶、旧目录废弃、文件归位和清理规则。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/目录治理-对话摘要.md">打开摘要</a>
+      </article>
+      <article class="card">
+        <div>
+          <h2>营销活动</h2>
+          <p>私域、活动方案、转介绍、短视频和校区增长。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/营销活动-对话摘要.md">打开摘要</a>
+      </article>
+      <article class="card">
+        <div>
+          <h2>薪酬绩效</h2>
+          <p>薪酬、绩效、考勤、运营指标和内部管理制度。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/薪酬绩效-对话摘要.md">打开摘要</a>
+      </article>
+      <article class="card">
+        <div>
+          <h2>AI 协作规则</h2>
+          <p>跨工具规约、记忆迁移、能力建设和工作流调整。</p>
+        </div>
+        <a href="../../暂存/项目对话摘要/AI协作规则-对话摘要.md">打开摘要</a>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>固定路径</h2>
+      <div class="paths">
+        <code>/Volumes/Lexar2T/AI协作/暂存/项目对话摘要/</code>
+        <code>/Volumes/Lexar2T/AI协作/Codex能力建设/2026-05/Codex项目对话索引.html</code>
+        <code>/Volumes/Lexar2T/AI协作/AGENTS.md</code>
+        <code>/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md</code>
+      </div>
+    </section>
+
+    <footer>更新日期：2026-05-23</footer>
+  </main>
+</body>
+</html>

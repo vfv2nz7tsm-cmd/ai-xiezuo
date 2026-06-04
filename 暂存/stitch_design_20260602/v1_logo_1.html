@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>人事配置工作台 - Jingrui Daily Report</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-background": "#1b1b1e",
+                      "surface-bright": "#fbf8fc",
+                      "surface-dim": "#dbd9dc",
+                      "error-container": "#ffdad6",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-variant": "#e4e2e5",
+                      "primary": "#031635",
+                      "tertiary-container": "#3e2700",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed-variant": "#364768",
+                      "outline": "#75777f",
+                      "inverse-surface": "#303033",
+                      "surface-tint": "#4e5e81",
+                      "on-error-container": "#93000a",
+                      "primary-container": "#1a2b4b",
+                      "on-tertiary-container": "#b08d5b",
+                      "error": "#ba1a1a",
+                      "on-primary-container": "#8293b8",
+                      "tertiary-fixed": "#ffddb1",
+                      "on-secondary-container": "#626567",
+                      "on-tertiary-fixed": "#291800",
+                      "surface": "#fbf8fc",
+                      "surface-container-highest": "#e4e2e5",
+                      "surface-container-low": "#f5f3f6",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed-variant": "#5d4217",
+                      "inverse-on-surface": "#f2f0f3",
+                      "secondary-fixed": "#e0e3e5",
+                      "secondary": "#5c5f61",
+                      "on-secondary-fixed": "#191c1e",
+                      "surface-container-high": "#e9e7eb",
+                      "primary-fixed": "#d8e2ff",
+                      "on-secondary-fixed-variant": "#444749",
+                      "on-primary-fixed": "#081b3a",
+                      "surface-container": "#efedf0",
+                      "on-error": "#ffffff",
+                      "inverse-primary": "#b6c6ef",
+                      "primary-fixed-dim": "#b6c6ef",
+                      "on-surface": "#1b1b1e",
+                      "secondary-fixed-dim": "#c4c7c9",
+                      "outline-variant": "#c5c6cf",
+                      "background": "#fbf8fc",
+                      "on-tertiary": "#ffffff",
+                      "secondary-container": "#e0e3e5",
+                      "tertiary-fixed-dim": "#e8c08a",
+                      "tertiary": "#231400",
+                      "on-surface-variant": "#44474e"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {},
+              "fontFamily": {
+                      "headline": ["Inter"],
+                      "display": ["Inter"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              },
+              "fontSize": {}
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+          font-variation-settings: 'FILL' 1;
+        }
+        /* Soft Ambient Shadow for Level 1 Cards */
+        .shadow-ambient {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen">
+<!-- TopNavBar -->
+<nav class="fixed w-full top-0 z-50 bg-surface-container-lowest dark:bg-surface-container-lowest font-body text-sm border-b border-outline-variant shadow-sm flex justify-between items-center px-8 h-16">
+<!-- Brand / Left -->
+<div class="flex items-center gap-8">
+<div class="text-lg font-display font-bold text-primary dark:text-primary-fixed"><img alt="Jingrui Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1uhbJLc_30TYKeb0yhqgeDteRqM1jt0mpB6Z7gzlJD7oGfVUBewY47CUpdM4JThejCwP2T7DZTxiyoSYNFDQs73O7qkus0uc5p5zalymBv3goR2Sl79KBIKC54LjnzUpUL9MADId7p7J2YcTC-CV3VwivRO-arbiHLnuVgxW-TrJ-JWfADDkfd6-s6KbAEHn6FFiGXW4SvT-2lm8csqWE40YnSexV06Bmzjq209COE2ynQHkt1jxaxBTDVSdNu0Hq4qoOuXHWlsz_"/></div>
+<!-- Navigation Links -->
+<div class="hidden md:flex space-x-6 h-full items-center">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 h-full flex items-center pt-2 border-b-2 border-transparent" href="#">
+                    Daily Reports
+                </a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 h-full flex items-center pt-2 border-b-2 border-transparent" href="#">
+                    Operations
+                </a>
+<a class="text-primary font-bold border-b-2 border-primary pt-2 cursor-pointer active:opacity-80 h-full flex items-center" href="#">
+                    HR
+                </a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 h-full flex items-center pt-2 border-b-2 border-transparent" href="#">
+                    Inventory
+                </a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 h-full flex items-center pt-2 border-b-2 border-transparent" href="#">
+                    Config
+                </a>
+</div>
+</div>
+<!-- Trailing Actions / Right -->
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 rounded-full p-2 hover:bg-surface-container">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 rounded-full p-2 hover:bg-surface-container">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-80 rounded-full p-2 hover:bg-surface-container">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="ml-2 w-8 h-8 rounded-full bg-primary-container overflow-hidden border border-outline-variant cursor-pointer">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="A small circular user profile avatar featuring a minimalist corporate headshot. The background is a solid deep navy blue, with abstract white initials. The lighting is neutral and even, fitting a professional enterprise application interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCp2cZHfmIR8qLfX12Hk9I0icOUGlA6Xjgi0a2iDErd3MBje8ORFAPqBUTeeJavuxUF-zvu621wjDwvLNjE2cX7kpB4pPvv1fQFgYqY6ioPf9B8RT2bJ8vCUOko7R71djjbAb5ktbhrZ0ccFBw98ziqjszcDGuhoIgzW1CMj-UEq3xbXNvTLIb_dCqVpdP5BaVfKuigpElbrqYwc4-q4nyeXm9sZ7P21gGXSJ_FG1ZW9OFsKI-VnorNcvCV8gI9DC0BLAI7s7j2lEgG"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-16 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant shadow-none flex flex-col py-6 px-4 gap-2 z-40">
+<!-- Header -->
+<div class="flex items-center gap-3 px-4 mb-6">
+<img alt="Jingrui Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1uhbJLc_30TYKeb0yhqgeDteRqM1jt0mpB6Z7gzlJD7oGfVUBewY47CUpdM4JThejCwP2T7DZTxiyoSYNFDQs73O7qkus0uc5p5zalymBv3goR2Sl79KBIKC54LjnzUpUL9MADId7p7J2YcTC-CV3VwivRO-arbiHLnuVgxW-TrJ-JWfADDkfd6-s6KbAEHn6FFiGXW4SvT-2lm8csqWE40YnSexV06Bmzjq209COE2ynQHkt1jxaxBTDVSdNu0Hq4qoOuXHWlsz_"/>
+</div>
+<!-- Main Navigation -->
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body text-sm">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-body text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer bg-secondary-container text-on-secondary-container rounded-lg font-semibold hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined fill-icon">group</span>
+<span class="font-body text-sm">Staff Directory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-body text-sm">Resource Tracking</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body text-sm">Audit Logs</span>
+</a>
+</nav>
+<!-- Footer Navigation -->
+<div class="mt-auto flex flex-col gap-2 pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">contact_support</span>
+<span class="font-body text-sm">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-body text-sm">Sign Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 mt-16 p-8 min-h-[calc(100vh-4rem)] flex flex-col gap-6">
+<!-- Page Header -->
+<header class="flex justify-between items-end pb-4 border-b border-surface-variant">
+<div>
+<h1 class="text-2xl font-bold text-primary tracking-tight">人事配置工作台</h1>
+<p class="text-sm text-on-surface-variant mt-1">Manage staff deployment, status, and directory across all campuses.</p>
+</div>
+<div class="flex gap-3">
+<button class="px-4 py-2 border border-outline-variant rounded-lg text-sm font-medium text-on-surface hover:bg-surface-container transition-colors flex items-center gap-2 shadow-ambient bg-surface-container-lowest">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+                    Bulk Import
+                </button>
+<button class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-container transition-colors shadow-ambient flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">person_add</span>
+                    Add Employee
+                </button>
+</div>
+</header>
+<!-- Metrics Grid (Bento Style) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Metric Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-ambient flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<h3 class="text-sm font-medium text-on-surface-variant uppercase tracking-wider">Total Staff Count</h3>
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+</div>
+</div>
+<div>
+<div class="text-3xl font-bold text-primary mb-1">1,248</div>
+<div class="flex items-center text-xs">
+<span class="text-[#10B981] font-medium flex items-center mr-2">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +12
+                        </span>
+<span class="text-on-surface-variant">vs last month</span>
+</div>
+</div>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-ambient flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<h3 class="text-sm font-medium text-on-surface-variant uppercase tracking-wider">On-Duty Status</h3>
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+</div>
+</div>
+<div>
+<div class="text-3xl font-bold text-primary mb-1">98.5%</div>
+<div class="flex items-center text-xs">
+<span class="text-on-surface-variant mr-2">1,229 active today</span>
+<div class="w-full bg-surface-variant rounded-full h-1.5 flex-1 max-w-[100px]">
+<div class="bg-[#10B981] h-1.5 rounded-full" style="width: 98.5%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-ambient flex flex-col justify-between relative overflow-hidden">
+<div class="absolute right-0 bottom-0 opacity-5 pointer-events-none transform translate-x-4 translate-y-4">
+<span class="material-symbols-outlined text-[120px]">engineering</span>
+</div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<h3 class="text-sm font-medium text-on-surface-variant uppercase tracking-wider">Recruitment Progress</h3>
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">person_search</span>
+</div>
+</div>
+<div class="relative z-10">
+<div class="text-3xl font-bold text-primary mb-1">45 <span class="text-lg font-normal text-on-surface-variant">/ 60</span></div>
+<div class="flex items-center text-xs">
+<span class="text-[#F59E0B] font-medium mr-2">Target Q3</span>
+<span class="text-on-surface-variant">Open requisitions</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Middle Section: Chart and Quick Actions -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Chart Container -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient p-6">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-base font-semibold text-primary">Status Distribution</h3>
+<button class="text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+<!-- Abstract visual representation of a chart -->
+<div class="h-48 w-full flex items-end gap-4 mt-4 px-2"><div class="w-1/4 bg-primary rounded-t-lg h-[85%] flex justify-center pb-2 text-xs text-on-primary items-end transition-all hover:brightness-110">FT</div><div class="w-1/4 bg-on-primary-container rounded-t-lg h-[15%] flex justify-center pb-2 text-xs text-on-primary items-end transition-all hover:brightness-110">PT</div><div class="w-1/4 bg-outline-variant rounded-t-lg h-[5%] flex justify-center pb-2 text-xs text-on-surface items-end transition-all hover:brightness-110">C</div><div class="w-1/4 flex-1"></div></div>
+<div class="flex gap-4 mt-4 pt-4 border-t border-surface-variant text-xs text-on-surface-variant justify-center"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Full-Time (85%)</div><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-on-primary-container"></span> Part-Time (15%)</div><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span> Contractor (5%)</div></div>
+</div>
+<!-- Contextual Card -->
+<div class="bg-primary text-on-primary rounded-xl p-6 flex flex-col justify-between shadow-lg ring-1 ring-white/10 relative overflow-hidden">
+<!-- Abstract decorative element -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full transform translate-x-16 -translate-y-16"></div>
+<div>
+<h3 class="text-lg font-semibold mb-2">Campus Readiness</h3>
+<p class="text-sm text-on-primary-container leading-relaxed">
+                        North Campus currently requires 3 additional lead positions to meet operational thresholds for Q4.
+                    </p>
+</div>
+<button class="mt-6 w-full py-2 bg-on-primary text-primary rounded-lg text-sm font-medium hover:bg-surface-variant transition-colors flex justify-center items-center gap-2">
+                    Review Allocations
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Directory Table Section -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient flex flex-col">
+<!-- Table Controls -->
+<div class="p-4 border-b border-surface-variant flex justify-between items-center bg-surface-bright rounded-t-xl">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 text-sm border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-on-surface placeholder-on-surface-variant" placeholder="Search staff..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 border border-outline-variant rounded text-sm text-on-surface hover:bg-surface-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">filter_list</span> Filter
+                    </button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm text-on-surface">
+<thead class="bg-surface-container-low text-xs text-on-surface-variant uppercase font-medium border-b border-surface-variant">
+<tr>
+<th class="px-6 py-4">Employee Name</th>
+<th class="px-6 py-4">Campus</th>
+<th class="px-6 py-4">Position</th>
+<th class="px-6 py-4">Status</th>
+<th class="px-6 py-4">Entry Date</th>
+<th class="px-6 py-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold text-xs">LC</div>
+                                Lin Chen
+                            </td>
+<td class="px-6 py-4 text-on-surface-variant">North Campus</td>
+<td class="px-6 py-4">Operations Manager</td>
+<td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm">Active</span></td>
+<td class="px-6 py-4 text-on-surface-variant">2022-03-15</td>
+<td class="px-6 py-4 text-right"><div class="flex justify-end gap-2"><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">edit</span></button></div></td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold text-xs">JW</div>
+                                James Wang
+                            </td>
+<td class="px-6 py-4 text-on-surface-variant">South Campus</td>
+<td class="px-6 py-4">Senior Analyst</td>
+<td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm">Active</span></td>
+<td class="px-6 py-4 text-on-surface-variant">2023-01-10</td>
+<td class="px-6 py-4 text-right"><div class="flex justify-end gap-2"><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">edit</span></button></div></td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold text-xs">SZ</div>
+                                Sarah Zhang
+                            </td>
+<td class="px-6 py-4 text-on-surface-variant">East Campus</td>
+<td class="px-6 py-4">Logistics Coordinator</td>
+<td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shadow-sm">On Leave</span></td>
+<td class="px-6 py-4 text-on-surface-variant">2021-11-05</td>
+<td class="px-6 py-4 text-right"><div class="flex justify-end gap-2"><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">edit</span></button></div></td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold text-xs">ML</div>
+                                Michael Liu
+                            </td>
+<td class="px-6 py-4 text-on-surface-variant">West Campus</td>
+<td class="px-6 py-4">Security Lead</td>
+<td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm">Active</span></td>
+<td class="px-6 py-4 text-on-surface-variant">2020-08-22</td>
+<td class="px-6 py-4 text-right"><div class="flex justify-end gap-2"><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="p-1.5 rounded-lg hover:bg-surface-container text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined text-[18px]">edit</span></button></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-6 py-3 border-t border-surface-variant flex justify-between items-center text-sm text-on-surface-variant bg-surface-bright rounded-b-xl">
+<div class="">Showing 1 to 4 of 1,248 entries</div>
+<div class="flex gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant disabled:opacity-50"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+</div>
+</div>
+</section>
+</main>
+</body></html>

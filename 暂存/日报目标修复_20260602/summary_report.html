@@ -1,0 +1,2077 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日报汇总 · 鲸锐</title>
+<style>
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --gold:         #b27a1f;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --purple:       #6b4f8a;
+    --purple-soft:  #efeaf5;
+
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+
+    --shadow-1: 0 1px 2px rgba(15, 22, 34, 0.04);
+    --shadow-2: 0 2px 8px rgba(15, 22, 34, 0.06), 0 1px 2px rgba(15, 22, 34, 0.04);
+    --shadow-3: 0 8px 24px rgba(15, 22, 34, 0.08);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; }
+  input, select { -webkit-appearance: none; appearance: none; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 2.5vw, 28px) 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── Page header ──────────────────────────── */
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 4px;
+  }
+  .page-head h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .page-head .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .head-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Buttons ─────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .btn-primary {
+    background: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover { border-color: var(--brand-2); color: var(--brand); }
+  .btn-warn {
+    background: var(--surface);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .btn-warn:hover { background: var(--warn-soft); }
+
+  /* ── Card ─────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .card-header .meta {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Filter bar ───────────────────────────── */
+  .filter-card {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 120px;
+  }
+  .field label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input, .field select {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .field-search {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .field-search input { padding-left: 30px; width: 100%; }
+  .field-search svg {
+    position: absolute;
+    left: 9px;
+    top: calc(50% + 7px);
+    transform: translateY(-50%);
+    width: 14px; height: 14px;
+    color: var(--muted-2);
+    pointer-events: none;
+  }
+  .quick-range {
+    display: flex;
+    gap: 4px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .quick-range button {
+    background: transparent;
+    border: 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .quick-range button:hover { background: var(--surface); }
+  .quick-range button.active {
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: var(--shadow-1);
+    font-weight: 500;
+  }
+  .filter-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--line);
+    align-self: flex-end;
+    margin-bottom: 4px;
+  }
+
+  /* ── Snapshot KPI grid ────────────────────── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 1.1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .kpi {
+    background: var(--surface);
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 108px;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .kpi-label .tag {
+    font-size: 9.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .kpi-value .unit {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 2px;
+  }
+  .kpi-trend {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-trend .delta {
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .delta.up { color: var(--success); }
+  .delta.down { color: var(--danger); }
+  .delta.flat { color: var(--muted); }
+  .kpi.primary .kpi-value { color: var(--brand); font-size: 28px; }
+  .kpi.danger .kpi-value { color: var(--danger); }
+  .kpi.warn .kpi-value { color: var(--warn); }
+
+  /* ── 3-column brief grid ──────────────────── */
+  .brief-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1.1fr;
+    gap: 16px;
+  }
+  .brief-grid > .card { padding: 18px; }
+
+  /* Rank list with bars */
+  .rank-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+  }
+  .rank-tabs button {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .rank-tabs button.active {
+    background: var(--surface);
+    color: var(--brand);
+    font-weight: 500;
+    box-shadow: var(--shadow-1);
+  }
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 22px 1fr 60px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .rank-row .pos {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    display: grid; place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-row.top .pos {
+    background: var(--accent);
+    color: #fff;
+  }
+  .rank-bar-wrap {
+    position: relative;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+  .rank-bar {
+    position: absolute;
+    inset: 4px 0;
+    background: var(--brand-soft);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .rank-row.top .rank-bar { background: var(--accent); opacity: 0.18; }
+  .rank-name {
+    position: relative;
+    padding: 0 8px;
+    font-size: 12.5px;
+    color: var(--ink);
+    z-index: 1;
+  }
+  .rank-value {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .rank-row.top .rank-value { color: var(--accent-2); font-weight: 600; }
+
+  /* Alert list */
+  .alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .alert-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.45;
+    border-left: 3px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .alert-item .icon {
+    width: 14px; height: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--muted);
+  }
+  .alert-item.bad {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-left-color: var(--danger);
+  }
+  .alert-item.bad .icon { color: var(--danger); }
+  .alert-item.ok {
+    background: var(--success-soft);
+    color: var(--success);
+    border-left-color: var(--success);
+  }
+  .alert-item.ok .icon { color: var(--success); }
+  .alert-item.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-left-color: var(--warn);
+  }
+  .alert-item.warn .icon { color: var(--warn); }
+
+  /* Missing tags */
+  .missing-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .missing-tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    border: 1px solid rgba(185, 51, 47, 0.18);
+    font-weight: 500;
+  }
+  .missing-tag.ok {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: rgba(31, 122, 87, 0.18);
+  }
+  .missing-empty {
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 10px 0;
+  }
+
+  /* ── Coverage row ─────────────────────────── */
+  .coverage-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cov-cell {
+    background: var(--surface);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cov-cell .label {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+  .cov-cell .value {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .cov-cell.coach .value { color: var(--brand-2); }
+  .cov-cell.consult .value { color: var(--info); }
+  .cov-cell.principal .value { color: var(--purple); }
+  .cov-cell.campus .value { color: var(--gold); }
+
+  /* ── Goal cards with rings ────────────────── */
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .goal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .goal-head .title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .goal-head .badge {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-weight: 500;
+    border: 1px solid var(--line);
+  }
+  .goal-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .ring {
+    --p: 65;
+    --col: var(--brand-2);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: conic-gradient(var(--col) calc(var(--p) * 1%), var(--brand-soft) 0);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .ring::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: var(--surface);
+    border-radius: 50%;
+  }
+  .ring .pct {
+    position: relative;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .goal-stat .actual {
+    font-size: 19px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .goal-stat .target {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .goal-card.observe .ring {
+    --col: var(--info);
+    background: var(--info-soft);
+  }
+  .goal-card.observe .ring::before { display: none; }
+  .goal-card.observe .ring .pct {
+    font-size: 16px;
+    color: var(--info);
+  }
+
+  /* Campus goal table */
+  .campus-goal {
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .campus-goal-head {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .campus-goal-head h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── Refund card ──────────────────────────── */
+  .refund-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .refund-cell {
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+  .refund-cell .label {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .refund-cell .value {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--danger);
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  .refund-cell .delta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Table ────────────────────────────────── */
+  .reports-section { display: flex; flex-direction: column; gap: 14px; }
+  .campus-block {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .campus-block-head {
+    padding: 11px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .campus-block-head .name {
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .campus-block-head .count {
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 2px 7px;
+    background: var(--surface);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .campus-block-head .right { display: flex; align-items: center; gap: 12px; }
+  .campus-block-head .summary {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  th {
+    background: var(--surface);
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  td { color: var(--ink); }
+  td.num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  td.right { text-align: right; }
+  td.muted { color: var(--muted); }
+
+  .role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .role-tag::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .role-tag.coach { background: var(--success-soft); color: var(--success); }
+  .role-tag.consult { background: var(--info-soft); color: var(--info); }
+  .role-tag.principal { background: var(--purple-soft); color: var(--purple); }
+
+  .rate-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .rate-cell .mini-bar {
+    width: 40px; height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rate-cell .mini-bar > span {
+    display: block; height: 100%;
+    background: var(--brand-2);
+    border-radius: 2px;
+  }
+  .rate-cell.high { color: var(--success); }
+  .rate-cell.high .mini-bar > span { background: var(--success); }
+  .rate-cell.mid { color: var(--warn); }
+  .rate-cell.mid .mini-bar > span { background: var(--warn); }
+  .rate-cell.low { color: var(--danger); }
+  .rate-cell.low .mini-bar > span { background: var(--danger); }
+
+  .grade {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .grade.a { background: var(--success-soft); color: var(--success); }
+  .grade.b { background: var(--brand-soft); color: var(--brand); }
+  .grade.c { background: var(--warn-soft); color: var(--warn); }
+  .grade.d { background: var(--danger-soft); color: var(--danger); }
+
+  .link-btn {
+    background: transparent;
+    border: 0;
+    color: var(--brand-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-btn:hover { color: var(--brand); text-decoration: underline; }
+
+  /* ── Detail drawer ────────────────────────── */
+  .drawer-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 22, 0.32);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 90;
+  }
+  .drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(540px, 100vw);
+    background: var(--surface);
+    box-shadow: -4px 0 24px rgba(15, 30, 22, 0.10);
+    transform: translateX(100%);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer-mask.show { opacity: 1; pointer-events: auto; }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .drawer-title { display: flex; flex-direction: column; gap: 4px; }
+  .drawer-title h3 { font-size: 16px; font-weight: 600; }
+  .drawer-title .sub { color: var(--muted); font-size: 12.5px; display: flex; gap: 10px; }
+  .drawer-close {
+    background: transparent;
+    border: 1px solid var(--line);
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    display: grid; place-items: center;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .drawer-close:hover { border-color: var(--ink-2); color: var(--ink); }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px;
+  }
+  .detail-section {
+    margin-bottom: 20px;
+  }
+  .detail-section h4 {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .detail-item {
+    padding: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .detail-item .k { color: var(--muted); }
+  .detail-item .v {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .live-status .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ── Responsive ───────────────────────────── */
+  @media (max-width: 1180px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .brief-grid { grid-template-columns: 1fr 1fr; }
+    .brief-grid > .card:nth-child(3) { grid-column: 1 / -1; }
+    .goals-grid { grid-template-columns: repeat(2, 1fr); }
+    .page { padding: 18px 18px 60px; }
+  }
+  @media (max-width: 768px) {
+    html, body { font-size: 13.5px; }
+    .page {
+      padding: 12px 12px 60px;
+      gap: 12px;
+    }
+    .page-head { flex-direction: column; gap: 12px; }
+    .page-head h1 { font-size: 19px; }
+    .page-head .sub { font-size: 12px; }
+    .head-actions {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+      padding-bottom: 4px;
+    }
+    .head-actions::-webkit-scrollbar { display: none; }
+    .btn {
+      padding: 9px 14px;
+      min-height: 38px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi { padding: 14px 14px 12px; min-height: 92px; }
+    .kpi-value { font-size: 21px; }
+    .kpi.primary .kpi-value { font-size: 22px; }
+
+    .brief-grid { grid-template-columns: 1fr; }
+    .brief-grid > .card:nth-child(3) { grid-column: auto; }
+    .coverage-row { grid-template-columns: repeat(2, 1fr); }
+    .refund-grid { grid-template-columns: repeat(2, 1fr); }
+    .goals-grid { grid-template-columns: 1fr 1fr; }
+
+    .filter-card {
+      padding: 12px;
+      gap: 10px;
+    }
+    .quick-range {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+    }
+    .quick-range::-webkit-scrollbar { display: none; }
+    .quick-range button { flex-shrink: 0; min-height: 32px; }
+    .filter-divider { display: none; }
+    .field { min-width: calc(50% - 5px); flex: 1; }
+    .field-search { min-width: 100%; flex-basis: 100%; }
+    .field input, .field select {
+      min-height: 38px;
+      font-size: 14px;
+      padding: 9px 10px;
+    }
+    .field-search input { padding-left: 32px; }
+    .field-search svg { top: calc(50% + 8px); }
+
+    .card { padding: 14px; }
+    .card-header { flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+    .campus-block-head {
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+    }
+    .campus-block-head .summary {
+      font-size: 11px;
+      flex-basis: 100%;
+      order: 3;
+    }
+
+    /* 表格水平横滚（保留所有列） */
+    .campus-block { overflow: hidden; }
+    .campus-block > table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+    }
+    th, td { padding: 9px 10px; font-size: 12px; }
+
+    /* 抽屉占满 */
+    .drawer { width: 100vw; }
+    .drawer-head { padding: 14px 16px; }
+    .drawer-body { padding: 14px 16px; }
+    .detail-grid { grid-template-columns: 1fr; }
+
+    .goal-card { padding: 14px; gap: 10px; }
+    .ring { width: 48px; height: 48px; }
+    .goal-stat .actual { font-size: 17px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 10px 10px 60px; }
+    .page-head h1 { font-size: 18px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .kpi { padding: 12px 12px 10px; min-height: 84px; }
+    .kpi-label { font-size: 10.5px; }
+    .kpi-value { font-size: 19px; }
+    .coverage-row { grid-template-columns: repeat(2, 1fr); }
+    .cov-cell { padding: 11px 12px; }
+    .cov-cell .value { font-size: 18px; }
+    .refund-grid { grid-template-columns: 1fr 1fr; }
+    .refund-cell { padding: 11px 12px; }
+    .refund-cell .value { font-size: 18px; }
+    .goals-grid { grid-template-columns: 1fr; }
+    .head-actions .btn span { display: inline; }
+    .head-actions .btn { padding: 9px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Page head -->
+  <header class="page-head">
+    <div>
+      <h1>日报汇总 <span id="liveDateLabel" style="font-size:13px;color:var(--muted);font-weight:normal;margin-left:8px;"></span></h1>
+      <p class="sub">按日期与校区聚合查看 · 异常自动告警 · 一键导出与复制 · <span id="liveClock" style="font-variant-numeric:tabular-nums;"></span></p>
+    </div>
+    <div class="head-actions">
+      <span class="live-status"><span class="dot"></span><span id="autoRefreshStatus">自动刷新中 · 30s</span></span>
+      <button class="btn btn-warn" onclick="copyMissing()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制未填报
+      </button>
+      <button class="btn btn-ghost" onclick="exportCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        导出 CSV
+      </button>
+      <button class="btn btn-primary" onclick="loadData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.5L3 16"/><path d="M3 21v-5h5"/></svg>
+        立即刷新
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="card filter-card">
+    <div class="quick-range" id="quickRange">
+      <button data-days="0">今天</button>
+      <button data-days="7" class="active">近 7 天</button>
+      <button data-days="30">近 30 天</button>
+      <button data-days="month">本月</button>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="field">
+      <label>开始日期</label>
+      <input type="date" id="startDate" onchange="loadData()">
+    </div>
+    <div class="field">
+      <label>结束日期</label>
+      <input type="date" id="endDate" onchange="loadData()">
+    </div>
+    <div class="field">
+      <label>校区</label>
+      <select id="campusFilter" onchange="loadData()">
+        <option value="">全部校区</option>
+        <option value="一中校区">一中校区</option>
+        <option value="二中校区">二中校区</option>
+        <option value="吴忠校区">吴忠校区</option>
+        <option value="阅海校区">阅海校区</option>
+        <option value="实验二小校区">实验二小校区</option>
+        <option value="湖畔校区">湖畔校区</option>
+        <option value="十二小校区">十二小校区</option>
+        <option value="中海环宇校区">中海环宇校区</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>填报状态</label>
+      <select id="statusFilter" onchange="loadData()">
+        <option value="">全部</option>
+        <option value="filed">仅已填</option>
+        <option value="missing">仅未填</option>
+      </select>
+    </div>
+    <div class="field field-search">
+      <label>搜索</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" placeholder="按姓名、备注…" oninput="loadData()">
+    </div>
+  </div>
+
+  <!-- Snapshot KPI grid -->
+  <section class="card" style="padding: 18px;">
+    <div class="card-header">
+      <div>
+        <h2>今日经营快照</h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">按当前筛选范围统计</p>
+      </div>
+      <span class="meta" id="opsRangeLabel">—</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi primary">
+        <div class="kpi-label">总日报数 <span class="tag">核心</span></div>
+        <div class="kpi-value" id="statTotal">0</div>
+        <div class="kpi-trend">教练 <span id="statCoach">0</span> · 顾问 <span id="statConsult">0</span> · 校长 <span id="statPrincipal">0</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">总营收</div>
+        <div class="kpi-value" id="opsRevenue">¥0</div>
+        <div class="kpi-trend">本期累计</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">消课金额</div>
+        <div class="kpi-value" id="opsConsume">¥0</div>
+        <div class="kpi-trend">本期累计</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">消课课时</div>
+        <div class="kpi-value" id="opsHours">0<span class="unit">h</span></div>
+        <div class="kpi-trend">本期累计</div>
+      </div>
+      <div class="kpi warn">
+        <div class="kpi-label">新签营收</div>
+        <div class="kpi-value" id="opsNewRevenue">¥0</div>
+        <div class="kpi-trend">本期累计</div>
+      </div>
+      <div class="kpi danger">
+        <div class="kpi-label">校长填报覆盖</div>
+        <div class="kpi-value" id="opsPrincipalCoverage">0 / 8</div>
+        <div class="kpi-trend"><span id="opsMissingPrincipals" style="color: var(--danger);">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 column brief -->
+  <section class="brief-grid">
+
+    <!-- Rank -->
+    <div class="card">
+      <div class="card-header">
+        <h2>校区排行</h2>
+        <span class="meta">前 8 名</span>
+      </div>
+      <div class="rank-tabs" id="rankTabs">
+        <button class="active" data-rank="revenue">营收</button>
+        <button data-rank="consume">消课</button>
+        <button data-rank="newRevenue">新签</button>
+      </div>
+      <div class="rank-list" id="revenueRanking">
+        <div class="empty" style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px;">加载中…</div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="card">
+      <div class="card-header">
+        <h2>异常与动作提醒</h2>
+        <span class="meta" id="opsAlertsCount">0 条</span>
+      </div>
+      <div class="alert-list" id="opsAlerts">
+        <div class="alert-item">暂无提醒</div>
+      </div>
+    </div>
+
+    <!-- Missing -->
+    <div class="card">
+      <div class="card-header">
+        <h2>未填报名单</h2>
+        <span class="meta" id="missingCountMeta">截至 —</span>
+      </div>
+      <div class="missing-tags" id="missingTags">
+        <span style="font-size:12px;color:var(--muted);">加载中…</span>
+      </div>
+      <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; color: var(--muted);">共 <strong id="missingTotalNum" style="color: var(--danger); font-variant-numeric: tabular-nums;">0</strong> 人未提交</span>
+        <button class="link-btn" onclick="copyMissing()">复制名单 →</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Coverage -->
+  <section>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px;">
+      <div>
+        <h2 style="font-size: 14px; font-weight: 600;">填报覆盖</h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">按岗位与校区拆解</p>
+      </div>
+    </div>
+    <div class="coverage-row">
+      <div class="cov-cell">
+        <div class="label">总日报</div>
+        <div class="value" id="covTotal">0</div>
+      </div>
+      <div class="cov-cell coach">
+        <div class="label">教练</div>
+        <div class="value" id="covCoach">0</div>
+      </div>
+      <div class="cov-cell consult">
+        <div class="label">顾问</div>
+        <div class="value" id="covConsult">0</div>
+      </div>
+      <div class="cov-cell principal">
+        <div class="label">校长</div>
+        <div class="value" id="covPrincipal">0</div>
+      </div>
+      <div class="cov-cell campus">
+        <div class="label">涉及校区</div>
+        <div class="value" id="covCampus">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Goals -->
+  <section class="card" id="campusGoalSection">
+    <div class="card-header">
+      <div>
+        <h2>总公司月度目标与完成率</h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 2px;"><span id="goalMonth">—</span></p>
+      </div>
+      <span class="meta" id="goalMonthMeta">—</span>
+    </div>
+
+    <div class="goals-grid">
+      <div class="goal-card">
+        <div class="goal-head">
+          <span class="title">校区营收</span>
+          <span class="badge">核心</span>
+        </div>
+        <div class="goal-body">
+          <div class="ring" id="campusRevenueRing" style="--p: 0; --col: var(--brand-2);">
+            <span class="pct" id="campusRevenueRate">0%</span>
+          </div>
+          <div class="goal-stat">
+            <div class="actual" id="campusRevenue">¥0</div>
+            <div class="target">/ <span id="campusRevenueTarget">¥0</span> 目标</div>
+            <div class="goal-bar"><div class="goal-bar-fill" id="campusRevenueBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <span class="title">校区消课</span>
+          <span class="badge">核心</span>
+        </div>
+        <div class="goal-body">
+          <div class="ring" id="campusConsumeRing" style="--p: 0; --col: var(--info);">
+            <span class="pct" id="campusConsumeRate">0%</span>
+          </div>
+          <div class="goal-stat">
+            <div class="actual" id="campusConsume">¥0</div>
+            <div class="target">/ <span id="campusConsumeTarget">¥0</span> 目标</div>
+            <div class="goal-bar"><div class="goal-bar-fill" id="campusConsumeBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <span class="title">续费营收</span>
+          <span class="badge">核心</span>
+        </div>
+        <div class="goal-body">
+          <div class="ring" id="renewRevenueRing" style="--p: 0; --col: var(--success);">
+            <span class="pct" id="renewRevenueRate">0%</span>
+          </div>
+          <div class="goal-stat">
+            <div class="actual" id="renewRevenue">¥0</div>
+            <div class="target">/ <span id="renewRevenueTarget">¥0</span> 目标</div>
+            <div class="goal-bar"><div class="goal-bar-fill" id="renewRevenueBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <span class="title">新签营收</span>
+          <span class="badge">核心</span>
+        </div>
+        <div class="goal-body">
+          <div class="ring" id="newRevenueRing" style="--p: 0; --col: var(--gold);">
+            <span class="pct" id="newRevenueRate">0%</span>
+          </div>
+          <div class="goal-stat">
+            <div class="actual" id="newRevenue">¥0</div>
+            <div class="target">/ <span id="newRevenueTarget">¥0</span> 目标</div>
+            <div class="goal-bar"><div class="goal-bar-fill" id="newRevenueBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campus completion table -->
+    <div class="campus-goal">
+      <div class="campus-goal-head">
+        <h3>各校区目标完成率</h3>
+        <span style="color: var(--muted); font-size: 12px;">综合评级 = 营收完成率 × 0.6 + 消课完成率 × 0.4</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>校区</th>
+            <th class="right">营收目标</th>
+            <th class="right">营收完成率</th>
+            <th class="right">消课目标</th>
+            <th class="right">消课完成率</th>
+            <th class="right">综合评级</th>
+            <th class="right">本期营收</th>
+            <th>校长</th>
+          </tr>
+        </thead>
+        <tbody id="campusGoalBody">
+          <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Refund section -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 style="display:flex;align-items:center;gap:8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--danger);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          退费 / 转校（负向指标）
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">连续 3 天异常请重点跟进</p>
+      </div>
+    </div>
+    <div class="refund-grid">
+      <div class="refund-cell">
+        <div class="label">退款金额</div>
+        <div class="value" id="refundAmount">¥0</div>
+      </div>
+      <div class="refund-cell">
+        <div class="label">退款人数</div>
+        <div class="value" id="refundCount">0</div>
+      </div>
+      <div class="refund-cell">
+        <div class="label">转校人数</div>
+        <div class="value" id="transferCount">0</div>
+      </div>
+      <div class="refund-cell">
+        <div class="label">退费占营收</div>
+        <div class="value" id="refundRate">0%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detail report list -->
+  <section class="reports-section">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <h2 style="font-size: 14px; font-weight: 600;">日报明细</h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">按校区分组 · 默认折叠，点击校区栏展开</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="toggleAllSections(false)">全部折叠</button>
+        <button class="btn btn-ghost" onclick="toggleAllSections(true)">全部展开</button>
+      </div>
+    </div>
+
+    <div id="reportList">
+      <div class="empty" style="text-align:center;color:var(--muted);padding:40px 20px;">加载中…</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Detail drawer (动态填充) -->
+<div class="drawer-mask" id="drawerMask" onclick="closeDetail()"></div>
+<aside class="drawer" id="detailModal">
+  <div class="drawer-head">
+    <div class="drawer-title">
+      <h3 id="detailTitle">日报详情</h3>
+    </div>
+    <button class="drawer-close" onclick="closeDetail()">×</button>
+  </div>
+  <div class="drawer-body" id="detailContent">—</div>
+</aside>
+
+<!-- 离线提示条（沿用老页面） -->
+<div id="offlineBar" class="offline-bar" style="display:none;">⚠ 当前离线，数据可能滞后</div>
+
+<style>
+  /* 迁移补充样式：drawer.show / role-tag / goal-bar / offline-bar / rank / alert / missing */
+  .drawer-mask { position: fixed; inset: 0; background: rgba(15,22,34,0.4); opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 100; }
+  .drawer-mask.show { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; right: 0; top: 0; bottom: 0; width: min(440px, 92vw); background: var(--surface); transform: translateX(100%); transition: transform .22s ease; z-index: 101; display: flex; flex-direction: column; box-shadow: -8px 0 32px rgba(15,22,34,0.12); }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .drawer-head h3 { font-size: 15px; font-weight: 600; }
+  .drawer-close { background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--muted); width: 32px; height: 32px; border-radius: 8px; }
+  .drawer-close:hover { background: var(--surface-2); color: var(--ink); }
+  .drawer-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+  .detail-item { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed var(--line-2); font-size: 13px; }
+  .detail-item:last-child { border-bottom: 0; }
+  .detail-label { color: var(--muted); flex-shrink: 0; }
+  .detail-value { color: var(--ink); font-weight: 500; text-align: right; word-break: break-all; }
+
+  .role-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 500; }
+  .role-tag.coach { background: var(--success-soft); color: var(--success); }
+  .role-tag.consult { background: var(--info-soft); color: var(--info); }
+  .role-tag.principal { background: var(--purple-soft); color: var(--purple); }
+
+  .goal-bar { margin-top: 6px; height: 5px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
+  .goal-bar-fill { height: 100%; background: var(--brand-3); border-radius: 999px; transition: width .3s ease; }
+  .goal-bar-fill.green { background: var(--success); }
+  .goal-bar-fill.yellow { background: var(--warn); }
+  .goal-bar-fill.red { background: var(--danger); }
+
+  .offline-bar { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(185,51,47,0.18); padding: 6px 14px; border-radius: 999px; font-size: 12px; z-index: 99; }
+
+  /* 排行 row 适配 */
+  .rank-list .bar-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line-2); position: relative; font-size: 13px; }
+  .rank-list .bar-row:last-child { border-bottom: 0; }
+  .rank-list .bar-row b { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand-2); font-weight: 600; font-size: 11.5px; font-style: normal; }
+  .rank-list .bar-row.top b { background: var(--accent-soft); color: var(--accent-2); }
+  .rank-list .bar-row span { color: var(--ink-2); position: relative; z-index: 1; }
+  .rank-list .bar-row strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+  .rank-list .bar-row::before { content: ''; position: absolute; left: 34px; right: 90px; top: 50%; height: 22px; transform: translateY(-50%); background: linear-gradient(90deg, var(--brand-soft), transparent); width: var(--w, 0%); border-radius: 6px; opacity: 0.55; }
+
+  /* alert-item 老类名映射到新视觉 */
+  .alert-list .alert-item { padding: 10px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line-2); }
+  .alert-list .alert-item + .alert-item { margin-top: 8px; }
+  .alert-list .alert-item.bad { background: var(--danger-soft); border-color: rgba(185,51,47,0.18); color: #7e211e; }
+  .alert-list .alert-item.warn { background: var(--warn-soft); border-color: rgba(178,122,31,0.18); color: var(--accent-2); }
+  .alert-list .alert-item.ok { background: var(--success-soft); border-color: rgba(31,122,87,0.18); color: var(--success); }
+
+  /* missing-tag */
+  .missing-tag { display: inline-block; padding: 4px 10px; margin: 3px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(185,51,47,0.18); font-size: 12px; }
+
+  /* campus-section（老 renderCampusSection 输出） */
+  .campus-section { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-1); }
+  .campus-section.collapsed .campus-table-wrap { display: none; }
+  .campus-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; gap: 12px; flex-wrap: wrap; cursor: pointer; user-select: none; }
+  .campus-title:hover .campus-toggle { color: var(--brand); }
+  .campus-title-left { display: flex; align-items: center; gap: 8px; }
+  .campus-toggle { display: inline-block; transition: transform .18s ease; color: var(--muted); font-size: 12px; }
+  .campus-section.collapsed .campus-toggle { transform: rotate(-90deg); }
+  .campus-count { font-size: 12px; color: var(--muted); font-weight: normal; }
+  .collapse-btn { background: var(--surface-2); border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
+  .collapse-btn:hover { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-tint); }
+  .campus-section table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .campus-section th, .campus-section td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line-2); }
+  .campus-section th { color: var(--muted); font-weight: 500; background: var(--surface-2); font-size: 11.5px; }
+  .campus-section .total-row td { background: var(--brand-soft); }
+  .expand-btn { color: var(--info); cursor: pointer; font-size: 12px; }
+  .expand-btn:hover { text-decoration: underline; }
+
+  /* 校区目标完成率表 列对齐 */
+  .campus-goal table th,
+  .campus-goal table td { vertical-align: middle; }
+  .campus-goal table th { text-align: left; }
+  .campus-goal table th.right,
+  .campus-goal table td.num { text-align: right; }
+  .campus-goal table th:nth-child(2), .campus-goal table td:nth-child(2),
+  .campus-goal table th:nth-child(3), .campus-goal table td:nth-child(3),
+  .campus-goal table th:nth-child(4), .campus-goal table td:nth-child(4) { text-align: center; }
+
+  /* rate-cell 校区目标表 */
+  .rate-cell { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .rate-cell.rate-high { background: var(--success-soft); color: var(--success); }
+  .rate-cell.rate-mid { background: var(--warn-soft); color: var(--accent-2); }
+  .rate-cell.rate-low { background: var(--danger-soft); color: var(--danger); }
+  .rate-cell.rate-none { background: var(--surface-2); color: var(--muted); }
+  .no-goal { color: var(--muted-2); font-size: 11.5px; }
+
+  .fade-refresh { opacity: 0.5; transition: opacity .15s ease; }
+  .skeleton { height: 80px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: skel 1.4s linear infinite; border-radius: var(--radius); }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .empty { text-align: center; color: var(--muted); padding: 30px 16px; font-size: 13px; }
+</style>
+
+<script>
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+
+  const API_SERVER = '';
+  const API_TOKEN = new URLSearchParams(location.search).get('token') || localStorage.getItem('jingrui_report_token') || 'jingrui2026@report';
+  localStorage.setItem('jingrui_report_token', API_TOKEN);
+
+  const DEFAULT_GOALS = { campusRevenue: 0, campusConsume: 0, renewRevenue: 0, newRevenue: 0 };
+  let currentGoals = { ...DEFAULT_GOALS };
+  let campusGoals = {};
+  let latestCampusData = {};
+  let latestMissing = [];
+  let activeRankField = 'revenue';
+  let globalReports = [];
+  let filteredReports = [];
+
+  const CAMPUS_LIST = ['一中校区', '二中校区', '吴忠校区', '阅海校区', '实验二小校区', '湖畔校区', '十二小校区', '中海环宇校区'];
+
+  function normalizeCampus(campus) {
+    if (campus === '十七小校区') return '中海环宇校区';
+    if (campus === '17小校区') return '中海环宇校区';
+    if (campus === '12小校区') return '十二小校区';
+    if (campus === '中海校区') return '中海环宇校区';
+    if (campus === '吴中校区' || campus === '吴中万达') return '吴忠校区';
+    return campus;
+  }
+
+  function normalizeGoalAmount(value) {
+    const num = Number(value || 0);
+    return num > 0 && num < 1000 ? num * 10000 : num;
+  }
+
+  function normalizeCampusTargets(rawTargets) {
+    const normalized = {};
+    Object.entries(rawTargets || {}).forEach(([campus, target]) => {
+      const c = normalizeCampus(campus);
+      const current = normalized[c] || {};
+      normalized[c] = {
+        revenue: (current.revenue || 0) + normalizeGoalAmount(target.revenue),
+        consume: (current.consume || 0) + normalizeGoalAmount(target.consume),
+        renewRevenue: (current.renewRevenue || 0) + normalizeGoalAmount(target.renewRevenue || target.renew_revenue || 0),
+        newRevenue: (current.newRevenue || 0) + normalizeGoalAmount(target.newRevenue || target.new_revenue || 0)
+      };
+    });
+    return normalized;
+  }
+
+  function localDate(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatMoney(num) {
+    num = Number(num || 0);
+    if (num >= 100000000) return '¥' + (num / 100000000).toFixed(1) + '亿';
+    if (num >= 10000) return '¥' + (num / 10000).toFixed(1) + '万';
+    return '¥' + num.toLocaleString() + '元';
+  }
+
+  function formatNumber(num) {
+    const n = Number(num || 0);
+    return Number.isInteger(n) ? n.toLocaleString() : n.toFixed(1);
+  }
+
+  function animateText(id, next) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('fade-refresh');
+    setTimeout(() => { el.textContent = next; el.classList.remove('fade-refresh'); }, 120);
+  }
+
+  const today = localDate();
+  document.getElementById('startDate').value = today;
+  document.getElementById('endDate').value = today;
+  document.getElementById('liveDateLabel').textContent = today;
+  setInterval(() => {
+    document.getElementById('liveClock').textContent = new Date().toLocaleString('zh-CN', { hour12: false });
+  }, 1000);
+  window.addEventListener('online', () => document.getElementById('offlineBar').style.display = 'none');
+  window.addEventListener('offline', () => document.getElementById('offlineBar').style.display = 'block');
+
+  const now = new Date();
+  document.getElementById('goalMonth').textContent = `${now.getFullYear()}年${now.getMonth() + 1}月`;
+
+  document.getElementById('quickRange').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-days]');
+    if (!btn) return;
+    document.getElementById('quickRange').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    const v = btn.dataset.days;
+    if (v === 'month') {
+      const y = now.getFullYear(), m = now.getMonth();
+      document.getElementById('startDate').value = localDate(new Date(y, m, 1));
+      document.getElementById('endDate').value = today;
+    } else {
+      setRange(Number(v));
+    }
+    loadData();
+  });
+
+  function setRange(daysBack) {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - daysBack);
+    document.getElementById('startDate').value = localDate(start);
+    document.getElementById('endDate').value = localDate(end);
+  }
+
+  document.getElementById('rankTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-rank]');
+    if (!btn) return;
+    document.getElementById('rankTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    setRank(btn.dataset.rank);
+  });
+
+  loadGoals().then(() => { loadData(); setInterval(loadData, 30000); });
+
+  async function loadGoals() {
+    try {
+      const resp = await fetch(`${API_SERVER}/api/goals?token=${encodeURIComponent(API_TOKEN)}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        campusGoals = normalizeCampusTargets(data.campus_goals || data.campus_targets || {});
+        const fromCampus = Object.values(campusGoals).reduce((s, t) => {
+          s.campusRevenue += t.revenue || 0; s.campusConsume += t.consume || 0;
+          s.renewRevenue += t.renewRevenue || 0; s.newRevenue += t.newRevenue || 0; return s;
+        }, { campusRevenue: 0, campusConsume: 0, renewRevenue: 0, newRevenue: 0 });
+        const rawGoals = data.goals || {};
+        currentGoals = {
+          ...DEFAULT_GOALS,
+          ...fromCampus,
+          ...rawGoals,
+          renewRevenue: normalizeGoalAmount(rawGoals.renewRevenue || rawGoals.renew_revenue || fromCampus.renewRevenue || 0),
+          newRevenue: normalizeGoalAmount(rawGoals.newRevenue || rawGoals.new_revenue || fromCampus.newRevenue || 0)
+        };
+        if (data.target_month) {
+          const [y, m] = String(data.target_month).split('-');
+          document.getElementById('goalMonth').textContent = `${y}年${Number(m)}月`;
+        }
+      }
+    } catch (e) {
+      document.getElementById('autoRefreshStatus').textContent = '目标读取失败，使用默认';
+    }
+  }
+
+  function renderRanking(elementId, campusData, field, formatter) {
+    const rows = Object.entries(campusData)
+      .map(([c, d]) => ({ campus: c, value: d[field] || 0 }))
+      .filter(r => r.value > 0)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 8);
+    const el = document.getElementById(elementId);
+    if (!rows.length) { el.innerHTML = '<div class="empty">暂无有效数据</div>'; return; }
+    const max = Math.max(...rows.map(r => r.value), 1);
+    el.innerHTML = rows.map((r, i) => `
+      <div class="bar-row ${i === 0 ? 'top' : ''}" style="--w:${Math.max(10, Math.round(r.value / max * 100))}%">
+        <b>${i === 0 ? '♛' : i + 1}</b>
+        <span>${esc(r.campus)}</span>
+        <strong>${formatter(r.value)}</strong>
+      </div>`).join('');
+  }
+
+  function setRank(field) {
+    activeRankField = field;
+    renderRanking('revenueRanking', latestCampusData, field, formatMoney);
+  }
+
+  function updateOpsBrief(reports, startDate, endDate, campusFilter) {
+    const totals = { revenue: 0, consume: 0, attendance: 0, hours: 0, newRevenue: 0, zeroCoach: 0 };
+    const campusData = {};
+    CAMPUS_LIST.forEach(c => { campusData[c] = { revenue: 0, consume: 0, attendance: 0, hours: 0, newRevenue: 0 }; });
+    const principalCampuses = new Set(), coachCampuses = new Set(), consultCampuses = new Set();
+
+    reports.forEach(r => {
+      const c = normalizeCampus(r.campus) || '未分配';
+      if (!campusData[c]) campusData[c] = { revenue: 0, consume: 0, attendance: 0, hours: 0, newRevenue: 0 };
+      if (r.type === 'principal') {
+        const rev = Number(r.revenue || 0);
+        totals.revenue += rev; campusData[c].revenue += rev; principalCampuses.add(c);
+      } else if (r.type === 'coach') {
+        const cv = Number(r.consume_amt || 0), at = Number(r.consume_num || 0), hr = Number(r.consume_hours || 0);
+        const ns = Number(r.new_sign || 0), rr = Number(r.renew_revenue || 0);
+        totals.consume += cv; totals.attendance += at; totals.hours += hr; totals.newRevenue += ns + rr;
+        campusData[c].consume += cv; campusData[c].attendance += at; campusData[c].hours += hr; campusData[c].newRevenue += ns + rr;
+        coachCampuses.add(c);
+        if (cv === 0 && at === 0 && hr === 0 && ns === 0 && rr === 0) totals.zeroCoach++;
+      } else if (r.type === 'consult') {
+        const sv = Number(r.new_amt || 0) + Number(r.renew_amt || 0);
+        totals.newRevenue += sv; campusData[c].newRevenue += sv; consultCampuses.add(c);
+      }
+    });
+
+    const expected = campusFilter ? [campusFilter] : CAMPUS_LIST;
+    const missingPrincipals = expected.filter(c => !principalCampuses.has(c));
+    const dateLabel = startDate === endDate ? startDate : `${startDate} 至 ${endDate}`;
+
+    latestCampusData = campusData;
+    document.getElementById('opsRangeLabel').textContent = `${dateLabel}${campusFilter ? ' · ' + campusFilter : ' · 全部校区'}`;
+    animateText('opsRevenue', formatMoney(totals.revenue));
+    animateText('opsConsume', formatMoney(totals.consume));
+    animateText('opsHours', formatNumber(totals.hours) + 'h');
+    animateText('opsNewRevenue', formatMoney(totals.newRevenue));
+    animateText('opsPrincipalCoverage', `${expected.length - missingPrincipals.length} / ${expected.length}`);
+    document.getElementById('opsMissingPrincipals').textContent = missingPrincipals.length ? `未填：${missingPrincipals.join('、')}` : '校长已填齐';
+
+    renderRanking('revenueRanking', campusData, activeRankField, formatMoney);
+
+    const alerts = [];
+    if (missingPrincipals.length) alerts.push({ type: 'bad', text: `校长未填报：${missingPrincipals.join('、')}` });
+    const noCoach = expected.filter(c => !coachCampuses.has(c));
+    if (noCoach.length) alerts.push({ type: 'bad', text: `无教练课消提交：${noCoach.join('、')}` });
+    if (!campusFilter && consultCampuses.size < 4) alerts.push({ type: 'bad', text: `顾问覆盖校区偏少：仅 ${consultCampuses.size} 个校区` });
+    if (totals.revenue === 0 && totals.newRevenue > 0) alerts.push({ type: 'bad', text: '有顾问/教练销售额，但校长营收为 0，请核对入账口径' });
+    if (totals.zeroCoach > 0) alerts.push({ type: 'warn', text: `${totals.zeroCoach} 份教练零值日报，确认是否真无课` });
+    if (totals.consume === 0 && reports.length > 0) alerts.push({ type: 'bad', text: '有人填报但课消金额为 0，检查教练日报' });
+    if (!alerts.length) alerts.push({ type: 'ok', text: '当前筛选范围未发现明显异常' });
+
+    document.getElementById('opsAlerts').innerHTML = alerts.map(a => `<div class="alert-item ${esc(a.type)}">${esc(a.text)}</div>`).join('');
+    document.getElementById('opsAlertsCount').textContent = `${alerts.length} 条`;
+
+    latestMissing = [
+      ...missingPrincipals.map(c => `${c} · 校长`),
+      ...noCoach.map(c => `${c} · 教练`)
+    ];
+    const tags = document.getElementById('missingTags');
+    tags.innerHTML = latestMissing.length
+      ? latestMissing.map(x => `<span class="missing-tag">${esc(x)}</span>`).join('')
+      : '<span class="missing-tag" style="background:var(--success-soft);color:var(--success);border-color:rgba(31,122,87,0.18);">关键填报齐全</span>';
+    document.getElementById('missingTotalNum').textContent = latestMissing.length;
+    document.getElementById('missingCountMeta').textContent = `截至 ${new Date().toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5)}`;
+
+    document.getElementById('covTotal').textContent = reports.length;
+    document.getElementById('covCoach').textContent = reports.filter(r => r.type === 'coach').length;
+    document.getElementById('covConsult').textContent = reports.filter(r => r.type === 'consult').length;
+    document.getElementById('covPrincipal').textContent = reports.filter(r => r.type === 'principal').length;
+    document.getElementById('covCampus').textContent = [...new Set(reports.map(r => normalizeCampus(r.campus)).filter(Boolean))].length;
+  }
+
+  function updateGoalProgress(actual, target, valueEl, barEl, rateEl, ringEl) {
+    const rate = target > 0 ? Math.min(999, Math.round(actual / target * 100)) : 0;
+    if (valueEl) valueEl.textContent = formatMoney(actual);
+    if (barEl) {
+      barEl.style.width = Math.min(100, rate) + '%';
+      barEl.className = 'goal-bar-fill ' + (rate >= 80 ? 'green' : rate >= 50 ? 'yellow' : 'red');
+    }
+    if (rateEl) rateEl.textContent = rate + '%';
+    if (ringEl) ringEl.style.setProperty('--p', String(Math.min(100, rate)));
+  }
+
+  function getDateRange(start, end) {
+    const dates = [];
+    const s = new Date(start), e = new Date(end);
+    for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) dates.push(localDate(d));
+    return dates;
+  }
+
+  function calculateCampusGoals(reports) {
+    const data = {};
+    CAMPUS_LIST.forEach(c => {
+      data[c] = { revenue: 0, consume: 0, principal: '', goalRevenue: campusGoals[c]?.revenue || 0, goalConsume: campusGoals[c]?.consume || 0 };
+    });
+    reports.forEach(r => {
+      const c = normalizeCampus(r.campus);
+      if (!data[c]) return;
+      if (r.type === 'principal') {
+        data[c].revenue += r.revenue || 0;
+        if (r.name && !data[c].principal) data[c].principal = r.name;
+      } else if (r.type === 'coach') data[c].consume += r.consume_amt || 0;
+    });
+    return data;
+  }
+
+  function renderCampusGoalTable(campusData) {
+    const tbody = document.getElementById('campusGoalBody');
+    let html = '';
+    CAMPUS_LIST.forEach(campus => {
+      const d = campusData[campus];
+      const hasGoal = d.goalRevenue > 0 || d.goalConsume > 0;
+      const revRate = d.goalRevenue > 0 ? Math.round(d.revenue / d.goalRevenue * 100) : 0;
+      const conRate = d.goalConsume > 0 ? Math.round(d.consume / d.goalConsume * 100) : 0;
+      let avg = 0, n = 0;
+      if (d.goalRevenue > 0) { avg += revRate; n++; }
+      if (d.goalConsume > 0) { avg += conRate; n++; }
+      avg = n > 0 ? Math.round(avg / n) : 0;
+      const cls = avg >= 80 ? 'rate-high' : avg >= 50 ? 'rate-mid' : avg > 0 ? 'rate-low' : 'rate-none';
+      const label = avg >= 80 ? '优秀' : avg >= 50 ? '达标' : avg > 0 ? '待提升' : '-';
+      const goalCell = goal => goal > 0
+        ? `<span style="color:var(--muted);font-size:12px;">${formatMoney(goal)}</span>`
+        : '<span class="no-goal">未设</span>';
+      const cell = (rate, goal) => goal === 0
+        ? '<span class="no-goal">—</span>'
+        : `<span class="rate-cell ${rate >= 80 ? 'rate-high' : rate >= 50 ? 'rate-mid' : rate > 0 ? 'rate-low' : 'rate-none'}">${rate}%</span>`;
+      const principalCell = d.principal
+        ? esc(d.principal)
+        : '<span style="color:var(--danger);font-size:11.5px;">未填报</span>';
+      html += `<tr>
+        <td><strong>${esc(campus)}</strong></td>
+        <td class="num">${goalCell(d.goalRevenue)}</td>
+        <td class="num">${cell(revRate, d.goalRevenue)}</td>
+        <td class="num">${goalCell(d.goalConsume)}</td>
+        <td class="num">${cell(conRate, d.goalConsume)}</td>
+        <td class="num">${hasGoal ? `<span class="rate-cell ${cls}">${label} ${avg}%</span>` : '<span class="no-goal">待定</span>'}</td>
+        <td class="num">${formatMoney(d.revenue)}</td>
+        <td>${principalCell}</td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function calculateMonthGoals(reports) {
+    let tRev = 0, tCon = 0, tRenew = 0, tNR = 0, tRA = 0, tRC = 0, tTC = 0;
+    reports.forEach(r => {
+      r.campus = normalizeCampus(r.campus);
+      if (r.type === 'principal') {
+        tRev += r.revenue || 0; tRenew += Number(r.renew_amt || 0);
+        tRA += r.refund_amount || 0; tRC += r.refund_count || 0; tTC += r.transfer_count || 0;
+      } else if (r.type === 'consult') {
+        tNR += Number(r.new_amt || 0);
+        tRenew += Number(r.renew_amt || 0);
+        tRA += r.refund_amount || 0; tRC += r.refund_count || 0;
+      } else if (r.type === 'coach') {
+        tCon += r.consume_amt || 0;
+        tNR += Number(r.new_sign || 0);
+        tRenew += Number(r.renew_revenue || 0);
+        tRA += r.refund_amount || 0; tRC += r.refund_count || 0;
+      }
+    });
+
+    updateGoalProgress(tRev, currentGoals.campusRevenue,
+      document.getElementById('campusRevenue'),
+      document.getElementById('campusRevenueBar'),
+      document.getElementById('campusRevenueRate'),
+      document.getElementById('campusRevenueRing'));
+    updateGoalProgress(tCon, currentGoals.campusConsume,
+      document.getElementById('campusConsume'),
+      document.getElementById('campusConsumeBar'),
+      document.getElementById('campusConsumeRate'),
+      document.getElementById('campusConsumeRing'));
+
+    updateGoalProgress(tRenew, currentGoals.renewRevenue,
+      document.getElementById('renewRevenue'),
+      document.getElementById('renewRevenueBar'),
+      document.getElementById('renewRevenueRate'),
+      document.getElementById('renewRevenueRing'));
+    if (!currentGoals.renewRevenue) document.getElementById('renewRevenueRate').textContent = '观察';
+
+    document.getElementById('newRevenue').textContent = formatMoney(tNR);
+    if (currentGoals.newRevenue > 0) {
+      const rate = Math.round(tNR / currentGoals.newRevenue * 100);
+      document.getElementById('newRevenueRate').textContent = rate + '%';
+      document.getElementById('newRevenueBar').style.width = Math.min(100, rate) + '%';
+      document.getElementById('newRevenueTarget').textContent = formatMoney(currentGoals.newRevenue);
+      document.getElementById('newRevenueRing').style.setProperty('--p', String(Math.min(100, rate)));
+    } else {
+      document.getElementById('newRevenueRate').textContent = '观察';
+      document.getElementById('newRevenueTarget').textContent = '不设目标';
+    }
+
+    document.getElementById('campusRevenueTarget').textContent = formatMoney(currentGoals.campusRevenue);
+    document.getElementById('campusConsumeTarget').textContent = formatMoney(currentGoals.campusConsume);
+    document.getElementById('renewRevenueTarget').textContent = currentGoals.renewRevenue > 0 ? formatMoney(currentGoals.renewRevenue) : '不设目标';
+
+    document.getElementById('refundAmount').textContent = formatMoney(tRA);
+    document.getElementById('refundCount').textContent = tRC;
+    document.getElementById('transferCount').textContent = tTC;
+    const refundRate = tRev > 0 ? (tRA / tRev * 100).toFixed(1) : 0;
+    document.getElementById('refundRate').textContent = refundRate + '%';
+
+    renderCampusGoalTable(calculateCampusGoals(reports));
+  }
+
+  async function loadData() {
+    const startDate = document.getElementById('startDate').value || today;
+    const endDate = document.getElementById('endDate').value || startDate;
+    const campusFilter = document.getElementById('campusFilter').value;
+    const search = document.getElementById('searchInput').value.trim();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const reportList = document.getElementById('reportList');
+    const status = document.getElementById('autoRefreshStatus');
+    status.textContent = '刷新中…';
+    reportList.classList.add('fade-refresh');
+    if (!reportList.dataset.loaded) reportList.innerHTML = '<div class="skeleton"></div>';
+
+    try {
+      const dates = getDateRange(startDate, endDate);
+      let allReports = [];
+      for (const date of dates) {
+        const resp = await fetch(`${API_SERVER}/api/reports?date=${date}&token=${encodeURIComponent(API_TOKEN)}`);
+        const data = await resp.json();
+        if (data.reports) {
+          data.reports.forEach(r => {
+            r.campus = normalizeCampus(r.campus);
+            r._date = date;
+            r.timestamp = r.submitted_at || r.timestamp || `${date} 00:00:00`;
+            r._rowId = `${date}|${r.campus || ''}|${r.type || ''}|${r.name || ''}|${r.timestamp || ''}`;
+            allReports.push(r);
+          });
+        }
+      }
+      globalReports = allReports;
+      if (campusFilter) allReports = allReports.filter(r => r.campus === campusFilter);
+      if (search) allReports = allReports.filter(r => String(r.name || '').includes(search));
+      if (statusFilter === 'missing') allReports = [];
+
+      filteredReports = allReports;
+      animateText('statTotal', allReports.length);
+      animateText('statCoach', allReports.filter(r => r.type === 'coach').length);
+      animateText('statConsult', allReports.filter(r => r.type === 'consult').length);
+      animateText('statPrincipal', allReports.filter(r => r.type === 'principal').length);
+
+      calculateMonthGoals(allReports);
+      updateOpsBrief(allReports, startDate, endDate, campusFilter);
+
+      const byCampus = {};
+      allReports.forEach(r => {
+        const c = normalizeCampus(r.campus) || '未分配';
+        if (!byCampus[c]) byCampus[c] = [];
+        byCampus[c].push(r);
+      });
+
+      if (allReports.length === 0) {
+        reportList.innerHTML = statusFilter === 'missing'
+          ? '<div class="empty">未填报名单已在上方红色卡片展示，可一键复制发群。</div>'
+          : '<div class="empty">暂无日报数据，换个日期范围或校区再试。</div>';
+        reportList.classList.remove('fade-refresh');
+        reportList.dataset.loaded = '1';
+        return;
+      }
+
+      let html = '';
+      html += renderCampusSection('宁夏鲸锐体育（总公司）', allReports, true);
+      Object.keys(byCampus).sort().forEach(campus => {
+        if (campus !== '未分配') html += renderCampusSection(campus, byCampus[campus], false);
+      });
+      reportList.innerHTML = html;
+      reportList.classList.remove('fade-refresh');
+      reportList.dataset.loaded = '1';
+      status.textContent = `最近更新 ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+    } catch (e) {
+      reportList.innerHTML = '<div class="empty">加载失败，请检查服务器是否运行</div>';
+      reportList.classList.remove('fade-refresh');
+      status.textContent = '刷新失败';
+    }
+  }
+
+  function exportCSV() {
+    const rows = [['日期', '校区', '姓名', '岗位', '营收', '消课', '新签', '续费', '摘要']];
+    filteredReports.forEach(r => rows.push([
+      r._date || '', r.campus || '', r.name || '', r.type || '',
+      r.revenue || 0, r.consume_amt || r.consume || 0, r.new_amt || r.new_sign || 0, r.renew_amt || r.renew_revenue || 0,
+      JSON.stringify(r).replaceAll('"', '""')
+    ]));
+    const csv = rows.map(row => row.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `鲸锐日报_${document.getElementById('startDate').value}_${document.getElementById('endDate').value}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function copyMissing() {
+    const text = latestMissing.length ? `今日未填报：${latestMissing.join('、')}` : '今日关键填报已齐全';
+    if (navigator.clipboard) await navigator.clipboard.writeText(text);
+    document.getElementById('autoRefreshStatus').textContent = '名单已复制';
+  }
+
+  function renderCampusSection(title, reports, isTotal) {
+    const count = reports.length;
+    const safeId = isTotal ? 'totalCampusSection' : ('campusSec_' + Math.random().toString(36).slice(2, 9));
+    let html = `<div class="campus-section ${isTotal ? 'collapsed' : 'collapsed'}" id="${safeId}">
+      <div class="campus-title" onclick="toggleSection(this)">
+        <div class="campus-title-left">
+          <span class="campus-toggle">▾</span>
+          <span>${isTotal ? '🏢 ' : '📍 '}${esc(title)}</span>
+          <span class="campus-count">共 ${count} 份日报</span>
+        </div>
+      </div>
+      <div class="campus-table-wrap" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th><th>时间</th><th>姓名</th><th>岗位</th>
+            ${isTotal ? '<th>校区</th>' : ''}
+            <th>详细数据</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>`;
+    reports.forEach(r => {
+      const ts = r.timestamp || r.submitted_at || `${r._date || today} 00:00:00`;
+      const date = r._date || String(ts).split(' ')[0];
+      const time = String(ts).includes(' ') ? String(ts).split(' ')[1].slice(0, 5) : '-';
+      const roleMap = { coach: '教练', consult: '顾问', principal: '校长' };
+      const roleClass = r.type;
+      const roleText = roleMap[r.type] || r.type;
+      let summary = '';
+      if (r.type === 'coach') summary = `上课${r.lessons || 0}节 | 消课¥${r.consume_amt || 0} | 新签¥${r.new_sign || 0} | 续费¥${r.renew_revenue || 0}`;
+      else if (r.type === 'consult') summary = `新签¥${r.new_amt || 0} | 续费¥${r.renew_amt || 0} | 跟进${r.follow_num || 0}人`;
+      else if (r.type === 'principal') summary = `营收¥${r.revenue || 0} | 消课¥${r.consume || 0} | 在岗${r.present || 0}人`;
+      html += `<tr class="${isTotal ? 'total-row' : ''}">
+        <td>${esc(date)}</td>
+        <td>${esc(time)}</td>
+        <td>${esc(r.name || '-')}</td>
+        <td><span class="role-tag ${roleClass}">${roleText}</span></td>
+        ${isTotal ? `<td>${esc(r.campus || '-')}</td>` : ''}
+        <td>${esc(summary)}</td>
+        <td><span class="expand-btn" onclick="event.stopPropagation();showDetail('${esc(r._rowId)}')">查看详情</span></td>
+      </tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+    return html;
+  }
+
+  function toggleSection(titleEl) {
+    const sec = titleEl.closest('.campus-section');
+    if (sec) sec.classList.toggle('collapsed');
+  }
+
+  function toggleAllSections(expand) {
+    document.querySelectorAll('#reportList .campus-section').forEach(sec => {
+      sec.classList.toggle('collapsed', !expand);
+    });
+  }
+
+  function toggleTotalSection(btn) {
+    const sec = document.getElementById('totalCampusSection');
+    if (!sec) return;
+    sec.classList.toggle('collapsed');
+  }
+
+  function showDetail(id) {
+    const report = globalReports.find(r => r._rowId === id);
+    if (!report) { alert('未找到该日报'); return; }
+    const roleMap = { coach: '教练', consult: '课程顾问', principal: '校长' };
+    const roleText = roleMap[report.type] || report.type;
+    const row = (k, v) => `<div class="detail-item"><span class="detail-label">${esc(k)}</span><span class="detail-value">${esc(v)}</span></div>`;
+    let html = '';
+    html += row('日期', report._date);
+    html += row('提交时间', report.timestamp || report.submitted_at || '-');
+    html += row('校区', normalizeCampus(report.campus) || '-');
+    html += row('姓名', report.name || '-');
+    html += row('岗位', roleText);
+    if (report.type === 'coach') {
+      html += row('上课节数', (report.lessons || 0) + ' 节');
+      html += row('每节人数', (report.students || 0) + ' 人');
+      html += row('消课金额', '¥' + (report.consume_amt || 0));
+      html += row('消课课时', (report.consume_hours || 0) + ' 小时');
+      html += row('个人新签', '¥' + (report.new_sign || 0));
+      html += row('续费营收', '¥' + (report.renew_revenue || 0));
+      html += row('转介绍', (report.referral || 0) + ' 人');
+      html += row('体验转化', (report.trial_convert || 0) + ' 人');
+      html += row('退款金额', '¥' + (report.refund_amount || 0));
+      html += row('退款人数', (report.refund_count || 0) + ' 人');
+      html += row('外出地推', report.outreach || '否');
+      html += row('地推留联', (report.leads || 0) + ' 个');
+    } else if (report.type === 'consult') {
+      html += row('新签金额', '¥' + (report.new_amt || 0));
+      html += row('新签人数', (report.new_num || 0) + ' 人');
+      html += row('续费金额', '¥' + (report.renew_amt || 0));
+      html += row('续费人数', (report.renew_num || 0) + ' 人');
+      html += row('跟进潜客', (report.follow_num || 0) + ' 人');
+      html += row('转介绍', (report.referral || 0) + ' 人');
+      html += row('电话邀约', (report.call_num || 0) + ' 通');
+      html += row('体验转化', (report.trial_convert || 0) + ' 人');
+      html += row('退款金额', '¥' + (report.refund_amount || 0));
+      html += row('退款人数', (report.refund_count || 0) + ' 人');
+      html += row('外出地推', report.outreach || '否');
+      html += row('地推留联', (report.leads || 0) + ' 个');
+    } else if (report.type === 'principal') {
+      html += row('校区营收', '¥' + (report.revenue || 0));
+      html += row('校区消课', '¥' + (report.consume || 0));
+      html += row('消课课时', (report.consume_hours || 0) + ' 小时');
+      html += row('新签营收', '¥' + (report.new_amt || 0));
+      html += row('续费营收', '¥' + (report.renew_amt || 0));
+      html += row('续费人数', (report.renew_num || 0) + ' 人');
+      html += row('退款金额', '¥' + (report.refund_amount || 0));
+      html += row('退款人数', (report.refund_count || 0) + ' 人');
+      html += row('转校人数', (report.transfer_count || 0) + ' 人');
+      html += row('活动人数', (report.activity || 0) + ' 人');
+      html += row('体验课', (report.trial || 0) + ' 人');
+      html += row('转介绍', (report.referral || 0) + ' 人');
+      html += row('在岗人数', (report.present || 0) + ' 人');
+      html += row('外出地推', (report.outreach || 0) + ' 人');
+      html += row('留联', (report.leads || 0) + ' 个');
+    }
+    if (report.remark) html += row('备注', report.remark);
+
+    document.getElementById('detailTitle').textContent = `${report.name || '未知'} · ${report.campus || ''} · ${roleText}`;
+    document.getElementById('detailContent').innerHTML = html;
+    document.getElementById('detailModal').classList.add('show');
+    document.getElementById('drawerMask').classList.add('show');
+    document.addEventListener('keydown', escClose);
+  }
+
+  function closeDetail() {
+    document.getElementById('detailModal').classList.remove('show');
+    document.getElementById('drawerMask').classList.remove('show');
+    document.removeEventListener('keydown', escClose);
+  }
+  function escClose(e) { if (e.key === 'Escape') closeDetail(); }
+</script>
+<script src="/footer.js"></script>
+
+</body>
+</html>
