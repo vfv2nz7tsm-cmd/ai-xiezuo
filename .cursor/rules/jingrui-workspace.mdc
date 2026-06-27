@@ -1,0 +1,12 @@
+---
+description: 桌面 AI 工作台入口规约
+alwaysApply: true
+---
+
+# AI 工作台
+
+- 规约真源：`~/Desktop/AI工作台/AGENTS.md`
+- 业务五桶：`~/Desktop/鲸锐工作台/`
+- 任务进度：`agent_memory/progress.md`
+- 业务速查：`02-AI上下文包/cursor-business-context.md`
+- 生产只在 `81.70.174.77:/opt/jingrui-daily-v2`；**URL `?token=` 已废弃**，用 Cookie/企微 session

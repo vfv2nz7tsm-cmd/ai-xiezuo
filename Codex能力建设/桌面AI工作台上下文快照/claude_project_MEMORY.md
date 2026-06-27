@@ -1,22 +1,17 @@
 # Claude Code 项目记忆 · AI工作台
 
-更新时间：2026-06-21
+更新时间：2026-06-27
 
 ## 先说结论
 
-桌面 AI 工作台没有让 AI 智能体全部失去记忆。真正原因是 Claude Code 的项目记忆按当前工作目录分桶；当前工作目录变成 `/Users/sardguo/Desktop/AI工作台` 后，它会读取新的项目桶：
-
-`/Users/sardguo/.claude/projects/-Users-sardguo-Desktop-AI---/memory/MEMORY.md`
-
-这个桶之前没有 `memory/MEMORY.md`，所以 Claude Code 会误以为“没有保存过日报系统记忆”。以后在这个项目中先读本文件、`CLAUDE.md`、根目录 `AGENTS.md` 和 `02-AI上下文包/` 中的业务上下文包。
+桌面 AI 工作台是 Cursor / Claude / Codex 的**唯一 AI 真源**；业务定稿在 `~/Desktop/鲸锐工作台/`。项目记忆桶：`~/.claude/projects/-Users-sardguo-Desktop-AI---/memory/MEMORY.md`
 
 ## 用户与业务
 
 - 用户：郭仲奇 / `sardguo`
 - 公司：宁夏光耀集团·鲸锐体育运动有限公司
-- 业务：青少年体育培训，小篮球为主
-- 当前 8 个校区：一中、二中、吴忠、阅海、实验二小、湖畔、十二小、中海环宇
-- 默认中文沟通；业务交付物、AI 记忆、工作日志默认中文
+- **10 个校区**（银川 8 + 吴忠 2；详见 `cursor-business-context.md`）
+- 默认中文
 
 ## 工作区边界
 

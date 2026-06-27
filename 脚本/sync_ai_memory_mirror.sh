@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Lexar2T ↔ 桌面 AI 工作台 · agent_memory 镜像同步
-# 真源：/Volumes/Lexar2T/AI协作/agent_memory/
-# 镜像：~/Desktop/AI工作台/agent_memory/ 与 02-AI上下文包/
+# 真源：~/Desktop/AI工作台/agent_memory/（2026-06-27 起）
+# 备份：/Volumes/Lexar2T/AI协作/agent_memory/
 
 LEXAR_ROOT="${LEXAR_ROOT:-/Volumes/Lexar2T/AI协作}"
 DESKTOP_ROOT="${DESKTOP_ROOT:-$HOME/Desktop/AI工作台}"
@@ -256,8 +256,8 @@ main() {
   refresh_claude_project_memory
 
   echo "记忆镜像同步完成。"
-  echo "Lexar 真源：$LEXAR_AGENT"
-  echo "桌面镜像：$DESKTOP_AGENT"
+  echo "桌面真源：$DESKTOP_AGENT"
+  echo "Lexar 备份：$LEXAR_AGENT"
   echo "上下文包：$DESKTOP_CTX"
   [[ -f "$MANIFEST" ]] && echo "同步记录：$MANIFEST"
 }
