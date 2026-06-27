@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude 可上传 Skills 第一批</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #17202a;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --blue: #175cd3;
+      --orange: #c2410c;
+      --green: #047857;
+      --shadow: 0 18px 50px rgba(20, 30, 45, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 48px 24px 36px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 10px; font-size: clamp(30px, 4vw, 48px); line-height: 1.12; }
+    h2 { margin: 0 0 16px; font-size: 24px; }
+    p { margin: 0 0 14px; }
+    code {
+      background: #edf1f7;
+      border: 1px solid #dce3ee;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .92em;
+    }
+    main { padding: 28px 24px 56px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      margin: 18px 0;
+      padding: 24px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .metric {
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255,255,255,.08);
+    }
+    .metric strong { display: block; font-size: 24px; }
+    ol, ul { padding-left: 22px; margin: 0; }
+    li { margin: 7px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--line); padding: 12px 10px; vertical-align: top; text-align: left; }
+    th { background: #f1f5fa; font-weight: 700; }
+    .path {
+      display: block;
+      padding: 12px;
+      border: 1px dashed #aab6c6;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow-wrap: anywhere;
+    }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 13px; font-weight: 700; }
+    .safe { background: #dcfce7; color: var(--green); }
+    .review { background: #dbeafe; color: var(--blue); }
+    .warn { background: #ffedd5; color: var(--orange); }
+    pre {
+      overflow-x: auto;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    @media (max-width: 760px) {
+      .summary { grid-template-columns: 1fr; }
+      section { padding: 18px; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Claude 可上传 Skills 第一批</h1>
+      <p>给 Claude 桌面端 / 网页端上传使用的安全版 skills。它们解决“Claude 不能直接读取本机 <code>~/.codex/skills</code>”的问题，但不授予 SSH、Keychain 或生产写权限。</p>
+      <div class="summary">
+        <div class="metric"><strong>10</strong><span>个独立 ZIP</span></div>
+        <div class="metric"><strong>低敏</strong><span>不含密钥和生产凭证</span></div>
+        <div class="metric"><strong>Claude</strong><span>Customize &gt; Skills 上传</span></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <section>
+        <h2>上传目录</h2>
+        <span class="path">/Users/sardguo/Desktop/AI工作台/Codex能力建设/Claude可上传Skills/packages/</span>
+      </section>
+
+      <section>
+        <h2>建议上传顺序</h2>
+        <ol>
+          <li><code>jingrui-briefing-writer.zip</code></li>
+          <li><code>jingrui-daily-review.zip</code></li>
+          <li><code>jingrui-marketing-campaign.zip</code></li>
+          <li><code>markdown-html-delivery.zip</code></li>
+          <li><code>obsidian-note-packager.zip</code></li>
+          <li><code>jingrui-data-analyst.zip</code></li>
+          <li><code>jingrui-xiaomai-readonly.zip</code></li>
+          <li><code>web-ppt-deck.zip</code></li>
+          <li><code>infographic-brief.zip</code></li>
+          <li><code>article-visual-planner.zip</code></li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>用途表</h2>
+        <table>
+          <thead><tr><th>ZIP</th><th>用途</th><th>类型</th></tr></thead>
+          <tbody>
+            <tr><td><code>jingrui-briefing-writer.zip</code></td><td>鲸锐业务方案、报告、复盘、计划、清单、会议材料</td><td><span class="tag review">方案</span></td></tr>
+            <tr><td><code>jingrui-daily-review.zip</code></td><td>日报系统/内部 SaaS 的方案审查、生产边界、部署风险判断</td><td><span class="tag warn">审核</span></td></tr>
+            <tr><td><code>jingrui-xiaomai-readonly.zip</code></td><td>小麦 API 只读分析、字段口径、分页、时间筛选、课耗/订单核对</td><td><span class="tag safe">只读</span></td></tr>
+            <tr><td><code>jingrui-marketing-campaign.zip</code></td><td>招生、私域、转介绍、活动、短视频、朋友圈/社群文案</td><td><span class="tag review">营销</span></td></tr>
+            <tr><td><code>jingrui-data-analyst.zip</code></td><td>表格、Excel、KPI、校区经营数据、异常核对、对账</td><td><span class="tag safe">分析</span></td></tr>
+            <tr><td><code>obsidian-note-packager.zip</code></td><td>生成可导入 Obsidian 的安全 Markdown 摘要和索引建议</td><td><span class="tag safe">知识库</span></td></tr>
+            <tr><td><code>markdown-html-delivery.zip</code></td><td>Markdown/结构化内容转单文件 HTML 交付物</td><td><span class="tag review">交付</span></td></tr>
+            <tr><td><code>web-ppt-deck.zip</code></td><td>单文件横向网页 PPT / 分享材料</td><td><span class="tag review">PPT</span></td></tr>
+            <tr><td><code>infographic-brief.zip</code></td><td>信息图、长图、视觉 brief、图片生成 prompt</td><td><span class="tag review">视觉</span></td></tr>
+            <tr><td><code>article-visual-planner.zip</code></td><td>文章配图、封面图、公众号/小红书图文视觉规划</td><td><span class="tag review">配图</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Claude 里怎么说</h2>
+        <pre>使用 jingrui-briefing-writer skill，帮我把下面内容整理成一份执行方案。</pre>
+        <pre>使用 markdown-html-delivery skill，把这份方案做成浏览器可打开的单文件 HTML。</pre>
+        <pre>使用 jingrui-daily-review skill，审查 Cursor 这份日报系统改动方案有没有生产风险。</pre>
+      </section>
+
+      <section>
+        <h2>边界</h2>
+        <ul>
+          <li>这些包不会让 Claude 自动获得本机文件权限。</li>
+          <li>SSH、部署、生产写操作、读取本地 Obsidian 原库，仍走 Cursor / Codex / 终端 Claude Code。</li>
+          <li>不要上传密钥、token、webhook、私钥、学员名单、薪资明细。</li>
+          <li>如果 Claude 说无法读取本机路径，这是正常边界；让它基于上传文件或粘贴内容分析。</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

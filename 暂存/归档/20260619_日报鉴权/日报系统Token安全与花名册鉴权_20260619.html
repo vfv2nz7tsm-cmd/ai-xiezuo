@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日报系统 · Token安全与花名册鉴权归档</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#0f1622; --muted:#5a6678; --ok:#1f7a57; --warn:#b45309; --bad:#b91c1c; --line:#e4e8ee; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: var(--bg); color: var(--fg); padding: 24px; line-height: 1.55; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin-bottom: 8px; }
+  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
+  h2 { font-size: 1.05rem; margin: 22px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 10px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef2f7; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .warn { color: var(--warn); }
+  code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; font-size: .85em; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>鲸锐日报 · Token 安全改造与花名册鉴权</h1>
+  <p class="meta">归档日期 2026-06-19 · 生产 81.70.174.77 · 对外 https://jrsport.cn</p>
+
+  <h2>时间线</h2>
+  <table>
+    <tr><th>日期</th><th>事项</th><th>状态</th></tr>
+    <tr><td>06-17</td><td>Cursor 方案：design-tokens、common.js、submitData 事件化、考勤汇总、赛事中心</td><td class="ok">已上线</td></tr>
+    <tr><td>06-18</td><td>Token→Cookie Session；HTTPS Secure Cookie；Redis Session 持久化</td><td class="ok">已上线</td></tr>
+    <tr><td>06-19</td><td>401 热修复（coach __jrReady、localStorage compat token）</td><td class="ok">已上线</td></tr>
+    <tr><td>06-19</td><td>submitData 事件化（consult/coach）</td><td class="ok">已上线</td></tr>
+    <tr><td>06-19</td><td class="bad">P0：免鉴权 roster 泄露薪酬字段</td><td class="ok">已修复（白名单）</td></tr>
+  </table>
+
+  <h2>当前鉴权模型（兼容期）</h2>
+  <ul>
+    <li><code>jr_session</code> Cookie（httpOnly + Secure，Redis 30 天）</li>
+    <li>企微 <code>jingrui_session</code> Cookie</li>
+    <li>URL <code>?token=</code>（后端仍认，计划 Part D 移除）</li>
+    <li><code>localStorage jr_compat_token</code>（企微 webview Cookie 存不住时的 query 兜底）</li>
+  </ul>
+
+  <h2>花名册 GET /api/roster</h2>
+  <table>
+    <tr><th>场景</th><th>返回字段</th></tr>
+    <tr><td>未鉴权（裸开）</td><td>仅 name / position / role / need_report / status / supervisor</td></tr>
+    <tr><td>已鉴权</td><td>完整花名册（含 base_salary、per_session_rate 等，供管理/薪酬）</td></tr>
+  </table>
+
+  <h2>填报入口</h2>
+  <ul>
+    <li>员工填报：<a href="https://jrsport.cn/entry.html">https://jrsport.cn/entry.html</a></li>
+    <li>总控台：<a href="https://jrsport.cn/summary.html">https://jrsport.cn/summary.html</a>（企微扫码）</li>
+  </ul>
+  <p class="warn">兼容期：首次建议仍用带 token 的二维码链接，以便写入 localStorage 兜底。</p>
+
+  <h2>验证命令</h2>
+  <pre style="background:#1e293b;color:#e2e8f0;padding:12px;border-radius:8px;font-size:12px;overflow:auto">
+curl -s https://jrsport.cn/api/roster | grep base_salary          # 应无输出
+curl -s "https://jrsport.cn/api/roster?token=&lt;填报token&gt;" | grep base_salary  # 应有
+systemctl is-active daily-report
+bash /opt/jingrui-daily-v2/tools/smoke_test.sh
+  </pre>
+
+  <h2>本地文档</h2>
+  <ul>
+    <li>OB：Obsidian知识库/鲸锐体育/日报系统/Token安全改造与花名册鉴权.md</li>
+    <li>work_log：记忆备份/claude-memory-2026-05-23/work_log.md</li>
+    <li>脚本：AI工作台/脚本/jingrui_*_deploy.py / hotfix / roster_leak_fix.py</li>
+  </ul>
+</div>
+</body>
+</html>

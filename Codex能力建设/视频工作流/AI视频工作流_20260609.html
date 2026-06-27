@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AI视频工作流</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">AI视频工作流</h1>
+</header>
+<h1 id="ai-视频工作流">AI 视频工作流</h1>
+<p>更新时间：2026-06-09</p>
+<h2 id="一句话结论">一句话结论</h2>
+<p>已补齐
+<code>video-use</code>、<code>seedance2-skill</code>、<code>videocut-skills</code>、<code>Generative Media Skills</code>
+相关能力；当前最稳的生产链路是：<strong>内容策划用 Codex，AI 生成用
+Seedance/MuAPI/即梦类工具，剪辑包装用
+video-use/videocut，动效与批量渲染用 HyperFrames/Remotion，最终由
+FFmpeg/HyperFrames/Remotion 输出 MP4。</strong></p>
+<h2 id="已安装能力">已安装能力</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>能力</th>
+<th>当前安装形态</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HyperFrames</td>
+<td>插件内置</td>
+<td>文章、推文、报告、数据转动效视频；字幕、TTS、转场、MP4 渲染</td>
+</tr>
+<tr>
+<td>Remotion</td>
+<td><code>remotion-best-practices</code></td>
+<td>批量栏目模板、参数化视频、React 代码化渲染</td>
+</tr>
+<tr>
+<td>video-use</td>
+<td><code>~/.codex/skills/video-use</code></td>
+<td>口播、采访、教程、混剪类素材的对话式剪辑</td>
+</tr>
+<tr>
+<td>seedance2-skill</td>
+<td><code>~/.codex/skills/seedance2-skill</code></td>
+<td>即梦 Seedance 2.0 专业视频提示词</td>
+</tr>
+<tr>
+<td>Generative Media Skills</td>
+<td>60 个 <code>muapi-*</code>/媒体生成子 skill</td>
+<td>文生图、文生视频、图生视频、音乐、UGC 广告、短剧、产品广告等</td>
+</tr>
+<tr>
+<td>videocut-skills</td>
+<td>5 个中文剪辑子 skill</td>
+<td>剪口播、导入字幕、剪映草稿、高清导出、自进化规则</td>
+</tr>
+<tr>
+<td>yt-dlp</td>
+<td>Homebrew 工具</td>
+<td>从公开视频链接拉取素材</td>
+</tr>
+<tr>
+<td>FFmpeg/FFprobe</td>
+<td>Homebrew 工具</td>
+<td>转码、裁剪、合成、高清导出、验证媒体文件</td>
+</tr>
+</tbody>
+</table>
+<h2 id="入口分流">入口分流</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>输入类型</th>
+<th>首选链路</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文章、公众号、推文、报告</td>
+<td><code>video-spec-builder</code> → <code>HyperFrames</code></td>
+<td>脚本、分镜、字幕、动效 HTML、MP4</td>
+</tr>
+<tr>
+<td>真人口播、采访、课程录屏</td>
+<td><code>video-use</code> → <code>videocut:剪口播</code> →
+<code>videocut:导入字幕</code> → <code>HyperFrames</code></td>
+<td>剪辑策略、粗剪、字幕、包装、MP4</td>
+</tr>
+<tr>
+<td>固定栏目批量视频</td>
+<td><code>Remotion</code> → <code>HyperFrames</code></td>
+<td>参数化模板、批量 MP4</td>
+</tr>
+<tr>
+<td>AI 短剧、广告视频</td>
+<td><code>seedance2-skill</code> / <code>seedance-2</code> → 即梦或
+MuAPI → <code>video-use</code> → <code>HyperFrames</code></td>
+<td>镜头提示词、生成素材、剪辑包装、MP4</td>
+</tr>
+<tr>
+<td>大量 AI 视频玩法测试</td>
+<td><code>workflow</code> / <code>media</code> /
+<code>social-media-video</code></td>
+<td>测试矩阵、生成结果、评分复盘</td>
+</tr>
+</tbody>
+</table>
+<h2 id="标准交付流水线">标准交付流水线</h2>
+<ol type="1">
+<li><strong>拆内容</strong>：确定平台、时长、受众、核心钩子、禁区和品牌口径。</li>
+<li><strong>写脚本</strong>：输出 15 秒、30 秒、60
+秒版本，保留口播稿和屏幕文案两套。</li>
+<li><strong>做分镜</strong>：每镜头写明画面、文案、动作、转场、音效、素材来源。</li>
+<li><strong>写生成提示词</strong>：AI 视频镜头走
+Seedance/即梦提示词；动效镜头走 HyperFrames/Remotion 规格。</li>
+<li><strong>生成素材</strong>：有外部生成服务时调用 MuAPI/即梦；无 key
+时先交付提示词和素材清单。</li>
+<li><strong>剪辑组装</strong>：真人素材走 video-use/videocut；图文动效走
+HyperFrames；固定栏目走 Remotion。</li>
+<li><strong>字幕包装</strong>：字幕、标题条、LOGO、片头片尾、BGM、音效、封面一并处理。</li>
+<li><strong>渲染验证</strong>：输出 MP4，跑
+FFprobe/浏览器预览，检查画面、音频、字幕、比例和首屏。</li>
+<li><strong>归档复盘</strong>：保存脚本、分镜、提示词、工程文件、成品
+MP4 和复盘记录。</li>
+</ol>
+<h2 id="凭证边界">凭证边界</h2>
+<p>当前未配置以下密钥：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>变量</th>
+<th>用途</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ELEVENLABS_API_KEY</code></td>
+<td>video-use 语音转录</td>
+<td>需要口播转录时再用环境变量或安全 <code>.env</code> 配置</td>
+</tr>
+<tr>
+<td><code>MUAPI_KEY</code></td>
+<td>Generative Media Skills 调用生成模型</td>
+<td>需要真跑文生视频/图生视频时再配置</td>
+</tr>
+<tr>
+<td><code>VOLCENGINE_API_KEY</code></td>
+<td>videocut 火山转录</td>
+<td>需要中文口播转录/剪映草稿时再配置</td>
+</tr>
+</tbody>
+</table>
+<p>不把密钥写入文档、Obsidian、work_log 或 Git。</p>
+<h2 id="鲸锐体育优先模板">鲸锐体育优先模板</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议模板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赛事战报</td>
+<td>HyperFrames 数据动效 + 现场照片/视频 + 片尾报名 CTA</td>
+</tr>
+<tr>
+<td>招生短视频</td>
+<td>Seedance 提示词生成氛围镜头 + HyperFrames 字幕包装</td>
+</tr>
+<tr>
+<td>教练口播</td>
+<td>video-use 剪口播 + videocut 字幕 + 高清导出</td>
+</tr>
+<tr>
+<td>日报/经营周报视频</td>
+<td>Remotion 参数化模板 + HyperFrames 图表动效</td>
+</tr>
+<tr>
+<td>小红书/视频号活动预告</td>
+<td>social-media-video / seedance2-skill + HyperFrames 竖版包装</td>
+</tr>
+</tbody>
+</table>
+<h2 id="验证记录">验证记录</h2>
+<ul>
+<li><code>video-use</code>：<code>uv sync</code>
+成功，<code>uv run python helpers/timeline_view.py --help</code>
+成功。</li>
+<li>FFmpeg：<code>ffmpeg 7.1.1</code>、<code>ffprobe 7.1.1</code>
+可用。</li>
+<li>HyperFrames：<code>npx --yes hyperframes --version</code> 返回
+<code>0.6.84</code>。</li>
+<li><code>yt-dlp</code>：Homebrew 安装 <code>2025.4.30</code>
+成功。</li>
+<li>Skill 数量：<code>~/.codex/skills</code> 可发现 <code>201</code> 个
+<code>SKILL.md</code>。</li>
+</ul>
+<h2 id="使用口令">使用口令</h2>
+<ul>
+<li>“把这篇文章做成 60 秒视频”：走文章转动效链路。</li>
+<li>“剪这个口播，保留重点，做字幕和封面”：走真人口播链路。</li>
+<li>“按这个格式每周批量出 8 个校区战报”：走 Remotion 批量栏目链路。</li>
+<li>“帮我写即梦 Seedance 分镜提示词”：走 seedance2-skill。</li>
+<li>“测试 10 种 AI 视频玩法并给我复盘”：走 Generative Media
+测试链路。</li>
+</ul>
+</body>
+</html>

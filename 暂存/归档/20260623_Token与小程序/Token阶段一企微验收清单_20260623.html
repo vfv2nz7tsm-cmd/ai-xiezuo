@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Token阶段一 · 企微手机验收清单</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#15803d; --warn:#b45309; }
+  body { font-family: -apple-system, PingFang SC, sans-serif; margin:0; background:#f8fafc; color:var(--ink); padding:16px; line-height:1.5; }
+  h1 { font-size:18px; margin:0 0 8px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .item { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid #f1f5f9; }
+  .item:first-of-type { border-top:none; }
+  .box { width:22px; height:22px; border:2px solid var(--line); border-radius:6px; flex-shrink:0; margin-top:2px; }
+  .pass { color:var(--ok); font-weight:600; }
+  .auto { background:#eff6ff; border-color:#bfdbfe; }
+  code, a { font-size:13px; }
+  ul { margin:6px 0 0; padding-left:18px; font-size:14px; }
+</style>
+</head>
+<body>
+<h1>Token 阶段一 · 企微手机验收</h1>
+<p class="meta">2026-06-23 · 阶段一已上线：URL token 已废，exchange + Cookie 仍可用</p>
+
+<div class="card auto">
+  <h2>服务端自动验收（已完成）</h2>
+  <ul>
+    <li class="pass">✓ <code>entry.html</code> / <code>summary.html</code> HTTPS 200</li>
+    <li class="pass">✓ 旧链接 <code>summary.html?token=…</code> 页面 200，exchange 200</li>
+    <li class="pass">✓ Cookie 后 <code>/api/reports</code> 200</li>
+    <li class="pass">✓ 裸 <code>?token=</code> 调 API → 401</li>
+    <li class="pass">✓ <code>smoke_test.sh</code> 通过</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>① 管恩惠企微权限（她本人测）</h2>
+  <div class="item"><div class="box"></div><div>企微打开 <a href="https://jrsport.cn/entry.html">jrsport.cn/entry.html</a>，能正常进页面</div></div>
+  <div class="item"><div class="box"></div><div>花名册：总部 · 平台管理 · <code>platform_console</code> 白名单已配置</div></div>
+  <div class="item"><div class="box"></div><div>企微扫码登录后打开 <code>summary.html</code>，能看到管理 Tab（配置/薪酬等）</div></div>
+  <div class="item"><div class="box"></div><div><strong>通过后再改</strong> <code>backfill_progress.html</code>（当前仍用 token）</div></div>
+</div>
+
+<div class="card">
+  <h2>② 手机企微验收（老板或指定人）</h2>
+  <div class="item"><div class="box"></div><div><strong>提报</strong>：entry → 选校区姓名 → 教练/顾问/校长页提交一条测试日报</div></div>
+  <div class="item"><div class="box"></div><div><strong>总控台</strong>：summary 各 Tab（日报/运营/小麦/配置/物资）iframe 正常、无 401 白屏</div></div>
+  <div class="item"><div class="box"></div><div><strong>旧二维码</strong>：带 token 的链接打开 → 自动 exchange → URL 清 token → 数据能加载</div></div>
+</div>
+
+<div class="card">
+  <h2>③ exchange 监控（每周一看）</h2>
+  <p style="font-size:14px;margin:0 0 8px">服务器执行：</p>
+  <code style="display:block;background:#f1f5f9;padding:10px;border-radius:8px;font-size:12px">bash /opt/jingrui-daily-v2/tools/check_auth_exchange_usage.sh 7</code>
+  <p style="font-size:13px;color:var(--muted);margin:8px 0 0">近 7 天<strong>真人浏览器</strong> 0 次 → 7 月中旬可删 <code>legacy_session.py</code></p>
+  <p style="font-size:13px;color:var(--warn);margin:4px 0 0">当前：阶段一上线后仅测试调用，无真人 exchange（6/20 有一次 Safari 旧链接）</p>
+</div>
+</body>
+</html>

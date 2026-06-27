@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 工作台环境清单</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201b;
+      --muted: #657168;
+      --line: #d9e0db;
+      --paper: #f7f8f5;
+      --band: #ffffff;
+      --accent: #176b5b;
+      --accent-soft: #e4f1ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.62;
+    }
+    header {
+      padding: 44px 28px 26px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+    main {
+      width: min(1120px, calc(100% - 36px));
+      margin: 26px auto 56px;
+    }
+    h1 { margin: 0 0 10px; font-size: 34px; letter-spacing: 0; }
+    h2 { margin: 0 0 14px; font-size: 22px; letter-spacing: 0; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    section {
+      background: var(--band);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .metric {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 96px;
+    }
+    .metric strong { display: block; font-size: 28px; color: var(--accent); }
+    .metric span { color: var(--muted); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; overflow-wrap: anywhere; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--accent); font-size: 14px; background: #fbfcfa; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #eef2ef;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin: 5px 0; }
+    .ok { color: var(--accent); font-weight: 700; }
+    @media (max-width: 780px) {
+      header { padding: 30px 18px 20px; }
+      h1 { font-size: 28px; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      section { padding: 16px; }
+      th, td { padding: 9px 8px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 工作台环境清单</h1>
+    <p>更新时间：2026-06-09。按鲸锐当前工作流补齐：日报系统、小麦数据、Obsidian、报告/PDF、PPT/HTML、视频素材、营销与商业诊断。</p>
+    <div class="summary">
+      <div class="metric"><strong>134</strong><span>本机标准 Codex skills 已安装</span></div>
+      <div class="metric"><strong>4</strong><span>新增系统级文档/PDF工具</span></div>
+      <div class="metric"><strong>1</strong><span>工作台 Python 专用环境</span></div>
+      <div class="metric"><strong>5</strong><span>新增双击启动入口</span></div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>工作内容对应能力</h2>
+      <table>
+        <thead><tr><th>工作内容</th><th>优先 skill</th><th>本机环境</th></tr></thead>
+        <tbody>
+          <tr><td>鲸锐日报系统排查 / Web UI 实测</td><td><code>playwright</code>、<code>webapp-testing</code>、<code>jingrui-xiaomai-api</code></td><td>Chrome、Playwright、Node、Python、<code>rg</code>、<code>jq</code>、<code>gh</code></td></tr>
+          <tr><td>小麦 API / 数据核对 / 经营报表</td><td><code>jingrui-xiaomai-api</code>、<code>workbuddy-data-analyst</code>、<code>spreadsheets</code></td><td><code>pandas</code>、<code>openpyxl</code>、<code>xlsxwriter</code>、<code>requests</code></td></tr>
+          <tr><td>Obsidian 业务知识库 / 记忆同步</td><td><code>obsidian-cli</code>、<code>file-organizer</code></td><td>Obsidian、离线队列、记忆镜像脚本</td></tr>
+          <tr><td>报告 / 清单 / 战略方案</td><td><code>content-research-writer</code>、<code>pdf</code>、<code>canvas-design</code></td><td><code>pandoc</code>、<code>poppler</code>、<code>qpdf</code>、Chrome</td></tr>
+          <tr><td>PPT / HTML 演示 / 分享页</td><td><code>guizang-ppt-skill</code>、<code>frontend-slides</code>、<code>presentations</code></td><td>Node、Chrome、Playwright、<code>pandoc</code></td></tr>
+          <tr><td>视频 / 短视频 / 素材加工</td><td><code>jingrui-hyperframes-video</code>、<code>hyperframes</code>、<code>video-spec-builder</code></td><td><code>ffmpeg</code>、<code>imagemagick</code>、<code>tesseract</code></td></tr>
+          <tr><td>营销文案 / 私域 / 小红书 / 商业诊断</td><td><code>workbuddy-marketing-skills</code>、<code>dbs</code>、<code>dbs-hook</code>、<code>dbs-xhs-title</code></td><td>浏览器、Obsidian、HTML/PDF 交付工具</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>已补齐环境</h2>
+      <ul>
+        <li><span class="ok">已安装</span> <code>pandoc</code>、<code>poppler</code>、<code>qpdf</code>、<code>graphviz</code>。</li>
+        <li><span class="ok">已创建</span> Python 环境：<code>/Users/sardguo/Desktop/AI工作台/.venv</code>。</li>
+        <li><span class="ok">已升级</span> Claude Code CLI 到 <code>2.1.169</code>。</li>
+        <li><span class="ok">已修复</span> <code>ffmpeg</code> 与 <code>x265</code> 动态库版本错位。</li>
+        <li><span class="ok">已新增</span> Cursor / VS Code / Obsidian / 终端 / 一键启动脚本。</li>
+        <li><span class="ok">已补齐</span> 全局 <code>cursor</code> 命令入口：<code>/Users/sardguo/.npm-global/bin/cursor</code>。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>外部 Skills</h2>
+      <table>
+        <thead><tr><th>来源</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td><code>agentreach</code></td><td>新增 7 个社媒 campaign skills。</td></tr>
+          <tr><td><code>khazix-skills</code></td><td>新增 5 个中文 AI 资讯、写作、整理、存储分析 skills。</td></tr>
+          <tr><td><code>opencli</code></td><td>新增 6 个 OpenCLI / 浏览器 / 搜索工作流 skills。</td></tr>
+          <tr><td><code>notelm</code></td><td>新增 12 个标准 board / review / investigate skills；补充 <code>board-engine</code> 支持文档。</td></tr>
+          <tr><td><code>humanizer</code></td><td>新增 1 个文本自然化 skill。</td></tr>
+          <tr><td><code>dbs</code></td><td>已存在，验证通过。</td></tr>
+          <tr><td><code>baoyu</code></td><td>新增 21 个内容创作、图卡、封面、漫画、HTML、摘要和发布辅助 skills。</td></tr>
+        </tbody>
+      </table>
+      <p>请求范围内合计 53 个标准 skill 已验证 <code>SKILL.md</code> 落位。Codex 需要重启后才能在新会话中自动识别新 skills。</p>
+    </section>
+    <section>
+      <h2>启动入口</h2>
+      <table>
+        <tbody>
+          <tr><th>一键启动</th><td><code>/Users/sardguo/Desktop/AI工作台/一键启动AI工作台.command</code></td></tr>
+          <tr><th>Cursor</th><td><code>/Users/sardguo/Desktop/AI工作台/启动Cursor工作台.command</code></td></tr>
+          <tr><th>Cursor CLI</th><td><code>/Users/sardguo/.npm-global/bin/cursor</code></td></tr>
+          <tr><th>VS Code</th><td><code>/Users/sardguo/Desktop/AI工作台/启动VSCode工作台.command</code></td></tr>
+          <tr><th>Obsidian</th><td><code>/Users/sardguo/Desktop/AI工作台/启动Obsidian知识库.command</code></td></tr>
+          <tr><th>终端</th><td><code>/Users/sardguo/Desktop/AI工作台/打开AI工作台终端.command</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>注意事项</h2>
+      <ul>
+        <li>生产日报系统只认 <code>81.70.174.77:/opt/jingrui-daily-v2</code>。</li>
+        <li>生产写操作、重启、回滚必须先确认。</li>
+        <li>密钥、token、webhook、薪资、手机号、学员名单不写入本机文件、日志或 Obsidian。</li>
+        <li>Homebrew 后续补包优先用 <code>HOMEBREW_NO_AUTO_UPDATE=1 brew install ...</code>。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

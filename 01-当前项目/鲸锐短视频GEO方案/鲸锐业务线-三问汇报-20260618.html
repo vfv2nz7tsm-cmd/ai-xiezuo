@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲸锐体育业务线 · 培训转化三问汇报</title>
+<style>
+  :root{
+    --ikb:#002FA7; --ink:#0a0a0a; --paper:#ffffff; --page:#f4f5f7;
+    --grey1:#f0f0ee; --grey2:#e2e3e1; --grey3:#6b6b6b; --line:#e0e0e0;
+    --ok:#1b7f4b; --warn:#b8791a; --red:#b3261e;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased;padding:32px 16px}
+  .wrap{max-width:880px;margin:0 auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .pad{padding:40px 48px}
+  @media(max-width:640px){.pad{padding:28px 22px}}
+
+  /* header */
+  header{background:var(--ikb);color:#fff;padding:34px 48px 30px}
+  @media(max-width:640px){header{padding:26px 22px}}
+  header .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.82;font-weight:500;margin-bottom:12px}
+  header h1{font-size:27px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+  header .meta{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.24);font-size:12.5px;opacity:.9;display:flex;flex-wrap:wrap;gap:6px 22px}
+
+  /* 一句话结论 */
+  .verdict{background:#eef1fb;border-left:4px solid var(--ikb);padding:20px 24px;margin:0}
+  .verdict .lbl{font-size:12px;letter-spacing:.16em;color:var(--ikb);font-weight:700;margin-bottom:6px}
+  .verdict p{font-size:16px;line-height:1.65;color:#1a1a1a}
+  .verdict b{color:var(--ikb)}
+
+  /* question block */
+  .q{padding:34px 48px;border-top:1px solid var(--line)}
+  @media(max-width:640px){.q{padding:26px 22px}}
+  .q-tag{display:inline-flex;align-items:center;gap:9px;margin-bottom:14px}
+  .q-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--ikb);color:#fff;font-size:13px;font-weight:700;border-radius:2px}
+  .q-tag .t{font-size:12px;letter-spacing:.14em;color:var(--grey3);font-weight:600;text-transform:uppercase}
+  .q h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:6px;letter-spacing:-.01em}
+  .lead-line{font-size:15px;color:#1a1a1a;background:var(--grey1);padding:12px 16px;border-radius:3px;margin:14px 0 18px;font-weight:600}
+  .lead-line.ink{background:#101010;color:#fff}
+
+  h3.sub{font-size:14px;font-weight:700;color:var(--ikb);margin:20px 0 10px;letter-spacing:.01em}
+  p{font-size:14.5px;margin:10px 0;color:#222}
+  ol,ul{margin:10px 0 10px 0;padding-left:0;list-style:none}
+  ol li,ul li{position:relative;padding:7px 0 7px 30px;font-size:14.5px;color:#222;border-bottom:1px solid #f2f2f2}
+  ol li:last-child,ul li:last-child{border-bottom:none}
+  ol{counter-reset:item}
+  ol li::before{counter-increment:item;content:counter(item);position:absolute;left:0;top:7px;width:20px;height:20px;background:var(--ikb);color:#fff;font-size:11.5px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  ul.dash li::before{content:"";position:absolute;left:4px;top:15px;width:11px;height:2px;background:var(--ikb)}
+  li b{color:#0a0a0a}
+  .muted{color:var(--grey3);font-size:13px;font-style:italic}
+
+  /* "暂时没用" callout */
+  .skip{background:#fbf3f2;border:1px solid #f0d9d6;border-radius:4px;padding:16px 18px;margin:16px 0}
+  .skip .lbl{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px}
+  .skip p{margin:4px 0;font-size:14px;color:#3a2826}
+  .skip b{color:var(--red)}
+
+  .note{background:#eef1fb;border-radius:3px;padding:13px 16px;margin:14px 0;font-size:13.5px;color:#23304f}
+  .note b{color:var(--ikb)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--ikb);color:#fff;font-weight:600;font-size:12.5px}
+  td.phase{font-weight:700;color:var(--ikb);white-space:nowrap;background:#fafaf9}
+  tbody tr:nth-child(even){background:#fafafa}
+  td .ms{color:var(--ok);font-weight:600}
+
+  /* asks (Q3) */
+  .ask{border:1px solid var(--line);border-left:3px solid var(--ikb);border-radius:3px;padding:15px 18px;margin:12px 0;background:#fcfcfc}
+  .ask .h{font-size:15px;font-weight:700;color:#0a0a0a;margin-bottom:5px}
+  .ask .h .n{color:var(--ikb);margin-right:8px}
+  .ask p{font-size:13.8px;margin:5px 0;color:#2a2a2a}
+  .ask .need{font-size:12.8px;color:var(--ikb);background:#eef1fb;padding:6px 10px;border-radius:3px;margin-top:8px;display:inline-block}
+
+  /* commit */
+  .commit{background:#101010;color:#fff;padding:28px 48px}
+  @media(max-width:640px){.commit{padding:24px 22px}}
+  .commit .lbl{font-size:12px;letter-spacing:.18em;color:#8aa0e6;font-weight:700;margin-bottom:14px;text-transform:uppercase}
+  .commit ul{margin:0}
+  .commit li{padding:8px 0 8px 30px;border-bottom:1px solid rgba(255,255,255,.12);color:#eee;font-size:14px}
+  .commit li::before{content:"";position:absolute;left:2px;top:15px;width:12px;height:2px;background:#5B7BFF}
+  .commit li b{color:#fff}
+  .commit .risk{margin-top:16px;font-size:13px;color:#bbb;line-height:1.6}
+  .commit .risk b{color:#fff}
+
+  footer{padding:20px 48px;background:var(--grey1);font-size:13px;color:#333;border-top:2px solid var(--ikb)}
+  @media(max-width:640px){footer{padding:18px 22px}}
+  footer b{color:var(--ikb)}
+  .confirm{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .confirm span{padding-left:22px;position:relative}
+  .confirm span::before{content:"待定";position:absolute;left:0;top:2px;font-size:10px;background:var(--warn);color:#fff;padding:1px 5px;border-radius:2px;font-weight:700;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">鲸锐体育业务线 · 培训转化成果</div>
+    <h1>把博商这堂课，变成鲸锐能拿结果的行动方案</h1>
+    <div class="meta">
+      <span>提报人：郭仲奇 · 鲸锐体育</span>
+      <span>用途：业务线认领，供集团汇总向老板汇报</span>
+      <span>2026.06.18</span>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div class="lbl">一句话结论</div>
+    <p>博商这堂课对鲸锐<b>最能直接变现的就两块——短视频拍摄方法 + GEO（AI 搜索）占位</b>；其余直播带货内容属于 1→2 阶段，暂不铺开。我这条线<b>愿意认领，以 1 个试点校区、90 天跑出可复制模型</b>为目标。</p>
+  </div>
+
+  <!-- Q1 -->
+  <section class="q">
+    <div class="q-tag"><span class="q-num">1</span><span class="t">这次培训，真正觉得有用的是什么</span></div>
+    <h2>有用的是"方法和动作"，不是"概念"——我做了筛选，只留能落地的</h2>
+
+    <h3 class="sub">真正有用、且鲸锐马上能用的三点</h3>
+    <ol>
+      <li><b>短视频"素材+配音"打法</b>：不拍口播，先囤人/场/货素材，后期组合配音，剪映 AI 5 分钟一条。一次性打掉教练、教务出镜的心理门槛和制作门槛——这是我们最缺的环节。</li>
+      <li><b>抄爆款的具体方法</b>：抖音搜 → 漏斗筛（最多点赞+1分钟内）→ 抖音指数找低粉爆款 → 养素材号。不靠灵感、靠流程，新人也能起号。</li>
+      <li><b>GEO（AI 搜索优化）</b>：家长已在问豆包/DeepSeek"银川青少年篮球哪家好"，免费占位、成本几乎为零，是一条同行还没卡住的长效入口。</li>
+    </ol>
+
+    <div class="skip">
+      <div class="lbl">同样重要：我判断"暂时没用"的</div>
+      <p>直播带货、千川投流、货品体系、TikTok 出海——这些是 <b>1→2</b> 的内容，针对已跑通的成熟直播间。鲸锐目前在 <b>0→1</b>，硬上只会浪费人力和预算。<b>先不做，等短视频跑通再说。</b></p>
+    </div>
+    <p class="muted">这一条就是老板要的"筛选"：不是课上讲的都做，而是挑出鲸锐现阶段真能拿结果的。</p>
+  </section>
+
+  <!-- Q2 -->
+  <section class="q">
+    <div class="q-tag"><span class="q-num">2</span><span class="t">这条业务线到底怎么做（计划）</span></div>
+    <h2>先 1 个试点校区跑通，再复制到 8 校区</h2>
+    <div class="lead-line">拍剪由校区教务、教练、校长自己承担——不单独设岗、不堆预算。</div>
+
+    <h3 class="sub">内容打法 · 短视频三类分工</h3>
+    <ul class="dash">
+      <li><b>引流型</b>（让算法认出"青少年篮球"）：训练现场、体测、孩子启蒙</li>
+      <li><b>信任型</b>（让家长觉得靠谱）：教练纠错、孩子1个月变化、安全保护、家长反馈</li>
+      <li><b>转化型</b>（让家长行动）：体验课名额、限时福利、孩子前后对比</li>
+    </ul>
+    <p>脚本用"获客魔方（开头A+内核B+结尾C）+豆包"批量生成；GEO 用"产信四要素"写文章，免费铺公众号小号、头条号、知乎、抖音图文。</p>
+
+    <h3 class="sub">90 天三阶段 · 结果导向（已做成可勾选跟踪表）</h3>
+    <table>
+      <thead><tr><th style="width:130px">阶段</th><th>重点动作</th><th style="width:210px">里程碑（验收）</th></tr></thead>
+      <tbody>
+        <tr><td class="phase">D1–30<br>建基础</td><td>主账号+素材小号、囤200素材、发30条打标签视频、GEO体检+2篇文章</td><td><span class="ms">粉丝破500；2条播放破3000；首批GEO文章上线</span></td></tr>
+        <tr><td class="phase">D31–60<br>跑链路</td><td>每周魔方+AI出5脚本拍3条、测三类内容、私信引导体验课、每周2篇GEO</td><td><span class="ms">跑出1个爆款方向；月新增咨询≥10条</span></td></tr>
+        <tr><td class="phase">D61–90<br>固化复制</td><td>沉淀选题库+话术库+拍摄SOP、推给其他校区、建周复盘</td><td><span class="ms">月新增线索≥20；SOP完成；第2校区开跑</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">复盘机制 · 周会只看 5 件事</h3>
+    <p>内容表现 / 加微线索 / 到店体验 / 成交续费 / 下周动作——每周一行，固定周会填，不跑偏、能追溯。</p>
+    <div class="note"><b>配套材料：</b>详细分工、脚本范例、素材库标准见《16页汇报》；可勾选、可分配到人的执行表见《执行跟踪表》。</div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="q">
+    <div class="q-tag"><span class="q-num">3</span><span class="t">如果集团要推动，需要什么机制和支持</span></div>
+    <h2>这条线靠校区自己能起步，但要"全集团铺开+拿结果"，需要集团给四件事</h2>
+
+    <div class="ask">
+      <div class="h"><span class="n">01</span>考核挂钩（最关键）</div>
+      <p>把"每周内容产出条数、加微线索数、体验到店数"纳入校区/教练月度考核或激励。课上原话：自己都不发不点赞，凭什么要求别人。没有考核，内容一定变成一次性热情。</p>
+      <span class="need">需集团决策：是否设激励、预算口径（建议先单校区小额试点）</span>
+    </div>
+    <div class="ask">
+      <div class="h"><span class="n">02</span>一个跨校区的内容牵头人/小组</div>
+      <p>不单独设拍摄岗，但要有 1 人统筹对标拆解、脚本模板、发布复盘、跨校区协同。建议从现有团队指定，不新增高薪人才。</p>
+      <span class="need">需集团决策：谁来牵头、是否占用其现有工时</span>
+    </div>
+    <div class="ask">
+      <div class="h"><span class="n">03</span>合规与账号支持</div>
+      <p>青少年体育内容涉及医疗/功效/绝对词等违规雷区，需统一的违禁词规避口径和报白/资质支持；GEO 分发的中立账号注册也需统一管理。</p>
+      <span class="need">需集团支持：提供合规审核兜底，避免各校区踩坑封号</span>
+    </div>
+    <div class="ask">
+      <div class="h"><span class="n">04</span>数据与工具口径统一</div>
+      <p>日报系统增加"内容线索/到店来源"字段，让短视频和 GEO 带来的线索可追溯、可对账，否则无法证明这条线的 ROI。</p>
+      <span class="need">需集团支持：日报系统加字段（可排期，不急于一次到位）</span>
+    </div>
+  </section>
+
+  <!-- commit -->
+  <div class="commit">
+    <div class="lbl">认领承诺</div>
+    <ul>
+      <li><b>认领人：</b>郭仲奇 / 鲸锐体育业务线</li>
+      <li><b>试点：</b>1 个校区（银川/吴忠中转化条件最清楚的）+ 1 个主账号</li>
+      <li><b>启动：</b>本周完成 6 件启动动作（定校区负责人、养素材号、GEO体检、素材日、首批脚本、第一篇GEO文章）</li>
+      <li><b>首个验收点：</b>30 天后看粉丝、播放、GEO 上线情况，再决定是否扩校区</li>
+    </ul>
+    <p class="risk"><b>风险边界：</b>内容拍剪由校区承担，前期不保证爆款；GEO 前期收录不稳定属正常。这是 90 天试验，不是一次性活动，按周复盘滚动调整。</p>
+  </div>
+
+  <footer>
+    <b>待集团确认三项，定了即可全速启动：</b>
+    <div class="confirm">
+      <span>激励预算是否给、给多少</span>
+      <span>跨校区内容牵头人定谁</span>
+      <span>日报系统加"内容线索来源"字段的排期</span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

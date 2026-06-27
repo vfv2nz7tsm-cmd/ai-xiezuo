@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>异常中心</title>
+  <style>
+    :root { --bg:#f6f8f7; --panel:#fff; --ink:#17211c; --muted:#66736b; --line:#dfe7e1; --green:#1d6b46; --blue:#246b8f; --amber:#a76515; --red:#b4332c; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:18px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.55; }
+    .top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+    h1 { margin:0 0 4px; font-size:22px; letter-spacing:0; }
+    .sub { color:var(--muted); font-size:13px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+    input, select, button { height:34px; border:1px solid var(--line); border-radius:7px; background:#fff; padding:0 10px; color:var(--ink); font:inherit; }
+    button { cursor:pointer; background:var(--green); border-color:var(--green); color:#fff; font-weight:600; }
+    button.secondary { background:#fff; color:var(--ink); border-color:var(--line); }
+    button.danger { background:var(--red); border-color:var(--red); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; min-height:86px; }
+    .card b { display:block; font-size:26px; line-height:1.1; margin-bottom:6px; }
+    .card span { color:var(--muted); font-size:13px; }
+    .card.high b { color:var(--red); } .card.warn b { color:var(--amber); } .card.info b { color:var(--blue); }
+    .layout { display:grid; grid-template-columns:minmax(220px,280px) 1fr; gap:14px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .panel h2 { margin:0; padding:12px 14px; font-size:15px; border-bottom:1px solid var(--line); background:#f9fbfa; }
+    .campus-list { padding:8px; }
+    .campus { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; border:0; background:transparent; color:var(--ink); padding:9px 8px; border-radius:6px; text-align:left; font-weight:500; }
+    .campus:hover, .campus.active { background:#edf5ef; }
+    .count { color:var(--muted); font-variant-numeric:tabular-nums; }
+    .issue-list { display:flex; flex-direction:column; }
+    .issue { display:grid; grid-template-columns:96px 1fr auto; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line); align-items:center; }
+    .issue:last-child { border-bottom:0; }
+    .badge { display:inline-flex; align-items:center; justify-content:center; width:fit-content; padding:2px 7px; border-radius:999px; font-size:12px; font-weight:700; color:#fff; margin-bottom:5px; }
+    .badge.high { background:var(--red); } .badge.medium { background:var(--amber); } .badge.low { background:var(--blue); }
+    .type { font-weight:700; } .msg { color:var(--ink); } .meta { color:var(--muted); font-size:12px; margin-top:3px; }
+    .salary { color:var(--red); font-size:12px; margin-top:4px; font-weight:600; }
+    .owner { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:7px; color:var(--muted); font-size:12px; }
+    .owner b { color:var(--ink); }
+    .actions { display:flex; flex-direction:column; gap:7px; align-items:stretch; }
+    .readonly-note { display:none; margin:0 0 14px; padding:10px 12px; border:1px solid #fed7aa; background:#fff7ed; color:#9a3412; border-radius:8px; font-size:13px; }
+    .readonly-note.show { display:block; }
+    .empty { padding:36px 18px; text-align:center; color:var(--muted); }
+    .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#111827; color:#fff; padding:9px 13px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:10; }
+    .toast.show { opacity:1; }
+    @media (max-width:860px) { body{padding:12px;} .top{flex-direction:column;} .toolbar{justify-content:flex-start;} .cards{grid-template-columns:repeat(2,minmax(0,1fr));} .layout{grid-template-columns:1fr;} .issue{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>异常中心</h1>
+      <div class="sub">按月查看未处理异常并闭环；每条仍显示具体日期。今日缺报催交请看「日报汇总」。</div>
+    </div>
+    <div class="toolbar">
+      <input type="month" id="monthInput" aria-label="月份">
+      <select id="statusFilter" aria-label="处理状态"><option value="open">未处理</option><option value="resolved">已处理</option><option value="all">全部</option></select>
+      <select id="severityFilter" aria-label="严重程度"><option value="">全部等级</option><option value="high">高危</option><option value="medium">中等</option><option value="low">提醒</option></select>
+      <select id="typeFilter" aria-label="问题类型"><option value="">全部类型</option><option value="missing_report">缺报</option><option value="official_revenue_missing">官方营收缺失</option><option value="zero_consume_with_lessons">有课无课消</option><option value="negative_value">负数异常</option><option value="risk_event">风险事件</option><option value="principal_zero_revenue">校长官方营收为零</option><option value="coach_zero_lessons">教练上课节数为零</option><option value="consult_zero_sales_streak">顾问连续零销售</option></select>
+      <button class="secondary" id="salaryBlockBtn" type="button">本月薪酬阻断</button>
+      <button class="secondary" id="copyGroupNudgeBtn" type="button">复制分组催办</button>
+      <button class="secondary" id="copyActionListBtn" type="button">复制处理清单</button>
+      <button class="secondary" id="selectAllBtn" type="button">全选</button>
+      <button class="danger" id="batchResolveBtn" type="button">批量标记已处理</button>
+      <button class="secondary" id="refreshBtn">刷新</button>
+    </div>
+  </div>
+  <section class="cards">
+    <div class="card high"><b id="totalCount">-</b><span>未处理异常</span></div>
+    <div class="card high"><b id="highCount">-</b><span>高危异常</span></div>
+    <div class="card warn"><b id="missingCount">-</b><span>缺报人数</span></div>
+    <div class="card info"><b id="dataIssueCount">-</b><span>非缺报数据问题</span></div>
+  </section>
+  <section class="panel" id="progressPanel" style="display:none;margin-bottom:14px;">
+    <h2>处理进度</h2>
+    <div id="progressBody" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px;"></div>
+  </section>
+  <div class="readonly-note" id="readonlyNote">当前为只读模式：可查看异常和复制催办话术；标记已处理需要企微总部管理权限。</div>
+  <section class="layout">
+    <aside class="panel"><h2>按校区</h2><div class="campus-list" id="campusList"></div></aside>
+    <main class="panel"><h2 id="listTitle">异常列表</h2><div class="issue-list" id="issueList"></div></main>
+  </section>
+  <div class="toast" id="toast"></div>
+<script>
+const READONLY = new URLSearchParams(location.search).get('console_mode') === 'ro';
+const VIEWER = (localStorage.getItem('jingrui_console_viewer') || '总部').trim() || '总部';
+const URL_PARAMS = new URLSearchParams(location.search);
+const state = { campus: '', owner: '', salaryBlocking: URL_PARAMS.get('salary_blocking') === '1' };
+const BATCH_RESOLVE_MAX = 500;
+let lastIssues = [];
+const $ = id => document.getElementById(id);
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const currentMonth = () => todayISO().slice(0, 7);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function api(path, params = {}) { const u = new URL(path, location.origin); Object.entries(params).forEach(([k,v]) => { if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, v); }); return u.toString(); }
+function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 1800); }
+function readonlyToast() { toast('只读模式：请先企微总部登录'); }
+function typeLabel(t) { return {missing_report:'缺报', official_revenue_missing:'官方营收缺失', zero_consume_with_lessons:'有课无课消', negative_value:'负数异常', risk_event:'风险事件', principal_zero_revenue:'校长官方营收为零', coach_zero_lessons:'教练上课节数为零', consult_zero_sales_streak:'顾问连续零销售'}[t] || t || '异常'; }
+function severityClass(s) { return s === 'high' ? 'high' : (s === 'medium' ? 'medium' : 'low'); }
+function severityLabel(s) { return {high:'高危', medium:'中等', low:'提醒'}[s] || s || '异常'; }
+function getIssueChecks() { return [...document.querySelectorAll('.issue-check:not(:disabled)')]; }
+function updateSelectAllBtn() {
+  const btn = $('selectAllBtn');
+  if (!btn) return;
+  const checks = getIssueChecks();
+  if (!checks.length || READONLY) {
+    btn.disabled = true;
+    btn.textContent = '全选';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = checks.every(c => c.checked) ? '取消全选' : '全选';
+}
+function setAllIssuesChecked(checked) {
+  getIssueChecks().forEach(c => { c.checked = checked; });
+  updateSelectAllBtn();
+}
+function getCheckedIssueKeys() {
+  return [...new Set([...document.querySelectorAll('.issue-check:checked')].map(x => x.dataset.key).filter(Boolean))];
+}
+async function resolveIssueKeysBatch(keys, note) {
+  let totalResolved = 0;
+  for (let i = 0; i < keys.length; i += BATCH_RESOLVE_MAX) {
+    const chunk = keys.slice(i, i + BATCH_RESOLVE_MAX);
+    const resp = await fetch(api('/api/quality/resolve-batch'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ issue_keys: chunk, note, actor: VIEWER }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.success) throw new Error(data.error || '批量处理失败');
+    totalResolved += Number(data.resolved || 0);
+  }
+  return totalResolved;
+}
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.style.position = 'fixed';
+  area.style.left = '-9999px';
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  document.execCommand('copy');
+  area.remove();
+}
+async function loadData() {
+  const month = $('monthInput').value || currentMonth();
+  const params = {
+    date: '',
+    month,
+    salary_blocking: state.salaryBlocking ? '1' : '',
+    campus: state.campus,
+    owner: state.owner,
+    status: $('statusFilter').value || 'open',
+    severity: $('severityFilter').value,
+    issue_type: $('typeFilter').value,
+    limit: 500
+  };
+  const resp = await fetch(api('/api/quality/center', params), { cache: 'no-store' });
+  const data = await resp.json();
+  if (!data.success) throw new Error(data.error || '加载失败');
+  render(data);
+  if (state.salaryBlocking) {
+    loadProgress(month).catch(() => renderProgress(null));
+  } else {
+    renderProgress(null);
+  }
+}
+async function loadProgress(month) {
+  const resp = await fetch(api('/api/quality/progress', { month, salary_blocking: '1' }), { cache: 'no-store' });
+  const data = await resp.json();
+  if (!data.success) throw new Error(data.error || '进度加载失败');
+  renderProgress(data);
+}
+function renderProgress(data) {
+  const panel = $('progressPanel');
+  const body = $('progressBody');
+  if (!data) { panel.style.display = 'none'; body.innerHTML = ''; return; }
+  panel.style.display = 'block';
+  const block = (title, rows, key) => `
+    <div>
+      <div style="font-weight:700;margin-bottom:8px;">${title}</div>
+      ${(rows || []).slice(0, 8).map(r => {
+        const pct = r.total ? Math.round((r.resolved || 0) / r.total * 100) : 0;
+        const attr = key === 'campus' ? `data-campus-filter="${esc(r[key])}"` : `data-owner-filter="${esc(r[key])}"`;
+        return `<button class="campus" type="button" ${attr} style="display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;padding:5px 0;border-bottom:1px solid var(--line);border-radius:0;">
+          <span>${esc(r[key])}</span>
+          <span class="count">open ${r.open} / 已处理 ${r.resolved} / ${pct}%</span>
+        </button>`;
+      }).join('') || '<div class="empty" style="padding:12px;">暂无数据</div>'}
+    </div>`;
+  body.innerHTML = block('按校区', data.by_campus, 'campus') + block('按建议责任人', data.by_owner, 'owner');
+  body.querySelectorAll('[data-campus-filter]').forEach(btn => btn.addEventListener('click', () => {
+    state.campus = btn.dataset.campusFilter || '';
+    state.owner = '';
+    loadData().catch(e => toast(e.message || '加载失败'));
+  }));
+  body.querySelectorAll('[data-owner-filter]').forEach(btn => btn.addEventListener('click', () => {
+    state.owner = btn.dataset.ownerFilter || '';
+    state.campus = '';
+    loadData().catch(e => toast(e.message || '加载失败'));
+  }));
+}
+function render(data) {
+  const s = data.summary || {};
+  $('salaryBlockBtn').style.borderColor = data.salary_blocking ? 'var(--red)' : 'var(--line)';
+  $('salaryBlockBtn').style.color = data.salary_blocking ? 'var(--red)' : 'var(--ink)';
+  $('totalCount').textContent = s.total || 0;
+  $('highCount').textContent = s.high_count || 0;
+  $('missingCount').textContent = s.missing_count || 0;
+  $('dataIssueCount').textContent = s.data_issue_count || 0;
+  const period = data.salary_blocking ? `${data.period} 薪酬阻断` : `${data.date} 异常列表`;
+  const filterName = state.owner ? `责任人：${state.owner}` : (state.campus || '全部校区');
+  $('listTitle').textContent = `${filterName} · ${period}`;
+  const campusRows = data.by_campus || [];
+  $('campusList').innerHTML = [`<button class="campus ${!state.campus ? 'active' : ''}" data-campus=""><span>全部校区</span><span class="count">${s.total || 0}</span></button>`, ...campusRows.map(c => `<button class="campus ${state.campus === c.campus ? 'active' : ''}" data-campus="${esc(c.campus)}"><span>${esc(c.campus)}</span><span class="count">${c.high_count || 0}/${c.count || 0}</span></button>`)].join('');
+  document.querySelectorAll('#campusList .campus').forEach(btn => btn.addEventListener('click', () => { state.campus = btn.dataset.campus || ''; state.owner = ''; loadData().catch(e => toast(e.message || '加载失败')); }));
+  const issues = data.issues || [];
+  lastIssues = issues;
+  const statusFilter = $('statusFilter').value || 'open';
+  if (!issues.length) {
+    const emptyMsg = statusFilter === 'resolved' ? '当前筛选下没有已处理异常。' : (statusFilter === 'all' ? '当前筛选下没有异常。' : '当前筛选下没有未处理异常。');
+    $('issueList').innerHTML = `<div class="empty">${emptyMsg}</div>`;
+    updateSelectAllBtn();
+    return;
+  }
+  $('issueList').innerHTML = issues.map(it => {
+    const isResolved = it.status === 'resolved';
+    const leftCol = isResolved
+      ? `<div><span class="badge ${severityClass(it.severity)}">${severityLabel(it.severity)}</span><div class="type">${esc(typeLabel(it.issue_type))}</div></div>`
+      : `<div><label style="display:flex;gap:6px;align-items:center;margin-bottom:5px;"><input type="checkbox" class="issue-check" data-key="${esc(it.issue_key)}"${READONLY ? ' disabled' : ''}><span class="badge ${severityClass(it.severity)}">${severityLabel(it.severity)}</span></label><div class="type">${esc(typeLabel(it.issue_type))}</div></div>`;
+    const actions = isResolved
+      ? `<button class="secondary reopen-btn" data-key="${esc(it.issue_key)}"${READONLY ? ' disabled title="需要企微总部管理权限"' : ''}>重开</button>`
+      : `<button class="secondary nudge-btn" data-text="${esc(it.nudge_text || '')}">复制催办话术</button><button class="danger resolve-btn" data-key="${esc(it.issue_key)}"${READONLY ? ' disabled title="需要企微总部管理权限"' : ''}>标记已处理</button>`;
+    return `<article class="issue">${leftCol}<div><div class="msg">${esc(it.message)}</div><div class="meta">${esc(it.campus || '未分校区')} · ${esc(it.name || '-')} · ${esc(it.role || '-')} · ${esc(it.issue_date || '')}</div><div class="owner">建议责任人：<b>${esc(it.suggested_owner || '校区负责人')}</b><span>${esc(it.owner_reason || '')}</span></div>${it.salary_blocking ? '<div class="salary">可能影响薪酬/经营复核</div>' : ''}${it.resolution_note ? `<div class="meta">处理：${esc(it.resolved_by || '-')} · ${esc(it.resolution_note)}</div>` : ''}</div><div class="actions">${actions}</div></article>`;
+  }).join('');
+  document.querySelectorAll('.nudge-btn').forEach(btn => btn.addEventListener('click', async () => {
+    try {
+      await copyText(btn.dataset.text || '');
+      toast('催办话术已复制');
+    } catch (e) {
+      toast('复制失败，请手动选择文本');
+    }
+  }));
+  document.querySelectorAll('.resolve-btn').forEach(btn => btn.addEventListener('click', async () => {
+    if (READONLY) { readonlyToast(); return; }
+    const note = prompt('填写处理备注（例：已催交 / 数据已核对 / 不影响本日复盘）', '已确认处理');
+    if (note === null) return;
+    const cleanNote = note.trim();
+    if (!cleanNote) { toast('请填写处理备注'); return; }
+    btn.disabled = true;
+    try {
+      const resp = await fetch(api('/api/quality/resolve'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ issue_key: btn.dataset.key, note: cleanNote, actor: VIEWER }) });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || '处理失败');
+      toast('已标记处理');
+      await loadData();
+    } catch (e) { toast(e.message || '处理失败'); } finally { btn.disabled = false; }
+  }));
+  document.querySelectorAll('.reopen-btn').forEach(btn => btn.addEventListener('click', async () => {
+    if (READONLY) { readonlyToast(); return; }
+    const note = prompt('填写重开备注（例：误关闭 / 需重新核实）', 'P0测试重开');
+    if (note === null) return;
+    const cleanNote = note.trim();
+    if (!cleanNote) { toast('请填写重开备注'); return; }
+    btn.disabled = true;
+    try {
+      const resp = await fetch(api('/api/quality/reopen'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ issue_key: btn.dataset.key, note: cleanNote, actor: VIEWER }) });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || '重开失败');
+      toast('已重开');
+      await loadData();
+    } catch (e) { toast(e.message || '重开失败'); } finally { btn.disabled = false; }
+  }));
+  document.querySelectorAll('.issue-check').forEach(cb => cb.addEventListener('change', updateSelectAllBtn));
+  updateSelectAllBtn();
+}
+$('readonlyNote').classList.toggle('show', READONLY);
+$('batchResolveBtn').disabled = READONLY;
+$('selectAllBtn').disabled = READONLY;
+$('monthInput').value = URL_PARAMS.get('month') || currentMonth();
+$('monthInput').addEventListener('change', () => loadData().catch(e => toast(e.message || '加载失败')));
+$('refreshBtn').addEventListener('click', () => loadData().catch(e => toast(e.message || '加载失败')));
+$('salaryBlockBtn').addEventListener('click', () => {
+  state.salaryBlocking = !state.salaryBlocking;
+  state.campus = '';
+  state.owner = '';
+  loadData().catch(e => toast(e.message || '加载失败'));
+});
+$('selectAllBtn').addEventListener('click', () => {
+  if (READONLY) { readonlyToast(); return; }
+  const checks = getIssueChecks();
+  if (!checks.length) { toast('当前没有可勾选的异常'); return; }
+  const allChecked = checks.every(c => c.checked);
+  setAllIssuesChecked(!allChecked);
+  toast(allChecked ? '已取消全选' : `已全选 ${checks.length} 条`);
+});
+$('batchResolveBtn').addEventListener('click', async () => {
+  if (READONLY) { readonlyToast(); return; }
+  const keys = getCheckedIssueKeys();
+  if (!keys.length) { toast('请先勾选要处理的异常'); return; }
+  const batchHint = keys.length > BATCH_RESOLVE_MAX ? `（将分 ${Math.ceil(keys.length / BATCH_RESOLVE_MAX)} 批提交）` : '';
+  const note = prompt(`确认批量标记 ${keys.length} 条异常为已处理${batchHint}？请填写统一备注：`, '已批量核实处理');
+  if (note === null) return;
+  const cleanNote = note.trim();
+  if (!cleanNote) { toast('请填写处理备注'); return; }
+  $('batchResolveBtn').disabled = true;
+  try {
+    const resolved = await resolveIssueKeysBatch(keys, cleanNote);
+    toast(`已处理 ${resolved} 条`);
+    await loadData();
+  } catch(e) {
+    toast(e.message || '批量处理失败');
+  } finally {
+    $('batchResolveBtn').disabled = READONLY;
+  }
+});
+$('copyGroupNudgeBtn').addEventListener('click', async () => {
+  if (!lastIssues.length) { toast('当前筛选下没有可复制的催办项'); return; }
+  const groups = new Map();
+  lastIssues.forEach(it => {
+    const key = `${it.suggested_owner || '校区负责人'}｜${it.campus || '未分校区'}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  });
+  const lines = [`【日报异常批量催办】${$('listTitle').textContent}`, ''];
+  [...groups.entries()].forEach(([key, items]) => {
+    lines.push(`## ${key}（${items.length}条）`);
+    items.slice(0, 30).forEach((it, idx) => {
+      lines.push(`${idx + 1}. ${it.issue_date} ${it.name || '相关人员'}｜${typeLabel(it.issue_type)}｜${it.message || ''}`);
+    });
+    if (items.length > 30) lines.push(`... 还有 ${items.length - 30} 条`);
+    lines.push('');
+  });
+  lines.push('请今天内处理；处理后在异常中心标记已处理并填写备注。');
+  try {
+    await copyText(lines.join('\n'));
+    toast(`已复制 ${lastIssues.length} 条分组催办`);
+  } catch(e) {
+    toast('复制失败，请手动选择文本');
+  }
+});
+$('copyActionListBtn').addEventListener('click', async () => {
+  if (!lastIssues.length) { toast('当前筛选下没有可复制的处理清单'); return; }
+  const byCampus = new Map();
+  const byOwner = new Map();
+  lastIssues.forEach(it => {
+    const campus = it.campus || '未分校区';
+    const owner = it.suggested_owner || '校区负责人';
+    byCampus.set(campus, (byCampus.get(campus) || 0) + 1);
+    byOwner.set(owner, (byOwner.get(owner) || 0) + 1);
+  });
+  const sortedCampus = [...byCampus.entries()].sort((a, b) => b[1] - a[1]);
+  const sortedOwner = [...byOwner.entries()].sort((a, b) => b[1] - a[1]);
+  const lines = [`【日报异常处理清单】${$('listTitle').textContent}`, `总数：${lastIssues.length} 条`, ''];
+  lines.push('按校区：');
+  sortedCampus.forEach(([name, count]) => lines.push(`- ${name}: ${count} 条`));
+  lines.push('', '按责任人：');
+  sortedOwner.forEach(([name, count]) => lines.push(`- ${name}: ${count} 条`));
+  lines.push('', '明细：');
+  lastIssues.slice(0, 120).forEach((it, idx) => {
+    lines.push(`${idx + 1}. [${it.severity_label || severityLabel(it.severity)}] ${it.issue_date} ${it.campus || '未分校区'} ${it.name || '相关人员'}｜${typeLabel(it.issue_type)}｜责任：${it.suggested_owner || '校区负责人'}｜${it.message || ''}`);
+  });
+  if (lastIssues.length > 120) lines.push(`... 还有 ${lastIssues.length - 120} 条未列出`);
+  try {
+    await copyText(lines.join('\n'));
+    toast(`已复制 ${lastIssues.length} 条处理清单`);
+  } catch(e) {
+    toast('复制失败，请手动选择文本');
+  }
+});
+$('statusFilter').addEventListener('change', () => loadData().catch(e => toast(e.message || '加载失败')));
+$('severityFilter').addEventListener('change', () => loadData().catch(e => toast(e.message || '加载失败')));
+$('typeFilter').addEventListener('change', () => loadData().catch(e => toast(e.message || '加载失败')));
+loadData().catch(e => toast(e.message || '加载失败'));
+</script>
+</body>
+</html>

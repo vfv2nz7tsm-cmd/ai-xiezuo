@@ -39,6 +39,7 @@
 
 ### 记忆系统
 
-- 自动 memory 在 `~/.claude/projects/-Volumes-Lexar2T-AI协作/memory/`
+- 自动 memory 在 `~/.claude/projects/-Users-sardguo-Desktop-AI---/memory/`
 - MEMORY.md 是索引（≤200 行），具体内容拆到独立 .md
 - work_log.md 每次实质工作完结主动追加，不等用户问
+- 当前唯一工作目录是 `/Users/sardguo/Desktop/AI工作台/`；不要再把 `/Volumes/Lexar2T/AI协作/` 当真源

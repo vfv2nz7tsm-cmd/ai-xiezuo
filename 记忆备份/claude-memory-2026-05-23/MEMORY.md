@@ -1,3 +1,4 @@
+- [Obsidian vault rules](obsidian_vault_rules.md) — OB 命名/索引/卡片显示规约；文件名禁日期后缀；跨 Agent 真源
 - [User identity](user_identity.md) — 郭仲奇（sardguo），鲸锐体育高级运营，青少篮训为主，多校区
 - [Collaboration style](collaboration_style.md) — 中文、直接、结果导向；放行话直接执行；同错重复就换路子
 - [Deliverable rules](deliverable_rules.md) — 默认存 Lexar2T/鲸锐体育 分桶；草稿先去 AI协作/暂存；HTML 优先

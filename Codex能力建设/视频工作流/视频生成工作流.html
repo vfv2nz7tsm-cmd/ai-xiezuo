@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>视频生成工作流</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'PingFang SC', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; padding: 32px 24px; }
+  h1 { text-align: center; font-size: 22px; font-weight: 700; color: #f0f4ff; margin-bottom: 8px; }
+  .subtitle { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 40px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+  .card {
+    background: #1a1d27;
+    border: 1px solid #2d3148;
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: #4f5eff; box-shadow: 0 0 0 1px #4f5eff33; }
+
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+  .tag-article { background: #1e3a5f; color: #60a5fa; }
+  .tag-realman { background: #1e3a2e; color: #4ade80; }
+  .tag-column { background: #2e1e3a; color: #c084fc; }
+  .tag-drama  { background: #3a1e1e; color: #f87171; }
+  .tag-test   { background: #3a2e1e; color: #fb923c; }
+
+  .card-title { font-size: 15px; font-weight: 700; color: #f0f4ff; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 18px; }
+  .node {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #252836; border: 1px solid #3a3f5c;
+    border-radius: 8px; padding: 5px 10px;
+    font-size: 12px; font-weight: 600; color: #c7d2fe;
+    cursor: default;
+    transition: background .15s;
+  }
+  .node:hover { background: #2d3250; }
+  .node.output { background: #1a2e1e; border-color: #2d5c3a; color: #86efac; }
+  .node.api { border-style: dashed; color: #fbbf24; border-color: #5c4a1e; background: #2a2212; }
+  .arrow { color: #475569; font-size: 14px; }
+
+  .notes { font-size: 12px; color: #64748b; line-height: 1.6; border-top: 1px solid #2d3148; padding-top: 12px; }
+  .notes span { color: #94a3b8; }
+
+  .api-banner {
+    max-width: 1400px; margin: 0 auto 24px;
+    background: #1e1a10; border: 1px solid #5c4a1e;
+    border-radius: 10px; padding: 12px 18px;
+    font-size: 12px; color: #fbbf24; line-height: 1.7;
+  }
+  .api-banner strong { color: #fde68a; }
+
+  footer { text-align: center; font-size: 11px; color: #334155; margin-top: 40px; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-ok  { background: #4ade80; }
+  .dot-off { background: #ef4444; }
+</style>
+</head>
+<body>
+
+<h1>🎬 视频生成工作流</h1>
+<p class="subtitle">鲸锐体育 · Codex Skills 核心链路 · 2026-06-10</p>
+
+<div class="api-banner">
+  <strong>密钥状态：</strong>
+  &nbsp;<span class="dot dot-off"></span> ELEVENLABS_API_KEY 未配置（口播 TTS 不可用）&nbsp;
+  &nbsp;<span class="dot dot-off"></span> MUAPI_KEY 未配置（外部 AI 视频生成不可用）&nbsp;
+  &nbsp;<span class="dot dot-off"></span> VOLCENGINE_API_KEY 未配置（火山引擎 TTS/视频不可用）&nbsp;
+  <br>本地剪辑 · HyperFrames 渲染 · Remotion 动效 <strong>均可正常使用</strong>。配置密钥后虚线节点自动解锁。
+</div>
+
+<div class="grid">
+
+  <!-- 1. 文章/推文转视频 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="tag tag-article">文章 / 推文</span>
+      <span class="card-title">文字转视频</span>
+    </div>
+    <div class="flow">
+      <div class="node">📝 文章 / 推文</div>
+      <span class="arrow">→</span>
+      <div class="node">video-spec-builder</div>
+      <span class="arrow">→</span>
+      <div class="node">HyperFrames</div>
+      <span class="arrow">→</span>
+      <div class="node output">🎬 MP4</div>
+    </div>
+    <div class="notes">
+      <span>video-spec-builder</span> 解析文章结构，生成帧序列 spec；<span>HyperFrames</span> 按 spec 渲染分镜并合并输出。全流程本地可跑。
+    </div>
+  </div>
+
+  <!-- 2. 真人口播/采访 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="tag tag-realman">真人口播</span>
+      <span class="card-title">真人口播 / 采访剪辑</span>
+    </div>
+    <div class="flow">
+      <div class="node">🎙️ 素材</div>
+      <span class="arrow">→</span>
+      <div class="node">video-use</div>
+      <span class="arrow">→</span>
+      <div class="node">videocut</div>
+      <span class="arrow">→</span>
+      <div class="node">HyperFrames</div>
+      <span class="arrow">→</span>
+      <div class="node output">🎬 高清导出</div>
+    </div>
+    <div class="notes">
+      <span>video-use</span> 拉取素材并预处理；<span>videocut</span> 按脚本时间轴剪辑；<span>HyperFrames</span> 加字幕/特效/片尾后高清输出。
+    </div>
+  </div>
+
+  <!-- 3. 固定栏目批量 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="tag tag-column">固定栏目</span>
+      <span class="card-title">固定栏目批量生产</span>
+    </div>
+    <div class="flow">
+      <div class="node">📋 数据 / 模板</div>
+      <span class="arrow">→</span>
+      <div class="node">Remotion</div>
+      <span class="arrow">→</span>
+      <div class="node">HyperFrames</div>
+      <span class="arrow">→</span>
+      <div class="node output">🎬 批量 MP4</div>
+    </div>
+    <div class="notes">
+      <span>Remotion</span> 用 React 驱动动效 + 数据注入，适合每日/每周固定格式栏目；<span>HyperFrames</span> 收尾合成输出。
+    </div>
+  </div>
+
+  <!-- 4. AI 短剧/广告 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="tag tag-drama">AI 短剧 / 广告</span>
+      <span class="card-title">AI 短剧 · 广告生成</span>
+    </div>
+    <div class="flow">
+      <div class="node">🎭 剧本 / 创意</div>
+      <span class="arrow">→</span>
+      <div class="node">seedance2-skill</div>
+      <span class="arrow">→</span>
+      <div class="node api">即梦 / MuAPI ⚠️</div>
+      <span class="arrow">→</span>
+      <div class="node">video-use</div>
+      <span class="arrow">→</span>
+      <div class="node">HyperFrames</div>
+      <span class="arrow">→</span>
+      <div class="node output">🎬 成片</div>
+    </div>
+    <div class="notes">
+      <span>seedance2-skill / seedance-2</span> 生成分镜描述；<span class="node api" style="display:inline;padding:2px 6px;font-size:11px">即梦 / MuAPI ⚠️</span> 需 MUAPI_KEY；本地有素材时可跳过直接进 video-use。
+    </div>
+  </div>
+
+  <!-- 5. AI 玩法测试 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="tag tag-test">AI 玩法测试</span>
+      <span class="card-title">大量 AI 视频玩法测试</span>
+    </div>
+    <div class="flow">
+      <div class="node">💡 想法 / Prompt</div>
+      <span class="arrow">→</span>
+      <div class="node">Generative Media Skills</div>
+      <span class="arrow">→</span>
+      <div class="node">workflow/media/social</div>
+      <span class="arrow">→</span>
+      <div class="node output">📊 复盘矩阵</div>
+    </div>
+    <div class="notes">
+      快速批量出片 → 按平台/话题维度整理复盘矩阵，提炼可复用 Prompt 模板。适合内容增长实验，不追求单片质量。
+    </div>
+  </div>
+
+</div>
+
+<footer>更新：2026-06-10 · /Volumes/Lexar2T/AI协作/Codex能力建设/视频生成工作流.html</footer>
+
+</body>
+</html>

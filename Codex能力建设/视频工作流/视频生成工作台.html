@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 视频生成工作流</title>
+  <style>
+    :root {
+      --ink: #172026;
+      --muted: #65717d;
+      --line: #d9e1e8;
+      --paper: #f8fafb;
+      --panel: #ffffff;
+      --blue: #1c6dd0;
+      --green: #138a5b;
+      --amber: #bd6b13;
+      --red: #b84444;
+      --teal: #0a7c86;
+      --violet: #7356a5;
+      --shadow: 0 18px 48px rgba(23, 32, 38, 0.10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #eef4f7 0, #f8fafb 310px, #ffffff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .shell {
+      width: min(1440px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 420px;
+      gap: 28px;
+      align-items: end;
+      min-height: 220px;
+      padding: 22px 0 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-size: clamp(38px, 5vw, 72px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 820px;
+      margin: 18px 0 0;
+      color: #42505b;
+      font-size: 18px;
+    }
+
+    .status-board {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(217, 225, 232, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .status-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e5f5ef;
+      color: #0d724a;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 14px;
+      background: rgba(248, 250, 251, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #26333c;
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .tab:hover {
+      transform: translateY(-1px);
+      border-color: #9eb0be;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .section {
+      margin-top: 18px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 10px 32px rgba(23, 32, 38, 0.06);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 300px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .lane {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .lane-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #2a363f;
+      text-transform: uppercase;
+    }
+
+    .input-list,
+    .output-list,
+    .risk-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .input-item,
+    .output-item,
+    .risk-item {
+      border-left: 4px solid var(--blue);
+      background: #f7f9fb;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      min-height: 64px;
+    }
+
+    .input-item h3,
+    .output-item h3,
+    .risk-item h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .input-item p,
+    .output-item p,
+    .risk-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 12px;
+      position: relative;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 174px;
+      padding: 14px 14px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: var(--stage-color, var(--blue));
+    }
+
+    .stage.active {
+      border-color: var(--stage-color, var(--blue));
+      box-shadow: 0 14px 34px rgba(23, 32, 38, 0.13);
+      transform: translateY(-2px);
+    }
+
+    .stage.dimmed {
+      opacity: 0.45;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .num {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--stage-color, var(--blue));
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .stage h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .stage p {
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      min-height: 23px;
+      align-items: center;
+      padding: 3px 7px;
+      border: 1px solid #d7e0e7;
+      border-radius: 999px;
+      color: #33424d;
+      background: #f7fafc;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .branch-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .branch {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      min-height: 210px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .branch.active {
+      border-color: var(--branch-color, var(--blue));
+      box-shadow: 0 12px 32px rgba(23, 32, 38, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .branch h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .route {
+      margin: 10px 0;
+      color: #2d3a43;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .branch p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .matrix th,
+    .matrix td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    .matrix th {
+      background: #eef4f7;
+      color: #26333c;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .matrix tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .matrix strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .atlas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .skill-cluster {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 15px;
+      min-height: 260px;
+      overflow: hidden;
+    }
+
+    .skill-cluster::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--cluster-color, var(--blue));
+    }
+
+    .cluster-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cluster-head h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .cluster-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eef4f7;
+      color: #2b3943;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .skill-token {
+      display: inline-flex;
+      min-height: 26px;
+      align-items: center;
+      padding: 4px 8px;
+      border: 1px solid #d8e1e8;
+      border-radius: 999px;
+      background: #f8fafb;
+      color: #2e3b45;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .skill-token.primary {
+      color: #fff;
+      border-color: var(--cluster-color, var(--blue));
+      background: var(--cluster-color, var(--blue));
+    }
+
+    .cluster-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .command-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .command-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      min-height: 156px;
+    }
+
+    .command-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .command-card code {
+      display: block;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: #101820;
+      color: #dbe7ef;
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .gate {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      min-height: 126px;
+    }
+
+    .gate h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .gate p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tag-missing {
+      display: inline-flex;
+      margin-top: 12px;
+      min-height: 24px;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #8a4b00;
+      background: #fff1db;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 1120px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .workflow {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-grid {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+
+      .branch-map,
+      .atlas,
+      .gate-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+
+      .command-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .shell {
+        width: min(100% - 24px, 1440px);
+        padding-top: 16px;
+      }
+
+      header {
+        min-height: auto;
+      }
+
+      .status-grid,
+      .stage-grid,
+      .branch-map,
+      .atlas,
+      .gate-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 18px;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .legend {
+        justify-content: flex-start;
+        margin-top: 12px;
+      }
+
+      .matrix {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">AI VIDEO PRODUCTION ROUTER</p>
+        <h1>AI 视频生成工作流</h1>
+        <p class="lead">把文章、推文、口播素材、采访、固定栏目和 AI 短剧需求，统一分流到对应 skills，最后交付脚本、分镜、提示词、字幕、包装和 MP4。</p>
+      </div>
+      <aside class="status-board" aria-label="当前能力状态">
+        <div class="status-title">
+          <span>本机视频能力状态</span>
+          <span class="pill">已补齐</span>
+        </div>
+        <div class="status-grid">
+          <div class="metric"><strong>201</strong><span>可发现 SKILL.md</span></div>
+          <div class="metric"><strong>60</strong><span>生成媒体子 skill</span></div>
+          <div class="metric"><strong>5</strong><span>videocut 中文剪辑子 skill</span></div>
+          <div class="metric"><strong>MP4</strong><span>FFmpeg / HyperFrames / Remotion 渲染</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <nav class="tabs" aria-label="场景切换">
+      <button class="tab active" data-scenario="article">文章转视频</button>
+      <button class="tab" data-scenario="talking">口播采访剪辑</button>
+      <button class="tab" data-scenario="batch">固定栏目批量</button>
+      <button class="tab" data-scenario="ad">AI短剧广告</button>
+      <button class="tab" data-scenario="test">玩法测试</button>
+      <button class="tab" data-scenario="all">全链路总览</button>
+    </nav>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>生产流水线</h2>
+          <p id="scenarioNote">当前高亮：文章、公众号、推文或报告转成动效视频，重点是提炼结构、写脚本、做分镜，再用 HyperFrames 完成字幕、动效与 MP4。</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--blue)"></i>策划</span>
+          <span><i class="dot" style="background: var(--green)"></i>生成</span>
+          <span><i class="dot" style="background: var(--amber)"></i>剪辑</span>
+          <span><i class="dot" style="background: var(--teal)"></i>动效</span>
+          <span><i class="dot" style="background: var(--violet)"></i>渲染</span>
+        </div>
+      </div>
+
+      <div class="workflow">
+        <aside class="lane">
+          <div class="lane-title"><span>输入</span><span>Router</span></div>
+          <div class="input-list">
+            <div class="input-item" style="border-color: var(--blue)"><h3>文章 / 推文 / 报告</h3><p>文本结构清楚，适合转成图文动效视频。</p></div>
+            <div class="input-item" style="border-color: var(--amber)"><h3>口播 / 采访 / 录屏</h3><p>素材里有真实语音，先转录、剪口误、做字幕。</p></div>
+            <div class="input-item" style="border-color: var(--green)"><h3>AI 短剧 / 广告想法</h3><p>先做分镜和 Seedance/即梦提示词，再生成素材。</p></div>
+            <div class="input-item" style="border-color: var(--teal)"><h3>固定栏目 / 批量报表</h3><p>数据或模板稳定，适合 Remotion 参数化。</p></div>
+          </div>
+        </aside>
+
+        <div class="stage-grid" aria-label="九步视频生产流程">
+          <article class="stage" style="--stage-color: var(--blue)" data-tags="article talking batch ad test all">
+            <div class="stage-top"><span class="num">1</span><h3>拆内容</h3></div>
+            <p>确定平台、时长、受众、核心钩子、品牌口径和禁区。</p>
+            <div class="chips"><span class="chip">video-spec-builder</span><span class="chip">content-research</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--blue)" data-tags="article talking batch ad all">
+            <div class="stage-top"><span class="num">2</span><h3>写脚本</h3></div>
+            <p>输出口播稿、屏幕文案、15/30/60 秒版本和结尾动作。</p>
+            <div class="chips"><span class="chip">script</span><span class="chip">hook</span><span class="chip">CTA</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--blue)" data-tags="article batch ad test all">
+            <div class="stage-top"><span class="num">3</span><h3>做分镜</h3></div>
+            <p>每个镜头写画面、文案、动作、音效、转场和素材来源。</p>
+            <div class="chips"><span class="chip">storyboard</span><span class="chip">shot list</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--green)" data-tags="ad test all">
+            <div class="stage-top"><span class="num">4</span><h3>写生成提示词</h3></div>
+            <p>AI 视频镜头走 Seedance/即梦；动效镜头走 HyperFrames/Remotion 规格。</p>
+            <div class="chips"><span class="chip">seedance2-skill</span><span class="chip">seedance-2</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--green)" data-tags="ad test all">
+            <div class="stage-top"><span class="num">5</span><h3>生成素材</h3></div>
+            <p>调用 MuAPI/即梦生成视频、图片、音乐或参考帧；缺 key 时交付提示词。</p>
+            <div class="chips"><span class="chip">media</span><span class="chip">workflow</span><span class="chip">social-media-video</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--amber)" data-tags="talking ad all">
+            <div class="stage-top"><span class="num">6</span><h3>剪辑组装</h3></div>
+            <p>真人素材走 video-use/videocut；AI 素材按分镜组装节奏。</p>
+            <div class="chips"><span class="chip">video-use</span><span class="chip">videocut:剪口播</span><span class="chip">ai-clipping</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--teal)" data-tags="article talking batch ad all">
+            <div class="stage-top"><span class="num">7</span><h3>字幕包装</h3></div>
+            <p>字幕、标题条、片头片尾、LOGO、BGM、音效和封面统一处理。</p>
+            <div class="chips"><span class="chip">videocut:导入字幕</span><span class="chip">HyperFrames</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--violet)" data-tags="article talking batch ad all">
+            <div class="stage-top"><span class="num">8</span><h3>渲染验证</h3></div>
+            <p>输出 MP4，检查首屏、字幕、音频、比例、卡顿和平台规格。</p>
+            <div class="chips"><span class="chip">FFmpeg</span><span class="chip">Remotion</span><span class="chip">HyperFrames</span></div>
+          </article>
+          <article class="stage" style="--stage-color: var(--violet)" data-tags="article talking batch ad test all">
+            <div class="stage-top"><span class="num">9</span><h3>归档复盘</h3></div>
+            <p>保存脚本、分镜、提示词、工程文件、成品 MP4 和复盘记录。</p>
+            <div class="chips"><span class="chip">work_log</span><span class="chip">Obsidian</span></div>
+          </article>
+        </div>
+
+        <aside class="lane">
+          <div class="lane-title"><span>交付</span><span>Package</span></div>
+          <div class="output-list">
+            <div class="output-item" style="border-color: var(--blue)"><h3>脚本与分镜</h3><p>可给人拍、可给 AI 生成、可给代码渲染。</p></div>
+            <div class="output-item" style="border-color: var(--green)"><h3>提示词与素材包</h3><p>Seedance/即梦/MuAPI 提示词、参考图和镜头素材。</p></div>
+            <div class="output-item" style="border-color: var(--teal)"><h3>字幕与包装</h3><p>标题条、花字、片头片尾、封面和品牌元素。</p></div>
+            <div class="output-item" style="border-color: var(--violet)"><h3>MP4 成品</h3><p>竖版或横版视频，附验证和回滚记录。</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>五类入口分流</h2>
+          <p>选择不同视频类型时，主力工具链会不同。页面顶部切换场景时，这里会同步高亮。</p>
+        </div>
+      </div>
+
+      <div class="branch-map">
+        <article class="branch active" data-branch="article" style="--branch-color: var(--blue)">
+          <h3>文章转视频</h3>
+          <div class="route">video-spec-builder → HyperFrames</div>
+          <p>适合公众号文章、推文、复盘报告、招生政策说明，核心是结构化和动效表达。</p>
+        </article>
+        <article class="branch" data-branch="talking" style="--branch-color: var(--amber)">
+          <h3>口播采访剪辑</h3>
+          <div class="route">video-use → videocut → HyperFrames</div>
+          <p>适合真人口播、采访、课程录屏，重点是转录、剪口误、字幕和节奏。</p>
+        </article>
+        <article class="branch" data-branch="batch" style="--branch-color: var(--teal)">
+          <h3>固定栏目批量</h3>
+          <div class="route">Remotion → HyperFrames</div>
+          <p>适合每周战报、校区日报、经营简报，靠参数化模板批量出片。</p>
+        </article>
+        <article class="branch" data-branch="ad" style="--branch-color: var(--green)">
+          <h3>AI短剧广告</h3>
+          <div class="route">seedance2 → MuAPI/即梦 → video-use</div>
+          <p>适合短剧、品牌广告、招生预告，核心是镜头提示词和生成素材质检。</p>
+        </article>
+        <article class="branch" data-branch="test" style="--branch-color: var(--violet)">
+          <h3>玩法测试</h3>
+          <div class="route">workflow → media → 评分复盘</div>
+          <p>适合批量试模型、试风格、试广告创意，保留矩阵、结果和经验。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Skill 编排矩阵</h2>
+          <p>真正的价值不是工具名，而是每个阶段知道该让哪个 skill 接手。</p>
+        </div>
+      </div>
+
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>主力 skills</th>
+            <th>适合输入</th>
+            <th>产物</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>策划</strong>拆目标、脚本、分镜</td>
+            <td>video-spec-builder, content-research-writer</td>
+            <td>文章、推文、活动方案、粗想法</td>
+            <td>脚本、分镜表、资产清单</td>
+          </tr>
+          <tr>
+            <td><strong>生成</strong>AI 镜头与素材</td>
+            <td>seedance2-skill, seedance-2, media, workflow</td>
+            <td>短剧、广告、产品展示、测试矩阵</td>
+            <td>提示词、参考帧、视频片段、音乐</td>
+          </tr>
+          <tr>
+            <td><strong>剪辑</strong>粗剪与口播处理</td>
+            <td>video-use, videocut:剪口播, ai-clipping</td>
+            <td>口播、采访、长视频、课程录屏</td>
+            <td>粗剪策略、保留段落、删除清单</td>
+          </tr>
+          <tr>
+            <td><strong>包装</strong>字幕、花字、动效</td>
+            <td>videocut:导入字幕, HyperFrames, Remotion</td>
+            <td>剪后素材、图文稿、数据模板</td>
+            <td>字幕、标题条、转场、片头片尾</td>
+          </tr>
+          <tr>
+            <td><strong>渲染</strong>导出与校验</td>
+            <td>FFmpeg, HyperFrames CLI, Remotion CLI</td>
+            <td>工程文件、素材包、字幕文件</td>
+            <td>MP4、封面、验证记录</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>全景技能地图</h2>
+          <p>这里把你赋予我的视频相关 skills 全部纳入同一张地图：谁负责策略、谁负责 AI 生成、谁负责真人素材、谁负责字幕包装、谁负责批量渲染。</p>
+        </div>
+      </div>
+
+      <div class="atlas">
+        <article class="skill-cluster" style="--cluster-color: var(--blue)">
+          <div class="cluster-head">
+            <h3>策划与分镜</h3>
+            <span class="cluster-count">7</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">video-spec-builder</span>
+            <span class="skill-token">storyboard</span>
+            <span class="skill-token">content-research-writer</span>
+            <span class="skill-token">viral-hooks</span>
+            <span class="skill-token">repurpose</span>
+            <span class="skill-token">post-packager</span>
+            <span class="skill-token">workbuddy-marketing-skills</span>
+          </div>
+          <p class="cluster-note">负责把“想法、文章、活动、口播素材”变成可执行的视频 brief、脚本、分镜和交付标准。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: var(--green)">
+          <div class="cluster-head">
+            <h3>AI 视频与素材生成</h3>
+            <span class="cluster-count">18+</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">seedance2-skill</span>
+            <span class="skill-token primary">seedance-2</span>
+            <span class="skill-token">media</span>
+            <span class="skill-token">workflow</span>
+            <span class="skill-token">social-media-video</span>
+            <span class="skill-token">ugc-video-factory</span>
+            <span class="skill-token">ugc-ads-workflow</span>
+            <span class="skill-token">product-ad-cinematic</span>
+            <span class="skill-token">product-video-ad-maker</span>
+            <span class="skill-token">one-shot-video</span>
+            <span class="skill-token">character-story-video</span>
+            <span class="skill-token">music-video</span>
+            <span class="skill-token">drone-style-video</span>
+            <span class="skill-token">freeze-effect-video</span>
+            <span class="skill-token">award-ceremony-video</span>
+            <span class="skill-token">talking-baby-video</span>
+            <span class="skill-token">jewelry-product-video</span>
+            <span class="skill-token">storyboard-to-cooking-video</span>
+          </div>
+          <p class="cluster-note">负责 Seedance/即梦提示词、文生视频、图生视频、产品广告、短剧和批量玩法测试。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: var(--amber)">
+          <div class="cluster-head">
+            <h3>真人素材剪辑</h3>
+            <span class="cluster-count">6</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">video-use</span>
+            <span class="skill-token primary">videocut-speaking</span>
+            <span class="skill-token">videocut-subtitles</span>
+            <span class="skill-token">videocut-hd-export</span>
+            <span class="skill-token">ai-clipping</span>
+            <span class="skill-token">video-downloader</span>
+          </div>
+          <p class="cluster-note">负责口播、采访、课程录屏、长视频切短、公开视频素材拉取和高质量转码。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: var(--teal)">
+          <div class="cluster-head">
+            <h3>动效包装与批量渲染</h3>
+            <span class="cluster-count">8</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">HyperFrames</span>
+            <span class="skill-token primary">Remotion</span>
+            <span class="skill-token">jingrui-hyperframes-video</span>
+            <span class="skill-token">hyperframes-cli</span>
+            <span class="skill-token">gsap</span>
+            <span class="skill-token">website-to-hyperframes</span>
+            <span class="skill-token">youtube-shorts</span>
+            <span class="skill-token">youtube-thumbnail</span>
+          </div>
+          <p class="cluster-note">负责字幕动画、数据动效、固定栏目模板、网站转视频、短视频封面和最终 MP4 渲染。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: var(--violet)">
+          <div class="cluster-head">
+            <h3>视觉资产与封面</h3>
+            <span class="cluster-count">10+</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">baoyu-image-gen</span>
+            <span class="skill-token">baoyu-cover-image</span>
+            <span class="skill-token">baoyu-xhs-images</span>
+            <span class="skill-token">baoyu-compress-image</span>
+            <span class="skill-token">image-enhancer</span>
+            <span class="skill-token">logo-creator</span>
+            <span class="skill-token">brand-kit</span>
+            <span class="skill-token">rednote-cover</span>
+            <span class="skill-token">ad-creative</span>
+            <span class="skill-token">photo-pack-generator</span>
+          </div>
+          <p class="cluster-note">负责封面、参考图、品牌视觉、海报卡片、图片增强和小红书图文视频配套资产。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: var(--red)">
+          <div class="cluster-head">
+            <h3>发布与复盘</h3>
+            <span class="cluster-count">6</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token">baoyu-post-to-x</span>
+            <span class="skill-token">baoyu-post-to-weibo</span>
+            <span class="skill-token">baoyu-post-to-wechat</span>
+            <span class="skill-token">cadence-planner</span>
+            <span class="skill-token">calendar-builder</span>
+            <span class="skill-token">work_log / Obsidian</span>
+          </div>
+          <p class="cluster-note">负责发布节奏、平台文案、素材归档、复盘沉淀和下一轮玩法迭代。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: #596875">
+          <div class="cluster-head">
+            <h3>底层工具</h3>
+            <span class="cluster-count">5</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token primary">FFmpeg</span>
+            <span class="skill-token">FFprobe</span>
+            <span class="skill-token">yt-dlp</span>
+            <span class="skill-token">Node / npm</span>
+            <span class="skill-token">uv / Python</span>
+          </div>
+          <p class="cluster-note">负责下载、转码、抽帧、音频处理、字幕烧录、渲染依赖和本地验证。</p>
+        </article>
+
+        <article class="skill-cluster" style="--cluster-color: #8a5f20">
+          <div class="cluster-head">
+            <h3>密钥服务</h3>
+            <span class="cluster-count">3</span>
+          </div>
+          <div class="skill-list">
+            <span class="skill-token">ELEVENLABS_API_KEY</span>
+            <span class="skill-token">MUAPI_KEY</span>
+            <span class="skill-token">VOLCENGINE_API_KEY</span>
+          </div>
+          <p class="cluster-note">只在真实转录或生成时启用；不写进文档、Obsidian、work_log 或前端页面。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>执行指令板</h2>
+          <p>以后你给我不同类型的输入，我按下面的调度口径执行，不再只生成一段泛泛的 prompt。</p>
+        </div>
+      </div>
+
+      <div class="command-board">
+        <article class="command-card">
+          <h3>文章 / 推文转视频</h3>
+          <code>读取原文 → video-spec-builder 拆结构
+→ 写 15/30/60 秒脚本
+→ HyperFrames 生成动效与字幕
+→ FFmpeg/HyperFrames 导出 MP4</code>
+        </article>
+        <article class="command-card">
+          <h3>真人口播 / 采访剪辑</h3>
+          <code>盘点素材 → video-use 转录与剪辑策略
+→ videocut-speaking 标出口误和删除段
+→ videocut-subtitles 做字幕
+→ HyperFrames 包装 → 高清导出</code>
+        </article>
+        <article class="command-card">
+          <h3>AI 短剧 / 广告视频</h3>
+          <code>创意 brief → seedance2-skill 写镜头提示词
+→ seedance-2 / media 生成素材
+→ video-use 组装节奏
+→ HyperFrames 加字幕、LOGO、CTA</code>
+        </article>
+        <article class="command-card">
+          <h3>固定栏目批量生产</h3>
+          <code>定义数据 schema → Remotion 模板
+→ 每期注入标题、数据、图片、口播
+→ HyperFrames 做片头/片尾/转场
+→ 批量导出 MP4 和封面</code>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>密钥门槛</h2>
+          <p>本地剪辑、动效和 MP4 渲染可以直接做；外部 AI 生成或高质量转录需要安全接入密钥。</p>
+        </div>
+      </div>
+
+      <div class="gate-grid">
+        <article class="gate">
+          <h3>ELEVENLABS_API_KEY</h3>
+          <p>video-use 的语音转录，适合英文或高精度逐词时间戳。</p>
+          <span class="tag-missing">当前未配置</span>
+        </article>
+        <article class="gate">
+          <h3>MUAPI_KEY</h3>
+          <p>Generative Media Skills 调用图像、视频、音乐等生成模型。</p>
+          <span class="tag-missing">当前未配置</span>
+        </article>
+        <article class="gate">
+          <h3>VOLCENGINE_API_KEY</h3>
+          <p>videocut 中文口播转录、剪映草稿和字幕流程。</p>
+          <span class="tag-missing">当前未配置</span>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      成品口径：脚本、分镜、提示词、生成素材、剪辑、字幕、包装、MP4 渲染和复盘归档。
+    </footer>
+  </main>
+
+  <script>
+    const scenarioNotes = {
+      article: "当前高亮：文章、公众号、推文或报告转成动效视频，重点是提炼结构、写脚本、做分镜，再用 HyperFrames 完成字幕、动效与 MP4。",
+      talking: "当前高亮：真人口播、采访或录屏素材，重点是转录、剪口误、保留重点段落、生成字幕，再做包装和高清导出。",
+      batch: "当前高亮：固定栏目批量制作，重点是把数据和文案变成 Remotion 参数，再由 HyperFrames/Remotion 稳定批量渲染。",
+      ad: "当前高亮：AI 短剧或广告视频，重点是 Seedance/即梦提示词、生成素材质检、剪辑组装和品牌包装。",
+      test: "当前高亮：大量测试 AI 视频玩法，重点是用 workflow/media 做矩阵化尝试，记录结果、评分和可复用玩法。",
+      all: "当前高亮：全链路总览，从内容策划到生成、剪辑、包装、渲染和复盘完整展示。"
+    };
+
+    const tabs = document.querySelectorAll(".tab");
+    const stages = document.querySelectorAll(".stage");
+    const branches = document.querySelectorAll(".branch");
+    const note = document.getElementById("scenarioNote");
+
+    function activateScenario(name) {
+      tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.scenario === name));
+      stages.forEach(stage => {
+        const tags = stage.dataset.tags.split(" ");
+        const active = name === "all" || tags.includes(name);
+        stage.classList.toggle("active", active);
+        stage.classList.toggle("dimmed", !active);
+      });
+      branches.forEach(branch => {
+        const active = name === "all" || branch.dataset.branch === name;
+        branch.classList.toggle("active", active);
+      });
+      note.textContent = scenarioNotes[name];
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => activateScenario(tab.dataset.scenario));
+    });
+
+    activateScenario("article");
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# 问题与风险
+
+更新时间：2026-06-09
+
+## 活跃问题
+
+| 编号 | 描述 | 严重程度 | 状态 |
+|------|------|----------|------|
+| BUG-002 | Open Design 新日报提交入口是静态/mockup：提交只写 `localStorage`，不调用生产 `/api/submit`，若直接替换生产入口会导致真实日报不到账。 | 高 | 分析中 |
+| BUG-004 | Stitch 新三页是静态高保真稿：依赖 CDN，无真实 `/api/submit`，多数字段缺少生产所需 `name/id`，若原样上线会导致提交不到账或字段丢失。 | 高 | 分析中 |
+
+## 风险记录
+
+| 风险 | 影响范围 | 建议处理时机 |
+|------|----------|--------------|
+| 日报系统高风险写接口已要求企微总部 session，但管理 GET 和静态管理页仍保留 token 兼容 | 读数据和页面入口尚未完全从共享 token 迁到企微角色权限 | 总部企微登录稳定后，逐步收薪酬/配置/质量中心读接口 |
+| 薪酬考勤扣款已改为 HR 导入钉钉结果，导入质量依赖 HR 导出金额与说明 | 系统不解析钉钉原始规则，漏填或口径不一致会影响最终应发 | 2026-06 并行核算期间由 HR 用人工模板对账 |
+| 异常中心 P2 已有责任人建议和催办话术，但未接真实名册和企微自动发送 | 只能辅助人工催办，不能保证精准触达 | 接校区/教练负责人名册后再做企微一键发送 |
+| 旧 `tools/smoke_test.sh`、`/api/data-quality`、`/api/analytics`、`/api/quality/scan` 会写入 `data_quality_issues` | 误跑可能批量新增/重开异常 | 日常巡检只用 `smoke_readonly.sh` 和只读化 `quality_monitor.py` |
+| 2026-05 薪酬并行核算只有系统佣金 preview 表，缺 HR 人工提成表和 5 月目标 | 校长团队提成与教练课时费系数可信度不足 | 管恩惠补 5 月目标、HR 给人工提成表后再对账 |
+| 小麦库存口径仍是估算，`xiaomai_trades` 只有 7 天窗口且课包快照停在 2026-05-20 | 不能当官方余额、扣费依据或薪酬真值 | 重导课包快照、扩 orders/trades 窗口，保持「估算/核对」文案 |
+| 第 6 步物资和考勤 SOP 已完成，业务还未实际试点或导入 | 技术准备完成≠业务闭环完成 | 等王伯阳/石曼物资试点、HR 6 月考勤扣款表后复盘 |
+| Python Playwright 1.60 自带 Chromium 1223 下载曾卡住；本机有 `chromium-1208` 缓存 | 若强依赖新 revision，默认下载仍可能慢 | 普通验证用 `脚本/browser_tools/verify_html.py` |
+| 本机旧 WorkBuddy 记忆/脚本中仍有历史 `workbuddy` 路径引用 | AI/自动化误用旧路径 | 专项路径治理（LaunchAgent 已停用） |
+| 新设计稿大量过程字段（线索明细、反馈、续费风险等）汇总页未稳定消费 | 新增信息不能进入聚合分析 | 决定新版入口上线范围前扩展后端或 payload |
+| 花名册、工资、SecretKey、学员名单等源文件含敏感信息 | 个人信息、薪资、凭证安全 | OB 只保留脱敏摘要和源路径 |
+| Stitch 稿底部导航用英文分组、示例日期 2023 年 | 员工误解为演示页 | 入口页面迁移到生产前 |
+| Obsidian 离线摘要同步后只进待整理目录，不自动改索引 | 需后续接入业务索引 | 每次离线同步后由 AI 检查整理 |
+| 离线交付物先进 `AI协作/暂存/离线同步待归位` | 需按业务类别二次归位到 `鲸锐体育/` | 同步完成或任务收尾时 |
+| DATA1 为旧 NTFS 只读盘，读取曾出现 `Device not configured` | 旧盘连接稳定性 | 再次大量读取前确认 Lexar2T 归档完整 |
+| VS Code 非 git 仓库时 Copilot workspace service 报 `No repository found` | 可能影响仓库型 agent | 打开真实 git 项目或初始化仓库 |
+| Cursor 模型受地区/网络限制 | Cursor / VS Code Agent 不可用 | 先检查 VPN/网络出口与账号状态 |
+
+## 已解决
+
+| 编号 | 描述 | 解决记录 |
+|------|------|----------|
+| BUG-001 | 旧本地日报自动化写死 `/Volumes/Lexar2T/workbuddy/`，会重建废弃目录 | 2026-05-24 停用 7 个 LaunchAgent，删除残留目录 |
+| BUG-003 | VS Code 更新 Claude Code 后扩展元数据指向 `.bak`，面板报 `Unsupported platform` | 2026-05-30 重装扩展并恢复标准目录 |
+| DailyReport-WorkLog-20260607 | 外置盘 `work_log.md` 直接追加被 503 拦住 | 改用 cp 到工作区副本 + patch + cp 回真源 |
+| DailyReport-SubmitP0-WorkLog-20260607 | 提报 P0 后 work_log 追加同样 503 | 同上 |
+| DailyReport-Playwright-20260607 | Playwright CLI 缺 Chrome、Chromium 下载卡住 | 安装 Google Chrome 后补跑，全页面 0 console error |
+| DailyReport-AdminConfigReadonly-20260607 | 配置中心 `applyReadonlyState is not defined` | 修复 IIFE 作用域；备份 `admin_config_readonly_scope_fix_20260607_224010` |
+| DailyReport-AuditSecurity-20260608 | 批量处理/薪酬写接口/目标锁定等安全缺口 | 生产补丁 `audit_security_20260608_081514`；写接口无总部 session 均 403 |
+| DailyReport-SubmitBackendValidation-20260608 | `/api/submit` 仅前端硬校验 | 后端加固日期/数值/已审核 409；smoke `/tmp/smoke_1780879084` |
+| Cursor-VPN-Model-20260609 | Cursor 模型不可用 | VPN 后恢复正常；遇问题先查网络 |

@@ -1,32 +1,40 @@
 # 当前任务进度
 
-## 任务描述
+更新时间：2026-06-27
 
-鲸锐日报 **V3 一体化**：备案等待期在 `暂存/jingrui-v3-bundle_20260602/` 并行开发；管局通过后一次上线。
+> 历史进度 → `agent_memory/archive/progress-through-20260622.md` · work_log → `记忆备份/codex-memory-2026-05-23/work_log.md`
 
-## 成功标准
+## 最近完成（2026-06-27 · 桌面双工作台整理）
 
-- 发布包齐全：routes + html + nginx + DEPLOY.md
-- 上线窗口：备份 → 部署 → smoke → 浏览器实测
-- 老板批准后才写生产
+- [x] **鲸锐工作台**：五桶归位、暂存归档、Codex/小麦 API 历史归档、营销获客分子目录
+- [x] **AI 工作台**：符号链接修复、暂存/脚本/Codex/Obsidian 分子目录
+- [x] **Obsidian**：86 篇 Lexar 成品路径 → 桌面；7 篇历史专记保留
+- [x] `agent_memory` 精简 + `02-AI上下文包/_离线快照` 刷新
+- [x] OB 成品路径 spot-check **15/15 通过**
+- 留档：[[鲸锐体育/文档/桌面工作台整理留档_20260627|桌面工作台整理留档]]
 
-## 当前状态（2026-06-02）
+## 阶段收尾（勿重开）
 
-- [x] 生产改动纪律：只读可自查，写入需批准
-- [x] 拉取生产 summary.html / entry.html 基线
-- [x] `routes/attendance.py` + `routes/wecom_auth.py`
-- [x] `attendance.html` + `common.js`
-- [x] summary 物资/考勤 Tab；entry 更多功能
-- [x] nginx 草稿、DEPLOY.md、进度 HTML
-- [x] 企微 corp_id 已收；Secret 已重置（新串待部署时写入 secure/wecom.json，勿进聊天）
-- [ ] 企微网页授权等 jrsport.cn（企微不接受 IP）
-- [ ] 企微权限：改用 snsapi_base + 花名册 userid 对照，不依赖敏感信息开关
-- [ ] 备案通过 → 统一部署（含 HTTPS + 企微回调）
+- [x] **小麦并轨**（2026-06-26）→ `~/Desktop/鲸锐工作台/技术系统/05_小麦并轨对接/`
+- [x] **校长异常自助** → `~/Desktop/鲸锐工作台/技术系统/日报系统/`
+- [x] **Token 阶段一**（2026-06-23）→ `~/Desktop/AI工作台/暂存/归档/20260623_Token与小程序/`
 
-## 发布包路径
+## 待办（开放 · 业务）
 
-`/Volumes/Lexar2T/AI协作/暂存/jingrui-v3-bundle_20260602/`
+- [ ] 6 月课节明细补填收尾（管恩惠；原截止 6/20，需确认是否仍 open）
+- [ ] 9 名教练 6 月消课目标补配
+- [ ] 财务 Excel 按口径甲改模板
+- [ ] `salary_content.html` 课时费明细展示
+- [ ] R6 校长名单/主管片区/提成参数配置化（P2）
 
-## 阻塞
+## 7 月短视频 GEO（低强度 · 已交付计划）
 
-- 管局备案、企微凭证、上线批准
+- 成品：`~/Desktop/AI工作台/01-当前项目/鲸锐短视频GEO方案/`
+- 口径：1 试点校区；每周五 1 条；7 月 4 条成片；GEO 2 篇
+- OB：[[鲸锐体育/营销素材/短视频GEO低强度月度计划]]
+
+## 生产锚点
+
+- 服务器：`81.70.174.77:/opt/jingrui-daily-v2`，`:8898`，`daily-report.service`
+- 本地补丁镜像：`~/Desktop/鲸锐工作台/技术系统/日报系统/patches/`
+- 业务真源：`~/Desktop/鲸锐工作台/` · AI 真源：`~/Desktop/AI工作台/`

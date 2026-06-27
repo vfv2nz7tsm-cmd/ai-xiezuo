@@ -1,10 +1,17 @@
-# 鲸锐体育 Logo v1 · 国韵金墨
+---
+title: 鲸锐体育 Logo v1
+type: note
+tags:
+  - 品牌资产
+---
+
+# 鲸锐体育 Logo v1
 
 更新时间：2026-05-26
 版本：v1
 状态：已交付，可直接对外使用
 设计交付源：opendesign 项目 `~/open-design/.od/projects/0b387e7d-a27b-4886-a0c0-3a923955ac84/`
-归档路径：`/Volumes/Lexar2T/鲸锐体育/文档/品牌/2026-05-26-logo-v1/`
+归档路径：`~/Desktop/鲸锐工作台/文档/品牌/2026-05-26-logo-v1/`
 
 ## 主推方案 · 国韵金墨 HERITAGE
 

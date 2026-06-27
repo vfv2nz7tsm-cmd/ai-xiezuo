@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>补报进度 · 鲸锐日报</title>
+  <style>
+    :root { --brand:#276b8f; --muted:#64748b; --border:#e2e8f0; --surface:#f8fafc; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; margin:0; background:#f1f5f9; color:#0f172a; }
+    .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 40px; }
+    h1 { font-size:22px; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
+    input, button { font-size:14px; }
+    button { background:var(--brand); color:#fff; border:none; border-radius:8px; padding:8px 14px; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:16px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .card .n { font-size:24px; font-weight:700; }
+    .card .l { font-size:12px; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--border); font-size:13px; text-align:left; vertical-align:top; }
+    th { background:var(--surface); }
+    pre.nudge { background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px; white-space:pre-wrap; font-size:12px; max-height:160px; overflow:auto; }
+    .empty { text-align:center; color:var(--muted); padding:24px; }
+  </style>
+  <script src="/static/common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>补报进度（管恩惠工作台）</h1>
+  <p class="sub">缺日报 + 缺课节明细 open 问题汇总 · 催完一批点「重新核验区间」（需企微总部权限）</p>
+  <div class="toolbar">
+    <label>月份 <input type="month" id="month"></label>
+    <button id="reloadBtn">刷新</button>
+    <button class="secondary" id="exportBtn">导出 xlsx</button>
+    <label>核验区间
+      <input type="date" id="fromDate"> —
+      <input type="date" id="toDate">
+    </label>
+    <button id="scanRangeBtn">重新核验区间</button>
+  </div>
+  <div class="cards" id="summaryCards"></div>
+  <div id="campusNudges"></div>
+  <table>
+    <thead><tr><th>校区</th><th>姓名</th><th>缺日报</th><th>缺课节明细</th><th>open</th><th>催办</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+  </table>
+</div>
+<script>
+const API = location.origin;
+const __jrReady = JR.ensureSession();
+const monthEl = document.getElementById('month');
+const today = new Date();
+monthEl.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+document.getElementById('fromDate').value = `${monthEl.value}-01`;
+document.getElementById('toDate').value = today.toISOString().slice(0,10);
+
+const fetchOpts = { credentials: 'include' };
+
+async function load() {
+  await __jrReady;
+  const month = monthEl.value;
+  const r = await fetch(`${API}/api/quality/backfill-progress?month=${encodeURIComponent(month)}`, fetchOpts);
+  const d = await r.json();
+  if (!d.success) {
+    document.getElementById('rows').innerHTML = `<tr><td colspan="6" class="empty">${d.error||'加载失败'}</td></tr>`;
+    return;
+  }
+  const s = d.summary || {};
+  document.getElementById('summaryCards').innerHTML = [
+    ['open 问题', s.open_issues||0],
+    ['涉及人数', s.people_count||0],
+    ['缺日报', s.missing_report||0],
+    ['缺课节明细', s.missing_sessions||0],
+  ].map(([l,n])=>`<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+  const nudges = d.campus_nudges || {};
+  document.getElementById('campusNudges').innerHTML = Object.entries(nudges).map(([campus,text])=>`
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong>${campus}</strong>
+        <button class="secondary" data-copy="${encodeURIComponent(text)}">复制催办</button>
+      </div>
+      <pre class="nudge">${text.replace(/</g,'&lt;')}</pre>
+    </div>`).join('') || '<p class="empty">暂无 open 补报问题</p>';
+  document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const t = decodeURIComponent(btn.dataset.copy||'');
+    if (navigator.clipboard) await navigator.clipboard.writeText(t);
+    btn.textContent = '已复制';
+    setTimeout(()=>btn.textContent='复制催办',1500);
+  }));
+  const people = d.people || [];
+  document.getElementById('rows').innerHTML = people.length ? people.map(p=>`<tr>
+    <td>${p.campus}</td><td>${p.name}</td>
+    <td>${p.missing_report_count} 天<br><span style="color:var(--muted);font-size:11px;">${(p.missing_report_days||[]).join('、')}</span></td>
+    <td>${p.missing_sessions_count} 天<br><span style="color:var(--muted);font-size:11px;">${(p.missing_sessions_days||[]).join('、')}</span></td>
+    <td>${p.open_count}</td>
+    <td><button class="secondary" data-copy="${encodeURIComponent(`${p.campus} ${p.name}：缺日报${p.missing_report_count}天，缺课节明细${p.missing_sessions_count}天，请尽快补报。`)}">复制</button></td>
+  </tr>`).join('') : '<tr><td colspan="6" class="empty">本月无 open 补报问题 🎉</td></tr>';
+  document.querySelectorAll('#rows [data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const t = decodeURIComponent(btn.dataset.copy||'');
+    if (navigator.clipboard) await navigator.clipboard.writeText(t);
+  }));
+}
+
+async function exportXlsx() {
+  await __jrReady;
+  const month = monthEl.value;
+  const r = await fetch(`${API}/api/quality/backfill-export?month=${encodeURIComponent(month)}`, fetchOpts);
+  if (!r.ok) {
+    alert('导出失败，请确认已登录');
+    return;
+  }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backfill_progress_${month}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.getElementById('reloadBtn').addEventListener('click', load);
+document.getElementById('exportBtn').addEventListener('click', exportXlsx);
+document.getElementById('scanRangeBtn').addEventListener('click', async ()=>{
+  await __jrReady;
+  const from = document.getElementById('fromDate').value;
+  const to = document.getElementById('toDate').value;
+  const r = await fetch(`${API}/api/quality/scan-range`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to }),
+  });
+  const d = await r.json();
+  alert(d.success ? `已核验 ${d.days} 天` : (d.error || '失败（重新核验需企微总部权限）'));
+  if (d.success) load();
+});
+
+__jrReady.then(() => load());
+</script>
+</body>
+</html>

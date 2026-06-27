@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lexar2T 目录体检 · 2026-06-07</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e0ea;
+      --bg: #f7f9fc;
+      --panel: #ffffff;
+      --blue: #1f5eff;
+      --green: #0b7a5a;
+      --amber: #a15c00;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    header {
+      padding: 40px 28px 24px;
+      background: #101828;
+      color: #fff;
+    }
+    header p { color: #cbd5e1; max-width: 860px; margin: 8px 0 0; }
+    main { max-width: 1120px; margin: 0 auto; padding: 28px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h1, h2, h3 { margin: 0; line-height: 1.25; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 19px; margin-bottom: 14px; }
+    h3 { font-size: 15px; margin: 18px 0 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #eef2f7;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fbfdff; }
+    .metric b { display: block; font-size: 24px; margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 13px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ok { color: var(--green); background: #e7f6ef; }
+    .todo { color: var(--blue); background: #e8efff; }
+    .warn { color: var(--amber); background: #fff3df; }
+    .risk { color: var(--red); background: #ffe9e7; }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin: 5px 0; }
+    .note { color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+      main { padding: 18px; }
+      header { padding: 30px 20px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lexar2T 目录体检 · 2026-06-07</h1>
+    <p>本次只做只读审计和可操作建议，未移动、未删除业务资料。重点检查昨天整理后的目录边界、容量来源、临时文件、Git 状态和下一步可执行动作。</p>
+  </header>
+  <main>
+    <section>
+      <h2>结论</h2>
+      <div class="grid">
+        <div class="metric"><b>结构基本健康</b><span>根目录未发现已废弃 <code>workbuddy/</code> 或 <code>vs code/</code> 重建。</span></div>
+        <div class="metric"><b>2 个低风险清理点</b><span>Git 垃圾对象、LibreOffice 安装包。</span></div>
+        <div class="metric"><b>2 个需确认大动作</b><span>工具杂项旧系统盘、鲸锐历史素材大文件。</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>一级目录容量</h2>
+      <table>
+        <thead><tr><th>路径</th><th>占用</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td><code>/Volumes/Lexar2T/工具杂项</code></td><td>884G</td><td><span class="warn tag">最大块</span> 主要来自 <code>系统盘</code> 旧备份；其中有 <code>_BLOCKED_CONTENT_DO_NOT_ACCESS</code>，建议只做容量决策，不展开整理内容。</td></tr>
+          <tr><td><code>/Volumes/Lexar2T/鲸锐体育</code></td><td>294G</td><td><span class="ok tag">业务主库</span> 目录桶清晰，主要容量在营销素材和数据历史素材。</td></tr>
+          <tr><td><code>/Volumes/Lexar2T/安康通资料</code></td><td>5.4G</td><td>保留，不属于本轮鲸锐/AI 工作区。</td></tr>
+          <tr><td><code>/Volumes/Lexar2T/AI协作</code></td><td>1.7G</td><td><span class="todo tag">可微调</span> 因办公工具环境补齐而增长，整体可接受。</td></tr>
+          <tr><td><code>/Volumes/Lexar2T/德佑门店资料</code></td><td>445M</td><td>保留。</td></tr>
+          <tr><td><code>/Volumes/Lexar2T/光耀集团</code></td><td>15M</td><td>保留。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>AI协作 工作区</h2>
+      <table>
+        <thead><tr><th>项目</th><th>发现</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>.git</code></td>
+            <td>684M；<code>git count-objects -vH</code> 明确提示 1 个垃圾对象，<code>size-garbage: 231.38 MiB</code>。另有约 274M dangling blob，未被当前历史引用。</td>
+            <td><span class="todo tag">建议执行</span> 先不碰业务文件，只做 Git 垃圾清理：<code>git -C /Volumes/Lexar2T/AI协作 gc --prune=now</code>。执行前可保留当前工作区变动。</td>
+          </tr>
+          <tr>
+            <td><code>暂存/installers</code></td>
+            <td>LibreOffice 官方 DMG 安装包 281M，LibreOffice 已安装到 <code>/Applications/LibreOffice.app</code> 并验证可用。</td>
+            <td><span class="todo tag">建议删除前确认</span> 可删除安装包释放空间，或移入长期 installers 归档。超过 100M，按规约先报你确认。</td>
+          </tr>
+          <tr>
+            <td><code>脚本/office_tools</code></td>
+            <td>676M；主要是办公处理虚拟环境和 Playwright driver。</td>
+            <td><span class="ok tag">保留</span> 这是今天刚补齐的办公环境，当前有 README、requirements 和 healthcheck，不建议删。</td>
+          </tr>
+          <tr>
+            <td>系统垃圾</td>
+            <td><code>.DS_Store</code>、<code>*.pyc</code> 等合计约 17M。</td>
+            <td><span class="warn tag">低收益</span> 可清，但收益很小；除非要做 Git 提交洁净化，否则没必要专门动。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>鲸锐体育 业务库</h2>
+      <table>
+        <thead><tr><th>目录</th><th>占用</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td><code>营销</code></td><td>207G</td><td>主要来自 <code>90_历史素材库</code> 和从 Backup 回拷的设计源文件、视频素材。这里不是“乱”，而是“重”。</td></tr>
+          <tr><td><code>数据</code></td><td>86G</td><td>主要是赛事、历史报表、合同证照、财务、人事等历史资料。含隐私/敏感数据，建议不做自动去重删除。</td></tr>
+          <tr><td><code>文档</code></td><td>447M</td><td>容量健康。</td></tr>
+          <tr><td><code>学习资料</code></td><td>249M</td><td>容量健康。</td></tr>
+          <tr><td><code>技术系统</code></td><td>452K</td><td>符合“本地只放说明文档”的边界。</td></tr>
+        </tbody>
+      </table>
+      <h3>可操作点</h3>
+      <ul>
+        <li>对 <code>营销/90_历史素材库</code> 做“索引化”，优先生成大文件清单、重复候选清单、可用素材入口，而不是继续搬目录。</li>
+        <li>对 <code>数据/08_赛事数据与运营</code> 和 <code>营销/06_视频口播采访素材</code> 做视频素材去重前审计，删除前必须人工确认。</li>
+        <li>业务库中发现的 <code>.DS_Store</code>、<code>*.pyc</code> 很小，可以作为最后一步顺手清。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>工具杂项</h2>
+      <p><code>工具杂项/系统盘</code> 占 854G，是全盘最大来源。本次没有展开其中 <code>_BLOCKED_CONTENT_DO_NOT_ACCESS</code> 内容，只记录容量事实。</p>
+      <table>
+        <thead><tr><th>候选动作</th><th>影响</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr><td>整块归档或删除旧系统盘备份</td><td>可能释放 854G</td><td><span class="risk tag">必须确认</span> 这是最大收益，但属于大体积删除，不能自动执行。</td></tr>
+          <tr><td>只保留 <code>Mac</code>、<code>转换工具</code> 等仍可能用的工具目录</td><td>保留实用工具，清掉旧备份包袱</td><td>需要你判断旧系统盘是否还有纪念/备查价值。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>建议下一步</h2>
+      <table>
+        <thead><tr><th>优先级</th><th>动作</th><th>预计收益</th><th>是否需确认</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>执行 <code>AI协作</code> Git 垃圾清理</td><td>约 231M 起，可能更多</td><td>建议确认后执行</td></tr>
+          <tr><td>2</td><td>删除或归档 LibreOffice 安装 DMG</td><td>281M</td><td>需要确认</td></tr>
+          <tr><td>3</td><td>给 <code>鲸锐体育/营销/90_历史素材库</code> 生成素材索引和重复候选表</td><td>提升可查找性，不直接省空间</td><td>可直接做，只读审计</td></tr>
+          <tr><td>4</td><td>决策 <code>工具杂项/系统盘</code> 是否整块保留</td><td>最高可释放 854G</td><td>必须确认</td></tr>
+        </tbody>
+      </table>
+      <p class="note">本报告路径：<code>/Volumes/Lexar2T/AI协作/暂存/Lexar2T目录体检_20260607.html</code></p>
+    </section>
+  </main>
+</body>
+</html>

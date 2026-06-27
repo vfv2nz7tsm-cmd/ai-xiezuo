@@ -1,0 +1,12 @@
+[Unit]
+Description=Jingrui Daily monthly archive (previous month)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/jingrui-daily-v2
+ExecStart=/opt/jingrui-daily-v2/tools/monthly_archive.sh
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,0 @@
-# 合并到生产 /opt/jingrui-daily-v2/routes/__init__.py 末尾追加：
-from . import attendance  # noqa: F401  # V3
-from . import wecom_auth  # noqa: F401  # V3
-
-# app.py PUBLIC_STATIC_PATHS 追加（若走静态页）：
-#   "/attendance.html",
-#   "/static/common.js",

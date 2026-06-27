@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Jingrui Ops Alerts at 22:15 CST (after 22:00 deadline)
+
+[Timer]
+OnCalendar=*-*-* 22:15:00
+Persistent=true
+Unit=jingrui-daily-ops-alerts.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Jingrui Daily monthly archive on the 1st
+
+[Timer]
+OnCalendar=*-*-01 03:10:00
+Persistent=true
+Unit=jingrui-daily-monthly-archive.service
+
+[Install]
+WantedBy=timers.target

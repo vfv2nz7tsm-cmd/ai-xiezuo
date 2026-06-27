@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲸锐体育 7 月短视频 & GEO 低强度月度计划</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #d8dee9;
+      --paper: #f7f9fc;
+      --white: #ffffff;
+      --blue: #155eef;
+      --green: #0f766e;
+      --gold: #b7791f;
+      --red: #b42318;
+      --shadow: 0 18px 50px rgba(15, 23, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      letter-spacing: 0;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      background: #0b1220;
+      color: #fff;
+      border-radius: 8px;
+      padding: 42px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 28px;
+      grid-template-columns: minmax(0, 1.4fr) minmax(260px, .6fr);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero:after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -140px;
+      width: 420px;
+      height: 420px;
+      background: linear-gradient(135deg, rgba(21, 94, 239, .36), rgba(15, 118, 110, .18));
+      transform: rotate(18deg);
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.02;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      color: #dbeafe;
+      font-size: 18px;
+      max-width: 760px;
+    }
+
+    .hero-panel {
+      align-self: end;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .hero-panel strong {
+      display: block;
+      font-size: 38px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hero-panel span {
+      color: #cbd5e1;
+      display: block;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    section {
+      margin-top: 26px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, .04);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .sub {
+      margin: -8px 0 20px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .metric, .note, .script {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .metric span, .note span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0ecff;
+      color: #174ea6;
+      margin: 0 6px 8px 0;
+    }
+
+    .tag.green { background: #dff7ef; color: #066b5c; }
+    .tag.gold { background: #fff1cc; color: #8a5a00; }
+    .tag.red { background: #fee4e2; color: #9b251a; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eef3f9;
+      color: #334155;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .week {
+      border-left: 4px solid var(--blue);
+      padding-left: 14px;
+    }
+
+    .week small {
+      display: block;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .script h3 {
+      color: var(--blue);
+    }
+
+    .script p {
+      margin: 8px 0;
+    }
+
+    ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    li { margin: 6px 0; }
+
+    .callout {
+      margin-top: 22px;
+      border-left: 5px solid var(--green);
+      background: #f0fdfa;
+      padding: 18px 20px;
+      border-radius: 8px;
+    }
+
+    .danger {
+      border-left-color: var(--red);
+      background: #fff5f5;
+    }
+
+    .footer {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 28px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .grid.cols-2, .grid.cols-3, .grid.cols-4 {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding: 30px; }
+      section { padding: 22px; }
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      td { white-space: normal; min-width: 140px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      section, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">JINGRUI SPORTS · 2026 JULY PLAN</p>
+        <h1>短视频每周一条，先跑通月度闭环</h1>
+        <p>7 月只做低强度试跑：1 个试点校区、4 条短视频、2 篇 GEO 占位文章。目标不是立刻爆款，而是把选题、拍摄、发布、线索跟进和复盘流程跑顺。</p>
+      </div>
+      <aside class="hero-panel">
+        <strong>4 + 2</strong>
+        <span>4 条短视频 · 2 篇 GEO 文章 · 不投流 · 不直播 · 不新增岗位</span>
+      </aside>
+    </header>
+
+    <section>
+      <h2>本月判断</h2>
+      <p class="sub">按 2026 年 7 月执行。试点校区未最终确定时，所有内容先用「试点校区」占位，校区定了再替换地名和负责人。</p>
+      <div class="grid cols-4">
+        <div class="metric"><b>1 个</b><span>试点校区，先不铺全集团</span></div>
+        <div class="metric"><b>4 条</b><span>每周五晚发 1 条成片</span></div>
+        <div class="metric"><b>60 条</b><span>一次素材日拍够人/场/货素材</span></div>
+        <div class="metric"><b>3-5 条</b><span>有效咨询作为观察目标</span></div>
+      </div>
+      <div class="callout">
+        <strong>一句话结论：</strong>7 月不追求爆款，也不做日更。只验证「素材+配音」能否让校区稳定产出内容，并看短视频和 GEO 能否带来可追踪咨询。
+      </div>
+    </section>
+
+    <section>
+      <h2>成功标准</h2>
+      <table>
+        <thead>
+          <tr><th>层级</th><th>指标</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="tag green">必达</span></td><td>4 条短视频发布</td><td>每周 1 条，发布在试点校区主账号或集团主账号。</td></tr>
+          <tr><td><span class="tag green">必达</span></td><td>1 次素材日</td><td>一次性拍够 60 条可复用素材：人 20、场 20、货 20。</td></tr>
+          <tr><td><span class="tag green">必达</span></td><td>2 篇 GEO 文章</td><td>围绕「银川青少年篮球培训」「孩子篮球启蒙」占位。</td></tr>
+          <tr><td><span class="tag green">必达</span></td><td>4 次数据记录</td><td>每条视频记录 24h、72h、7d 数据。</td></tr>
+          <tr><td><span class="tag gold">观察</span></td><td>1 条播放破 1000</td><td>冷启动阶段不要用爆款标准压团队。</td></tr>
+          <tr><td><span class="tag gold">观察</span></td><td>新增有效咨询 3-5 条</td><td>只统计真实评论、私信、加微或到店咨询。</td></tr>
+          <tr><td><span class="tag blue">挑战</span></td><td>1 条播放破 3000</td><td>有则复刻，无则不焦虑。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>边界：本月不做什么</h2>
+      <div class="grid cols-3">
+        <div class="note"><span class="tag red">不做</span><h3>不直播带货</h3><span>直播和货盘是下一阶段，不用一上来消耗团队。</span></div>
+        <div class="note"><span class="tag red">不做</span><h3>不投千川</h3><span>先验证自然内容和本地转化链路，再谈预算。</span></div>
+        <div class="note"><span class="tag red">不做</span><h3>不日更</h3><span>每周一条先稳定，比短期热情更重要。</span></div>
+        <div class="note"><span class="tag red">不做</span><h3>不铺 10 校区</h3><span>先用 1 个试点校区跑 SOP，再复制。</span></div>
+        <div class="note"><span class="tag red">不做</span><h3>不强压成交额</h3><span>7 月先看线索、到店和复盘，不用成交额压内容。</span></div>
+        <div class="note"><span class="tag red">不做</span><h3>不新增岗位</h3><span>校长、教务、教练轻量协作，控制每周投入。</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>人员分工</h2>
+      <table>
+        <thead>
+          <tr><th>角色</th><th>每周任务</th><th>时间上限</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>校区负责人</td><td>定本周主题、审核是否适合本校区、安排线索跟进。</td><td>30 分钟</td></tr>
+          <tr><td>教练</td><td>提供 1 个训练细节或纠错动作；配合拍 5-8 个镜头。</td><td>30 分钟</td></tr>
+          <tr><td>教务 / 运营</td><td>拍素材、套剪映模板、发布、记录数据。</td><td>60-90 分钟</td></tr>
+          <tr><td>总部内容牵头</td><td>每周给 1 个对标选题，月底复盘。</td><td>30 分钟</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>固定周节奏</h2>
+      <div class="grid cols-4">
+        <div class="note"><h3>周一</h3><span>选题 15 分钟：看对标 + 定本周一个主题。</span></div>
+        <div class="note"><h3>周二 / 周三</h3><span>随手拍素材，不专门摆拍，凑够 10-15 个画面。</span></div>
+        <div class="note"><h3>周四</h3><span>剪映配音 + 校区负责人审核，控制在 30 秒左右。</span></div>
+        <div class="note"><h3>周五 20:30</h3><span>发布短视频；下周一记录 72 小时数据。</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>月度发布日历</h2>
+      <p class="sub">整月 4 条成片；7/27-7/31 只做复盘，不强制多发。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>周次</th><th>日期</th><th>内容类型</th><th>选题</th><th>拍什么</th><th>CTA</th><th>GEO / 复盘动作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>启动</td><td>7/1-7/2</td><td>准备</td><td>定试点校区 + 素材日</td><td>人 20、场 20、货 20；顺手拍校区外景、训练场、教练纠错、课表证书。</td><td>无</td><td>做 GEO 体检：豆包、DeepSeek、Kimi、通义、元宝各搜 2 个问题并截图。</td>
+          </tr>
+          <tr>
+            <td>W1</td><td>7/3 周五</td><td>信任型</td><td>孩子运球总低头，先改这 1 点</td><td>教练 1 对 1 纠错，孩子从错误动作到正确动作，穿插训练现场。</td><td>评论孩子年龄，我帮你判断适合哪类课。</td><td>记录 24h / 72h 数据。</td>
+          </tr>
+          <tr>
+            <td>W2</td><td>7/10 周五</td><td>引流型</td><td>暑假想让孩子动起来，篮球课先看 3 个动作</td><td>体测、折返跑、运球、投篮、孩子笑脸，画面动起来。</td><td>私信「暑假」领一次体验课建议。</td><td>发 GEO 文章 1：《银川 6-10 岁孩子篮球启蒙怎么选》。</td>
+          </tr>
+          <tr>
+            <td>W3</td><td>7/17 周五</td><td>信任型</td><td>为什么我们不让孩子一上来就打对抗</td><td>热身、分组基础动作、安全保护、低强度对抗、教练提醒。</td><td>评论年龄+篮球基础，我帮你看适合启蒙班还是提升班。</td><td>复盘前两条，选一个数据更好的角度继续复刻。</td>
+          </tr>
+          <tr>
+            <td>W4</td><td>7/24 周五</td><td>转化型</td><td>暑期体验课适合哪类孩子</td><td>校区环境、教练、课程安排、孩子上课状态、家长等待区。</td><td>私信「体验」，预约本周就近校区体验。</td><td>发 GEO 文章 2：《银川青少年篮球培训怎么避坑》。</td>
+          </tr>
+          <tr>
+            <td>月末</td><td>7/27-7/31</td><td>复盘</td><td>不强制发新视频，整理 8 月选题</td><td>如素材充足，可发 1 条训练花絮备用视频。</td><td>无硬 CTA</td><td>复盘 4 条视频数据，定 8 月是否加到每周 2 条。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>四条视频脚本草案</h2>
+      <div class="grid cols-2">
+        <article class="script">
+          <h3>7/3 · 孩子运球总低头，先改这 1 点</h3>
+          <p><strong>开头：</strong>银川家长注意，孩子运球总低头，不一定是球感差，很多时候是这个动作没练对。</p>
+          <p><strong>画面：</strong>孩子低头运球 → 教练停下纠错 → 手部动作特写 → 再运一遍 → 训练现场快切。</p>
+          <p><strong>配音：</strong>先让孩子学会手指控球和抬头看前方，不急着追求速度。篮球启蒙阶段，动作对，比跑得快更重要。</p>
+          <p><strong>结尾：</strong>评论孩子年龄，我帮你判断适合先练基础还是直接进班。</p>
+        </article>
+
+        <article class="script">
+          <h3>7/10 · 暑假想让孩子动起来，篮球课先看 3 个动作</h3>
+          <p><strong>开头：</strong>暑假别只问孩子要不要报篮球，先看这 3 个动作能不能做稳。</p>
+          <p><strong>画面：</strong>折返跑、原地运球、近距离投篮、孩子训练表情、教练鼓励。</p>
+          <p><strong>配音：</strong>我们看孩子，不只看会不会投篮，更看协调、专注和听指令。基础没打牢，后面打比赛也容易受挫。</p>
+          <p><strong>结尾：</strong>私信「暑假」，发你一份适合孩子年龄的体验建议。</p>
+        </article>
+
+        <article class="script">
+          <h3>7/17 · 为什么我们不让孩子一上来就打对抗</h3>
+          <p><strong>开头：</strong>很多家长问，为什么孩子来了不是马上打比赛？</p>
+          <p><strong>画面：</strong>热身、分组基础动作、安全保护、低强度对抗、教练提醒。</p>
+          <p><strong>配音：</strong>青少年篮球先解决动作、规则和安全意识。基础阶段打太急，孩子容易怕对抗，也容易受伤。</p>
+          <p><strong>结尾：</strong>评论年龄+篮球基础，我帮你看适合启蒙班还是提升班。</p>
+        </article>
+
+        <article class="script">
+          <h3>7/24 · 暑期体验课适合哪类孩子</h3>
+          <p><strong>开头：</strong>不是所有孩子都适合同一种篮球课，暑期体验前先看这 3 类。</p>
+          <p><strong>画面：</strong>零基础孩子练基础、活泼孩子练规则、已有基础孩子练对抗，插入校区环境。</p>
+          <p><strong>配音：</strong>我们会先看年龄、基础和专注力，再推荐班型。体验课不是走流程，是帮家长判断孩子适合怎么开始。</p>
+          <p><strong>结尾：</strong>私信「体验」，预约本周就近校区体验。</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>GEO 轻量动作</h2>
+      <table>
+        <thead>
+          <tr><th>日期</th><th>动作</th><th>结果物</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>7/1</td><td>体检：搜「银川青少年篮球培训哪家好」「6 岁孩子学篮球哪里好」。</td><td>截图 + 是否出现鲸锐。</td></tr>
+          <tr><td>7/8</td><td>写并发布文章 1：《银川 6-10 岁孩子篮球启蒙怎么选》。</td><td>公众号小号 / 头条号 / 知乎任选 1-2 个。</td></tr>
+          <tr><td>7/22</td><td>写并发布文章 2：《银川青少年篮球培训怎么避坑》。</td><td>同步 1-2 个免费渠道。</td></tr>
+          <tr><td>7/31</td><td>复查同样问题。</td><td>看 AI 答案是否开始引用鲸锐相关内容。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>数据记录表</h2>
+      <table>
+        <thead>
+          <tr><th>视频</th><th>发布链接</th><th>24h 播放</th><th>72h 播放</th><th>7d 播放</th><th>评论/私信</th><th>加微</th><th>到店</th><th>复盘一句话</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>7/3 运球低头</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>7/10 暑假 3 动作</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>7/17 不急着对抗</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>7/24 体验课适合谁</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="callout danger">
+        <strong>月底判断：</strong>如果 4 条都没有咨询，不直接加量，先改前三秒开头、评论区 CTA 和线索跟进话术；如果已有 3-5 条有效咨询，8 月再考虑加到每周 2 条。
+      </div>
+    </section>
+
+    <p class="footer">鲸锐体育 · 短视频 & GEO 低强度月度计划 · 2026-06-22</p>
+  </main>
+</body>
+</html>

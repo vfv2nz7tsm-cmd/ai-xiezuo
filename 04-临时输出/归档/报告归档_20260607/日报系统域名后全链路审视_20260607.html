@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲸锐日报系统域名后全链路审视</title>
+  <style>
+    :root {
+      --ink: #18221d;
+      --muted: #66736b;
+      --line: #dfe7e1;
+      --paper: #fbfcfb;
+      --band: #eef5f0;
+      --green: #1d6b46;
+      --blue: #246b8f;
+      --amber: #a76515;
+      --red: #b4332c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.65;
+    }
+    header {
+      padding: 44px 7vw 34px;
+      background: linear-gradient(120deg, #f7fbf8, #e8f1ec);
+      border-bottom: 1px solid var(--line);
+    }
+    main { padding: 28px 7vw 56px; max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 46px); letter-spacing: 0; line-height: 1.15; }
+    h2 { margin: 34px 0 14px; font-size: 22px; }
+    h3 { margin: 22px 0 8px; font-size: 17px; }
+    p { margin: 8px 0; }
+    .meta, .note { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .metric {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-height: 96px;
+    }
+    .metric b { display: block; font-size: 25px; margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 13px; }
+    .section {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 18px 0;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      margin-right: 6px;
+    }
+    .p0 { background: var(--red); }
+    .p1 { background: var(--amber); }
+    .p2 { background: var(--blue); }
+    .p3 { background: var(--green); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; background: white; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
+    th { background: var(--band); font-weight: 700; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin: 6px 0; }
+    .callout {
+      border-left: 4px solid var(--green);
+      background: #f2f8f4;
+      padding: 14px 16px;
+      margin: 18px 0;
+    }
+    .warning { border-left-color: var(--amber); background: #fff7ed; }
+    .risk { border-left-color: var(--red); background: #fff3f2; }
+    code { background: #eef2ef; padding: 2px 5px; border-radius: 4px; }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header, main { padding-left: 18px; padding-right: 18px; }
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      table { font-size: 13px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="meta">2026-06-07 · 生产只读审视 · 域名 jrsport.cn / www.jrsport.cn</p>
+    <h1>鲸锐日报系统域名后全链路审视</h1>
+    <p>结论：系统已经从“日报提交工具”进入“经营数据底座”阶段。下一步不要急着把薪酬做成一键发放，而应先补齐数据可信度、权限安全、考勤扣款和薪酬复核流程，让日报、配置、考勤、薪酬在同一条可审计链路里闭环。</p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="metric"><b>运行健康</b><span>daily-report.service 正常运行，健康接口返回 healthy</span></div>
+      <div class="metric"><b>1376</b><span>生产库 reports 日报记录数</span></div>
+      <div class="metric"><b>47</b><span>staff_members 花名册人员数，薪酬汇总已有 47 人</span></div>
+      <div class="metric"><b>3312</b><span>data_quality_issues 质量问题记录，缺报问题占主要部分</span></div>
+    </section>
+
+    <section class="callout">
+      <h2>总方向</h2>
+      <p>接下来 30 天的主线建议定为：<strong>把日报系统升级成“经营日报 + 目标配置 + 考勤归档 + 薪酬预结算”的管理控制台</strong>。页面上少做花活，后台上多做口径、权限、审计、异常闭环。</p>
+      <p>一句话优先级：先稳提报和汇总，再管配置和质量，最后让薪酬只吃可信数据。</p>
+    </section>
+
+    <section class="section">
+      <h2>一、页面提报：从“能填”升级为“填得准、少返工”</h2>
+      <p>现状：入口页已支持企微登录、身份识别、日报角色分流、草稿保存和重复提交提示；校长、教练、顾问页面也已经把目标和薪酬预估嵌进提报体验。</p>
+      <table>
+        <thead><tr><th>改进点</th><th>原因</th><th>建议动作</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p0">P0</span>统一身份与权限</td><td>当前仍存在 URL token、localStorage token、企微 session 混用。域名上线后，公网扫描已经出现，不能长期依赖共享 token。</td><td>把“员工提报”和“总部管理”分层：提报允许企微身份兜底，汇总/配置/薪酬必须强制企微身份 + 角色权限。</td></tr>
+          <tr><td><span class="pill p1">P1</span>提报前置校验</td><td>质量表里缺报、官方营收缺失、零课消等问题很多，说明后置发现多，前置拦截不够。</td><td>按角色增加“提交前检查”：校长日报官方营收为核心字段；教练有课时但课消为 0 时要求说明；顾问成交与退款字段做范围提示。</td></tr>
+          <tr><td><span class="pill p1">P1</span>日报提交状态墙</td><td>最近日提交数在 18 到 35 之间波动，缺报会直接影响薪酬口径。</td><td>入口页保留个人提醒，汇总页增加“今日应交/已交/缺交名单”，按校区和角色排序，并支持一键复制催交文本。</td></tr>
+          <tr><td><span class="pill p2">P2</span>移动端体验压实</td><td>一线员工主要手机填写，字段多时容易漏填。</td><td>把字段分成经营数据、风险事项、明日动作三段；关键数值字段固定在前，明日动作与重点学员改成可折叠。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>二、日报汇总：从“看数据”升级为“发现异常并推动动作”</h2>
+      <p>现状：总控台已包含日报汇总、小麦看板、库存、个人汇总、明日动作、考勤、配置、薪酬结算。结构已经像管理台，但数据质量和动作闭环还需要成为主导航的核心。</p>
+      <table>
+        <thead><tr><th>改进点</th><th>原因</th><th>建议动作</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p0">P0</span>质量问题置顶</td><td>当前 open 质量问题里，缺报 2655 条、官方营收缺失 21 条、课消异常 14 条。</td><td>把“质量问题”从配置中心角落提到日报汇总首屏，按“会影响薪酬/会影响经营复盘/普通提醒”分级。</td></tr>
+          <tr><td><span class="pill p1">P1</span>汇总口径说明</td><td>日报、Xiaomai、小麦库存、薪酬计算口径并不完全等价。</td><td>每个核心指标加“来源”和“是否可用于薪酬”的标签，例如日报课消可用于当日复盘，小麦课耗不作为日级真实上课日期。</td></tr>
+          <tr><td><span class="pill p1">P1</span>校区周复盘视图</td><td>老板视角不只看当天，还要看目标达成趋势和异常连续性。</td><td>增加 7 日趋势：营收、消课、课时、缺报、退款、安全风险；校区排名只作为入口，不作为结论。</td></tr>
+          <tr><td><span class="pill p2">P2</span>动作闭环</td><td>“明日动作”已有页面，但缺少完成/跟进状态。</td><td>给明日 3 件事增加次日回看：完成、延期、取消、转问题；形成校长执行力复盘。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>三、配置中心：从“配置表”升级为“组织与规则真源”</h2>
+      <p>现状：配置中心已管理校区、人员、个人目标、薪酬字段；数据库里已有 staff_members、personal_targets、campus_targets、commission_rules 等表。它应该成为后续薪酬核算的真源，而不是临时页面。</p>
+      <table>
+        <thead><tr><th>改进点</th><th>原因</th><th>建议动作</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p0">P0</span>人员状态与生效月份</td><td>薪酬计算按 active staff 取数，但人员转校区、离职、复职、调薪都需要生效时间，否则月底回算会变乱。</td><td>新增 staff_change_log：变更类型、旧值、新值、生效月、操作人、操作时间；薪酬按月读取当月快照。</td></tr>
+          <tr><td><span class="pill p1">P1</span>薪酬规则配置化</td><td>目前教学主管片区、校长管理提成、课时费系数等部分规则在代码里。</td><td>先不急着做复杂规则引擎，但要把规则“展示出来”：薪酬页显示当前规则来源，并提供只读口径说明。</td></tr>
+          <tr><td><span class="pill p1">P1</span>目标变更审计</td><td>校区目标和个人目标会影响提成与课时系数，必须可追溯。</td><td>配置保存时记录目标月份、变更前后摘要、操作人；月末锁定后不允许直接改，只能走修正单。</td></tr>
+          <tr><td><span class="pill p2">P2</span>导入导出</td><td>HR 和运营可能仍需要 Excel 核对。</td><td>人员、目标、薪酬规则支持 CSV 导出；导入先做预览和差异确认，不直接覆盖。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>四、薪酬核算：从“预估”到“可发放”的门槛</h2>
+      <p>现状：薪酬模块已有 <code>/api/salary/preview</code>、<code>/api/salary/calculate</code>、<code>/api/salary/summary</code>、<code>/api/salary/confirm</code>、<code>/api/salary/export</code>。2026-06 月已生成 47 人汇总，总额约 149854 元，已有 1 人确认。它已经能做预结算，但还不能直接当最终发薪依据。</p>
+      <div class="callout warning">
+        <strong>关键判断：</strong>现在薪酬最大的短板不是公式，而是“扣款、请假、缺报、数据异常、规则变更”的复核闭环。公式再漂亮，输入数据不稳定，最后还是 HR 手工兜底。
+      </div>
+      <table>
+        <thead><tr><th>上线门槛</th><th>当前状态</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p0">P0</span>考勤扣款来源</td><td>attendance_manual 和 leave_requests 当前为空，薪酬表里 attendance_deduction 只是字段，不是完整闭环。</td><td>先做“HR 手动扣款 + 原因 + 附注 + 操作人”，再做 GPS/自动考勤。月底先可用，自动化以后再补。</td></tr>
+          <tr><td><span class="pill p0">P0</span>薪酬锁定流程</td><td>已有 draft/confirmed，但缺少“校区复核、HR 复核、老板确认、导出归档”的分级状态。</td><td>状态改成 draft → campus_reviewed → hr_reviewed → approved → exported。每一步记录操作人和时间。</td></tr>
+          <tr><td><span class="pill p1">P1</span>异常阻断</td><td>质量问题和薪酬计算尚未强绑定。</td><td>当月存在高危问题时，薪酬页顶部显示“不可最终确认”的阻断清单；允许预览，不允许 approved。</td></tr>
+          <tr><td><span class="pill p1">P1</span>薪酬解释页</td><td>一线人员看到预估应发，但公式解释不足。</td><td>每个人一页薪酬明细：底薪、课时、目标完成率、系数、提成、扣款、数据来源日期；减少月底争议。</td></tr>
+          <tr><td><span class="pill p2">P2</span>历史月归档</td><td>当前仅 2026-06 有汇总。</td><td>月末导出 CSV 同时生成 HTML/PDF 归档，保留规则快照和数据快照。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>建议路线图</h2>
+      <h3>第 1 阶段：安全与可信数据，约 3-5 天</h3>
+      <ul>
+        <li>管理台强制企微身份和角色权限，停止把共享 token 当主要保护。</li>
+        <li>日报汇总首屏加入质量问题中心：缺报、官方营收缺失、课消异常、负数、风险事件。</li>
+        <li>提报页面加强前置校验，减少“填完以后才发现不能用于汇总/薪酬”。</li>
+      </ul>
+      <h3>第 2 阶段：配置中心成为真源，约 5-7 天</h3>
+      <ul>
+        <li>补人员变更日志和月度快照：离职、复职、转校区、调薪、职级变化都按生效月记录。</li>
+        <li>目标配置加锁定机制：月末锁定，修正走修正单。</li>
+        <li>薪酬规则先只读展示，明确哪些规则来自配置、哪些暂时来自代码。</li>
+      </ul>
+      <h3>第 3 阶段：薪酬预结算闭环，约 7-10 天</h3>
+      <ul>
+        <li>增加 HR 手动扣款录入：迟到、请假、缺勤、奖惩、备注、操作人。</li>
+        <li>薪酬状态流改成多级复核，并和质量问题阻断绑定。</li>
+        <li>生成个人薪酬解释页和月度归档，导出时带规则快照。</li>
+      </ul>
+      <h3>第 4 阶段：自动化与经营复盘，约 10-14 天</h3>
+      <ul>
+        <li>把明日动作做成闭环任务：次日检查完成状态。</li>
+        <li>增加校区周复盘和异常趋势，不只是当天 KPI。</li>
+        <li>再考虑考勤自动化、GPS、企业微信通知自动催办。</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>当前不建议马上做的事</h2>
+      <ul>
+        <li>不建议立刻做复杂薪酬规则引擎。先把当前规则解释清楚、留痕、可复核，收益更高。</li>
+        <li>不建议把小麦数据直接替代日报日级课消。小麦课耗日期口径和真实上课日期不完全一致，适合校验和库存估算，不适合作为日级唯一真源。</li>
+        <li>不建议继续扩大页面数量。当前更缺的是统一权限、统一口径、统一异常闭环。</li>
+      </ul>
+    </section>
+
+    <section class="callout risk">
+      <h2>风险提醒</h2>
+      <p>域名上线后系统已经暴露在公网，服务日志里能看到外部扫描请求。当前应用层对未知路径返回 401 是好事，但管理台仍应尽快从“URL token 可访问”升级到“企微身份 + 角色权限 + 审计日志”。这件事优先级高于继续美化页面。</p>
+    </section>
+
+    <section class="section">
+      <h2>本次审视依据</h2>
+      <ul>
+        <li>生产服务：<code>daily-report.service</code> 正常运行，<code>/health</code> 返回 healthy。</li>
+        <li>域名配置：Nginx 配置 <code>jrsport.cn</code> 与 <code>www.jrsport.cn</code>，80 跳转 HTTPS，443 反代到本机 8898。</li>
+        <li>页面链路：<code>entry.html</code>、三类日报页、<code>summary.html</code>、<code>admin_config_content.html</code>、<code>salary_content.html</code>。</li>
+        <li>数据库：<code>reports.sqlite3</code> 中 reports、staff_members、monthly_salary_summary、commission_rules、attendance_manual、leave_requests、data_quality_issues 等表。</li>
+        <li>只读审视，无生产写操作；报告不包含密钥、token、手机号、薪资个人明细。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

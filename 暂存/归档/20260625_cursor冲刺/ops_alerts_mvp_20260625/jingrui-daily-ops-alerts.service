@@ -1,0 +1,11 @@
+[Unit]
+Description=Jingrui Daily Ops Alerts (missing/target/zero-new)
+After=network-online.target daily-report.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/jingrui-daily-v2
+ExecStart=/usr/bin/python3 /opt/jingrui-daily-v2/tools/ops_alerts_run.py
+StandardOutput=append:/opt/jingrui-daily-v2/logs/ops_alerts.log
+StandardError=append:/opt/jingrui-daily-v2/logs/ops_alerts.err

@@ -28,6 +28,13 @@ metadata:
 - `脚本/` — image2_tool、make_id_scans、id_scan_correct 等一次性工具
 - `Codex能力建设/` — 跨 AI 能力对比、模板、工具说明
 - `记忆备份/` — Claude / Codex memory 备份点
+- `Obsidian知识库/` — 业务长期记忆入口（摘要+索引，非原件保险柜）
+
+**Obsidian 知识库（2026-06-04 整理规约，跨 Agent 必读）：**
+- Vault：`/Volumes/Lexar2T/AI协作/Obsidian知识库/`
+- 长期记忆真源：`/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/obsidian_vault_rules.md`（Codex 镜像：`~/.codex/memories/obsidian_vault_rules.md`）
+- OB 内规约：`Obsidian知识库/AI协作/工作日志与提示词/Obsidian知识库整理规约.md`
+- **关键：** 图谱卡片显示**文件名**；文件名禁止 `-20260604` 等日期后缀；日期写 frontmatter `date:` 和索引表格
 
 **Codex 端已装的相关 skill（参考用，Claude Code 这边不一定能直接调）：**
 - `~/.codex/skills/jingrui-xiaomai-api-validation/` — Xiaomai API 验证版用法

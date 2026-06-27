@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "computer-use": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-server-computer-use"],
+      "env": {}
+    }
+  }
+}

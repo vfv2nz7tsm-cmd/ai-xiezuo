@@ -1,30 +1,52 @@
 # 问题与风险
 
-## 活跃问题
+更新时间：2026-06-27
 
-<!-- 当前未解决的 bug 或错误 -->
+## 活跃问题
 
 | 编号 | 描述 | 严重程度 | 状态 |
 |------|------|----------|------|
-| BUG-001 | 旧本地日报自动化仍写死 `/Volumes/Lexar2T/workbuddy/`，会重建已废弃顶层目录。 | 高 | 已处理 |
-| BUG-002 | Open Design 新日报提交入口当前是静态/mockup 交互：提交只写 `localStorage`，不调用生产 `/api/submit`，若直接替换生产入口会导致真实日报不到账。 | 高 | 分析中 |
-| BUG-003 | VS Code 自动更新 Claude Code 扩展后，扩展安装元数据一度指向 `.bak` 目录，导致面板报 `Unsupported platform: darwin-arm64`。 | 中 | 已处理 |
-| BUG-004 | Stitch 新三页也是静态高保真稿：依赖 CDN，无真实 `/api/submit`，多数字段缺少生产所需 `name/id`，若原样上线会导致提交不到账或字段丢失。 | 高 | 分析中 |
+| BUG-002 | Open Design 新日报提交入口是静态/mockup：提交只写 `localStorage`，不调用生产 `/api/submit`，若直接替换生产入口会导致真实日报不到账。 | 高 | 分析中 |
+| BUG-004 | Stitch 新三页是静态高保真稿：依赖 CDN，无真实 `/api/submit`，多数字段缺少生产所需 `name/id`，若原样上线会导致提交不到账或字段丢失。 | 高 | 分析中 |
 
 ## 风险记录
 
-<!-- 发现的无关问题、潜在风险，只记录不扩大处理 -->
-
 | 风险 | 影响范围 | 建议处理时机 |
 |------|----------|--------------|
-| 本机旧 WorkBuddy 记忆、脚本、技能中仍存在大量历史 `workbuddy` 路径引用。 | 后续 AI/自动化误用旧路径。 | 本次只处理会自动重建目录的任务；后续做专项路径治理。 |
-| 新设计稿新增大量过程字段（线索明细、反馈、续费风险、明日动作、员工提交监控、班级饱和度等），当前汇总页只稳定消费核心经营字段；若不扩展后端或 payload 展示，这些新增信息只能作为附加详情，不能进入聚合分析。 | 日报汇总页、校长管理视图、后续复盘能力。 | 决定新版入口上线范围前。 |
-| 花名册、工资、SecretKey、私域学员名单等源文件含手机号、工资、密钥或学员隐私；不能把明细复制进 Obsidian 长期笔记。 | 个人信息、薪资隐私、凭证安全。 | 做业务记忆抽取时仅保留源路径、字段结构和脱敏摘要；需要明细时临时读取源文件。 |
-| Stitch 稿底部导航使用 Coach / Enrollment / Operations / Archive 英文分组，且顾问/校长示例日期为 2023 年；若不改，会让一线员工误解为演示页或非鲸锐正式系统。 | 员工填报体验、上线可信度。 | 入口页面迁移到生产前。 |
+| 日报系统高风险写接口已要求企微总部 session，但管理 GET 和静态管理页仍保留 token 兼容 | 读数据和页面入口尚未完全从共享 token 迁到企微角色权限 | 总部企微登录稳定后，逐步收薪酬/配置/质量中心读接口 |
+| 薪酬考勤扣款已改为 HR 导入钉钉结果，导入质量依赖 HR 导出金额与说明 | 系统不解析钉钉原始规则，漏填或口径不一致会影响最终应发 | 2026-06 并行核算期间由 HR 用人工模板对账 |
+| 异常中心 P2 已有责任人建议和催办话术，但未接真实名册和企微自动发送 | 只能辅助人工催办，不能保证精准触达 | 接校区/教练负责人名册后再做企微一键发送 |
+| 旧 `tools/smoke_test.sh`、`/api/data-quality`、`/api/analytics`、`/api/quality/scan` 会写入 `data_quality_issues` | 误跑可能批量新增/重开异常 | 日常巡检只用 `smoke_readonly.sh` 和只读化 `quality_monitor.py` |
+| 2026-05 薪酬并行核算只有系统佣金 preview 表，缺 HR 人工提成表和 5 月目标 | 校长团队提成与教练课时费系数可信度不足 | 管恩惠补 5 月目标、HR 给人工提成表后再对账 |
+| 教练课时费真实规则为按每节课人数判定半价/全价（初中高 70/80/90，低于 8 人半价），但当前日报只有总节数、总课消、文字人数说明和无人数的班级饱和度 | 薪酬模块无法稳定自动计算逐节课时费；现有 `session_fee` 公式按总节数和消课达成系数计算，可能偏离真实工资口径 | 改造薪酬前先补结构化“每节课人数/班级/课型”字段，或用小麦点名数据做只读核对并处理人工例外 |
+| 小麦库存口径仍是估算，`xiaomai_trades` 只有 7 天窗口且课包快照停在 2026-05-20 | 不能当官方余额、扣费依据或薪酬真值 | 重导课包快照、扩 orders/trades 窗口，保持「估算/核对」文案 |
+| 第 6 步物资和考勤 SOP 已完成，业务还未实际试点或导入 | 技术准备完成≠业务闭环完成 | 等王伯阳/石曼物资试点、HR 6 月考勤扣款表后复盘 |
+| Python Playwright 1.60 自带 Chromium 1223 下载曾卡住；本机有 `chromium-1208` 缓存 | 若强依赖新 revision，默认下载仍可能慢 | 普通验证用 `脚本/browser_tools/verify_html.py` |
+| 本机旧 WorkBuddy 记忆/脚本中仍有历史 `workbuddy` 路径引用 | AI/自动化误用旧路径 | 专项路径治理（LaunchAgent 已停用） |
+| 新设计稿大量过程字段（线索明细、反馈、续费风险等）汇总页未稳定消费 | 新增信息不能进入聚合分析 | 决定新版入口上线范围前扩展后端或 payload |
+| 花名册、工资、SecretKey、学员名单等源文件含敏感信息 | 个人信息、薪资、凭证安全 | OB 只保留脱敏摘要和源路径 |
+| Stitch 稿底部导航用英文分组、示例日期 2023 年 | 员工误解为演示页 | 入口页面迁移到生产前 |
+| 历史文档中仍有 `/Volumes/Lexar2T/AI协作/` 旧真源表述 | 未来 Agent 可能误以为外置盘仍是真源 | **2026-06-27 已批量改 OB 86 篇**；余 ~10 篇为历史专记 |
+| 旧离线同步脚本 `脚本/sync_ai_memory_mirror.sh` 仍存在 | 误运行可能把桌面新记忆重新同步到 Lexar 旧目录 | 默认不主动运行；只有用户明确要求外置盘备份/同步时再使用或改造 |
+| Obsidian 离线摘要同步后只进待整理目录，不自动改索引 | 旧机制遗留；桌面真源后仍需索引维护 | 新摘要直接写桌面 `Obsidian知识库/` 并接入索引 |
+| 离线交付物先进 `AI协作/暂存/离线同步待归位` | 旧机制遗留，可能造成二次归位 | 新交付物直接写桌面 AI 工作台对应目录 |
+| DATA1 为旧 NTFS 只读盘，读取曾出现 `Device not configured` | 旧盘连接稳定性 | 再次大量读取前确认 Lexar2T 归档完整 |
+| VS Code 非 git 仓库时 Copilot workspace service 报 `No repository found` | 可能影响仓库型 agent | 打开真实 git 项目或初始化仓库 |
+| Cursor 模型受地区/网络限制 | Cursor / VS Code Agent 不可用 | 先检查 VPN/网络出口与账号状态 |
+| Homebrew 默认自动更新曾卡在清华镜像更新阶段 | 本机补工具可能长时间无输出 | 后续补包优先用 `HOMEBREW_NO_AUTO_UPDATE=1 brew install ...` |
+| Homebrew 提示 `b-nnett/codex-plusplus` tap 未信任 | 未来 Homebrew 版本可能默认忽略该 tap 的 formula/cask/command | 等确实需要该 tap 时再按最小范围 `brew trust`，不要盲目信任整个 tap |
 
 ## 已解决
 
-<!-- 已修复问题的简要记录，定期归档到 archive/ -->
-
-- 2026-05-24：已停用并备份 7 个指向旧 `workbuddy` 的本机 LaunchAgent，删除 `/Volumes/Lexar2T/workbuddy` 残留目录。
-- 2026-05-30：已通过退出 VS Code、重装 `anthropic.claude-code@2.1.158`、恢复标准扩展目录和重写扩展元数据，修复 Claude Code VS Code 面板平台 binary 识别异常。
+| 编号 | 描述 | 解决记录 |
+|------|------|----------|
+| BUG-001 | 旧本地日报自动化写死 `/Volumes/Lexar2T/workbuddy/`，会重建废弃目录 | 2026-05-24 停用 7 个 LaunchAgent，删除残留目录 |
+| BUG-003 | VS Code 更新 Claude Code 后扩展元数据指向 `.bak`，面板报 `Unsupported platform` | 2026-05-30 重装扩展并恢复标准目录 |
+| DailyReport-WorkLog-20260607 | 外置盘 `work_log.md` 直接追加被 503 拦住 | 改用 cp 到工作区副本 + patch + cp 回真源 |
+| DailyReport-SubmitP0-WorkLog-20260607 | 提报 P0 后 work_log 追加同样 503 | 同上 |
+| DailyReport-Playwright-20260607 | Playwright CLI 缺 Chrome、Chromium 下载卡住 | 安装 Google Chrome 后补跑，全页面 0 console error |
+| DailyReport-AdminConfigReadonly-20260607 | 配置中心 `applyReadonlyState is not defined` | 修复 IIFE 作用域；备份 `admin_config_readonly_scope_fix_20260607_224010` |
+| DailyReport-AuditSecurity-20260608 | 批量处理/薪酬写接口/目标锁定等安全缺口 | 生产补丁 `audit_security_20260608_081514`；写接口无总部 session 均 403 |
+| DailyReport-SubmitBackendValidation-20260608 | `/api/submit` 仅前端硬校验 | 后端加固日期/数值/已审核 409；smoke `/tmp/smoke_1780879084` |
+| Cursor-VPN-Model-20260609 | Cursor 模型不可用 | VPN 后恢复正常；遇问题先查网络 |
+| AIWorkbench-FFmpeg-X265-20260609 | `ffmpeg` 因引用 `libx265.215.dylib` 失败，视频工具链不可用 | 已 `brew reinstall x265` 修复版本链，`ffmpeg -version` 正常输出 |

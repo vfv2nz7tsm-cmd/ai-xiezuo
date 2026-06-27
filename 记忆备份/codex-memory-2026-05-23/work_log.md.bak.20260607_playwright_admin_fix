@@ -1,0 +1,1338 @@
+# Codex Work Log
+
+## 2026-06-06｜记录 Cursor 模型地区限制与 AI 工具栈切换
+
+- 日期：2026-06-06
+- 做了什么：根据用户反馈和 Cursor 支持回复，记录 Cursor Pro 在中国区只剩 Composer/Grok/Kimi 等少量模型、Claude/GPT/Gemini 等 premium models 因地区不可用的事件；将后续主工作流从 Cursor 调整为 VS Code + Codex，并整理备用 AI 工具建议。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/Cursor模型地区限制与AI工具栈切换.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - 更新 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：读取 Obsidian 规约和 AI 协作索引后写入；确认新笔记路径无重名；`AI协作索引.md` 已加入 `Cursor模型地区限制与AI工具栈切换` 链接；事件依据为用户提供的 Cursor 模型列表截图、Billing 截图和 Cursor 支持邮件回复。
+- 可回滚锚点：删除新增 OB 笔记，恢复 `AI协作索引.md` 中本次新增行和顶部工作流口径，恢复 `agent_memory/progress.md` 到上一任务状态，并移除本条 work_log 即可。
+
+## 2026-06-05 12:47:00 CST
+
+- 做了什么：根据用户希望“所有 AI 软件全部关闭后，再打开时一切都自动就位”的要求，新增 AI 工作台一键启动脚本和 Cursor 单独启动脚本。
+- 改了哪些文件 / 路径：
+  - 新增 `/Users/sardguo/Desktop/AI工作台/打开Cursor工作台.command`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/一键启动AI工作台.command`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/只打开图形AI工作台.command`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`ls -l /Users/sardguo/Desktop/AI工作台/*command` 确认所有启动脚本有执行权限；读取 `一键启动AI工作台.command`、`打开Cursor工作台.command`、`只打开图形AI工作台.command` 确认 Cursor / VS Code / Codex.app / Claude Code / Codex CLI 均指向 `/Users/sardguo/Desktop/AI工作台`。
+- 可回滚锚点：删除上述 3 个 `.command` 文件即可；不影响原有单独启动脚本和上下文同步机制。
+
+## 2026-06-05 12:45:00 CST
+
+- 做了什么：补齐 VS Code 和 Codex 桌面端的 AI 工作台入口，让用户可双击脚本打开同一个 `/Users/sardguo/Desktop/AI工作台` 项目环境。
+- 改了哪些文件 / 路径：
+  - 新增 `/Users/sardguo/Desktop/AI工作台/打开VSCode工作台.command`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/打开Codex桌面端.command`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`ls -l /Users/sardguo/Desktop/AI工作台/*command` 确认新增脚本有执行权限；读取两个 `.command` 文件确认 VS Code 指向 `AI工作台.code-workspace`，Codex.app 指向 `/Users/sardguo/Desktop/AI工作台`；读取 `AI工作台.code-workspace` 确认工作区根目录为 `.`。
+- 可回滚锚点：删除上述两个 `.command` 文件即可；不影响已配置的 Cursor、Claude Code、Codex CLI 入口。
+
+## 2026-06-05 12:42:00 CST
+
+- 做了什么：在用户已将 Cursor 指向桌面 AI 工作台后，继续配置 Claude Code / Codex 的本机快捷入口，避免用户每次手动切换目录。
+- 改了哪些文件 / 路径：
+  - 备份 `/Users/sardguo/.zshrc` 到 `/Users/sardguo/.zshrc.bak.aiwork_20260605_1240`
+  - 更新 `/Users/sardguo/.zshrc`，新增 `AI_WORKBENCH`、`aiwork`、`claude-ai`、`codex-ai`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/启动ClaudeCode.command`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/启动Codex.command`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/打开AI工作台终端.command`
+- 验证方式：`zsh -lc 'source ~/.zshrc ...; type claude-ai; type codex-ai; type aiwork'` 确认三个函数已注册；`aiwork; pwd` 确认自动进入 `/Users/sardguo/Desktop/AI工作台`；`ls -l /Users/sardguo/Desktop/AI工作台/*command` 确认三个双击脚本可执行。
+- 可回滚锚点：用 `/Users/sardguo/.zshrc.bak.aiwork_20260605_1240` 恢复 `.zshrc`，删除桌面工作台下三个 `.command` 文件即可。
+
+## 2026-06-05 12:35:00 CST
+
+- 做了什么：根据用户要求“不靠手动拖文件，要让 Agent 自动识别”，将桌面 AI 工作台升级为自动识别项目，并建立与 Lexar2T 真源的同步机制。
+- 改了哪些文件 / 路径：
+  - 新增/配置 `/Users/sardguo/Desktop/AI工作台/AGENTS.md` 符号链接，指向 `/Volumes/Lexar2T/AI协作/AGENTS.md`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/CLAUDE.md`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/.cursorrules`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/.cursor/rules/jingrui-auto-context.mdc`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/AI工作台.code-workspace`
+  - 将 `/Users/sardguo/Desktop/AI工作台/02-AI上下文包/` 中常用上下文改为指向 Lexar2T 真源的符号链接，并保留 `_离线快照/`
+  - 将 `/Users/sardguo/Desktop/AI工作台/01-当前项目/获客体系` 改为指向 `/Volumes/Lexar2T/AI协作/暂存/鲸锐获客体系` 的符号链接，并保留 `_获客体系_离线快照/`
+  - 新增 `/Users/sardguo/Desktop/AI工作台/99-同步说明/刷新离线快照.sh`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/本地AI工作台迁移方案.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`ls -la /Users/sardguo/Desktop/AI工作台` 确认根目录规则入口存在；读取 `.cursor/rules/jingrui-auto-context.mdc` 确认 Cursor 自动规则内容；`ls -l 02-AI上下文包` 确认常用上下文为符号链接；执行 `/Users/sardguo/Desktop/AI工作台/99-同步说明/刷新离线快照.sh` 成功刷新离线快照。
+- 可回滚锚点：删除桌面工作台新增的 `AGENTS.md` 链接、`CLAUDE.md`、`.cursorrules`、`.cursor/`、`AI工作台.code-workspace`、`99-同步说明/刷新离线快照.sh`，并将 `_离线快照` 中的文件复制回 `02-AI上下文包/` 即可回到纯本地快照模式；Lexar2T 真源未被移动。
+
+## 2026-06-05 12:29:00 CST
+
+- 做了什么：按已确认方案执行第一批本地 AI 工作台迁移，在桌面创建轻量工作台，复制常用上下文和当前获客体系材料，并创建 Lexar2T 关键目录快捷入口；未移动外置硬盘原文件，未复制大素材、密钥、生产源码或敏感明细。
+- 改了哪些文件 / 路径：
+  - 新建 `/Users/sardguo/Desktop/AI工作台/`
+  - 复制到 `/Users/sardguo/Desktop/AI工作台/02-AI上下文包/`：`AGENTS.md`、`USER.md`、`cursor-business-context.md`、`agent_memory_context.md`、`agent_memory_progress.md`、`agent_memory_bugs.md`
+  - 复制 `/Volumes/Lexar2T/AI协作/暂存/鲸锐获客体系/` 到 `/Users/sardguo/Desktop/AI工作台/01-当前项目/获客体系/`
+  - 新建快捷入口：`/Users/sardguo/Desktop/AI工作台/00-每日入口/鲸锐体育资料库`、`AI协作真源`、`Obsidian知识库`
+  - 新增本机说明和模板：`AI使用说明.md`、`常用路径索引.md`、`今日任务看板.md`、`交付物检查清单.md`、`日报排查提示词.md`、`营销方案模板.md`、`99-同步说明/README.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/本地AI工作台迁移方案.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`du -sh /Users/sardguo/Desktop/AI工作台` 显示约 152K；`find /Users/sardguo/Desktop/AI工作台 -maxdepth 2 -print` 确认目录和文件落位；`sed -n` 读取 `AI使用说明.md` 确认内容正常；`ls -l` 确认 3 个 Lexar2T 快捷入口为符号链接。
+- 可回滚锚点：删除 `/Users/sardguo/Desktop/AI工作台/` 即可撤销本机工作台；外置硬盘原文件未移动、不受影响。
+
+## 2026-06-05 12:20:36 CST
+
+- 做了什么：根据用户“常用文件放本机、外置硬盘保留素材和历史内容”的想法，制定本地 AI 工作台迁移方案，明确本机 / Lexar2T / 生产服务器三层边界；本次只出方案，未复制或移动文件。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/本地AI工作台迁移方案_20260605.html`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/本地AI工作台迁移方案.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：确认 HTML 成品生成并用 `open` 打开；确认 Obsidian 摘要已接入 `AI协作索引.md`；确认 `agent_memory/progress.md` 已记录方案结论。
+- 可回滚锚点：删除新增 HTML 和 Obsidian 摘要，恢复 `AI协作索引.md`、`agent_memory/progress.md`、本日志中本次新增记录即可；无业务资料原文件改动。
+
+## 2026-06-05 12:12:57 CST
+
+- 做了什么：按用户要求对 `/Volumes/Lexar2T/AI协作/` 做只读目录整理体检，盘点一级目录体积、文件类型、缓存/虚拟环境/暂存副本/Git 对象等可清理候选；未删除、未移动任何文件。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/AI协作目录整理体检_20260605.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：执行 `du -hd 1 .` 确认总量约 203M；执行 `du -hd 2 脚本`、`du -hd 2 暂存`、`git count-objects -vH`、`rg --files` 系列命令识别体积与垃圾文件；已用 `open` 打开 HTML 报告。
+- 可回滚锚点：删除新增 HTML 报告，并从本日志和 `agent_memory/progress.md` 移除本次体检记录即可；本次没有改动业务原文件。
+
+## 2026-05-25 09:32:06 CST
+
+- 做了什么：按用户“你来做吧”要求，为 Obsidian 业务记忆库新增两个核心入口：`权威资料清单` 和 `鲸锐体育常用问答入口`。前者规定 AI 查询业务资料时优先读哪份，后者把高频问题直接链接到已确认/已导入资料。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/鲸锐体育常用问答入口.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：读取两份新增 Markdown，确认包含人员花名册、价格体系、三周年活动、课程教案、学习资料、日报系统等入口；确认首页和业务记忆总索引已加入链接。
+- 可回滚锚点：删除上述两个新增文件，并恢复首页和业务记忆总索引中新增的两条链接。无原始业务文件改动。
+
+## 2026-05-25 09:27:00 CST
+
+- 做了什么：按用户修正后的范围，只将学习资料中的 3 份指定 HTML 成品同步到 Obsidian：鲸锐体育 AI 增长操作系统、鲸锐体育短视频操作动作清单及运营策略、鲸锐体育集团汇报-成交型内容营销落地方案。未导入其他 PDF 课件。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/学习资料索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/鲸锐体育AI增长操作系统.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/鲸锐体育短视频操作动作清单及运营策略.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/鲸锐体育集团汇报-成交型内容营销落地方案.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`rg --files /Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料` 确认 4 个文件落位；`wc -l` 统计 3 篇学习资料笔记加索引共 909 行；读取 `学习资料索引.md` 确认 3 份来源路径、更新时间和链接均存在。
+- 可回滚锚点：无原始学习资料改动。若需撤销，删除 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/`，并恢复首页、业务记忆总索引、资料确认工作台中新增的学习资料链接。
+
+## 2026-05-25 09:13:14 CST
+
+- 做了什么：按用户要求将 `/Volumes/Lexar2T/鲸锐体育/数据/教案整理/` 文件夹内容导入 Obsidian。共导入 9 份资料：2 个 Markdown 直接导入，7 个 docx 通过 `textutil` 转为可搜索文本后写入笔记；创建课程教案索引，并接入首页、业务记忆总索引、经营规则索引和资料确认工作台。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/课程教案索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/完整教案体系.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/标准化教案体系.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育标准化教案体系.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育教案执行检查表模板.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育教学日志模板.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育学生技能考核表模板.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育家长沟通模板手册.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育校区运营报表模板.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/鲸锐体育课程销售话术手册.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/经营规则/经营规则索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`rg --files /Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案` 确认 10 个文件（含索引）落位；`wc -l` 统计课程教案笔记共 973 行；读取 `课程教案索引.md` 确认 9 个源文件均有来源路径和链接。
+- 可回滚锚点：无原始教案文件改动。若需撤销，删除 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/课程教案/`，并恢复首页、业务记忆总索引、经营规则索引、资料确认工作台中新增的课程教案链接。
+
+## 2026-05-25 09:07:31 CST
+
+- 做了什么：根据用户补充说明，花名册此前人数不一致是因为已删除一名离职员工；另确认中海环宇校区赵虹瑶已离职。已从 Obsidian 当前有效花名册中移除赵虹瑶，重新按校区排列，并重算人数统计。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/鲸锐体育人员花名册-已确认最新版.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员花名册索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+- 验证方式：重新读取源 Excel 后在 Obsidian 导出时过滤 `赵虹瑶`；`rg -n '赵虹瑶|当前有效人数|中海环宇校区|正式：|试用：'` 确认笔记标注“赵虹瑶已移除”，当前有效人数 44 人，正式 30 人，试用 14 人，中海环宇校区 5 人。
+- 可回滚锚点：无原始 Excel 改动。若需恢复赵虹瑶，可从源 Excel 重新导入或手动恢复该行。
+
+## 2026-05-25 09:04:10 CST
+
+- 做了什么：按用户确认，将最新版人员花名册完整导入 Obsidian；将用户提供的价格体系公告和 3 周年校庆活动方案导入为业务记忆笔记；同步更新 Obsidian 总索引、分类索引和资料确认工作台。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/鲸锐体育人员花名册-已确认最新版.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/价格体系/课程与价格体系双升级公告-20260425执行.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/3周年校庆活动方案-20260506-0630.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员花名册索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/价格体系/价格体系索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/政策与活动索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+- 验证方式：用 `openpyxl` 读取 `/Volumes/Lexar2T/鲸锐体育/数据/HR/鲸锐体育人员花名册-排版版.xlsx` 并导出 45 条可读取人员明细；用 HTML 文本抽取方式读取 `/Volumes/Lexar2T/鲸锐体育/数据/宣传/鲸锐体育_价格调整群公告_20260412.html` 和 `/Volumes/Lexar2T/鲸锐体育/数据/宣传/鲸锐体育_3周年校庆活动方案_20260412.html`；`rg --files` 和 `wc -l` 确认新笔记已落位。
+- 可回滚锚点：无原始业务文件改动。若需撤销，删除上述 3 个新增 Obsidian 笔记，并恢复相关索引文件上一版。注意：花名册源表底部汇总写 46 人/试用 16 人，但可读取明细为 45 人/试用 15 人，序号缺 11；已在 Obsidian 和 bugs.md 标注复核提示。
+
+## 2026-05-25 08:53:29 CST
+
+- 做了什么：按用户要求安装 Excel 解析库。Homebrew Python 因 PEP 668 拦截用户级 pip 安装，因此创建专用虚拟环境并安装 `openpyxl 3.1.5`；新增一个可复用的 Excel 结构预览脚本，后续用于把价格、政策、花名册等表格抽取进 Obsidian 业务记忆。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/脚本/excel_tools/.venv/`
+  - 新增 `/Volumes/Lexar2T/AI协作/脚本/excel_tools/inspect_excel.py`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`/Volumes/Lexar2T/AI协作/脚本/excel_tools/.venv/bin/python -c "import openpyxl; print(openpyxl.__version__)"` 输出 `3.1.5`；使用该环境读取 `鲸锐体育2025年定价体系终稿.xlsx`、`鲸锐体育人员花名册-排版版.xlsx`、`2026-鲸锐体育-校长薪酬方案（定稿）.xlsx`，成功输出工作表和前几行内容。
+- 可回滚锚点：如需撤销，删除 `/Volumes/Lexar2T/AI协作/脚本/excel_tools/.venv/` 和 `/Volumes/Lexar2T/AI协作/脚本/excel_tools/inspect_excel.py`。未改动任何业务原始 Excel。
+
+## 2026-05-25 08:50:05 CST
+
+- 做了什么：根据用户“迫切需要 Obsidian 记住政策、价格、人员花名册”等诉求，使用 file-organizer 与 workbuddy-local-data-ai 思路做第一阶段只读盘点；不移动、不删除原文件，只把价格体系、人员花名册、薪酬绩效、政策与活动的权威候选源整理进 Obsidian，并标注敏感信息处理规则。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/价格体系/价格体系索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员花名册索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/薪酬绩效/薪酬绩效索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/政策与活动索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+- 验证方式：`rg --files /Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育` 确认新增索引文件已落位；只读解析关键 `.xlsx` 的工作表名，确认价格体系、花名册、薪酬方案、沉默学员名单等源文件结构；只读读取营销政策 HTML 标题与关键词，抽出 5 月政策片段。
+- 可回滚锚点：无原始业务文件改动。若需撤销本次 Obsidian 索引，可删除上述 5 个新增索引文件，并恢复 `首页.md` 里新增的业务记忆入口；`agent_memory` 可手动恢复上一版。
+
+## 2026-05-25 08:38:03 CST
+
+- 做了什么：按用户要求安装 Obsidian，并在 Lexar2T AI 协作区初始化一个轻量 Obsidian 知识库，用于沉淀鲸锐体育经营规则、日报系统、活动复盘、会议决策和 AI 协作上下文。
+- 改了哪些文件 / 路径：
+  - 安装 `/Applications/Obsidian.app`
+  - 创建命令行链接 `/opt/homebrew/bin/obsidian`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/经营规则/经营规则索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/活动复盘/活动复盘索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/会议与决策/会议与决策索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/.obsidian/{app.json,appearance.json,core-plugins.json}`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`brew install --cask obsidian` 在跳过自动更新后成功安装 Obsidian 1.12.7；`ls -la /Applications/Obsidian.app /opt/homebrew/bin/obsidian` 确认应用和 CLI 链接存在；`rg --files /Volumes/Lexar2T/AI协作/Obsidian知识库` 确认首页和索引文件已落位；执行 `open -a Obsidian /Volumes/Lexar2T/AI协作/Obsidian知识库` 打开应用。
+- 可回滚锚点：如需卸载应用可执行 `brew uninstall --cask obsidian`；如需删除知识库可删除 `/Volumes/Lexar2T/AI协作/Obsidian知识库/`。本次未移动现有业务文件、未安装第三方插件、未配置 Obsidian Sync。
+
+## 2026-05-25 07:57:30 CST
+
+- 做了什么：按用户要求，对比 Open Design 设计/改版后的日报提交页与当前生产提报页；只读确认生产三端页面实际已上线的能力，梳理当前仍值得增加和完善的方向，并生成浏览器可打开的 HTML 对比建议草稿。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/日报提交页对比_20260525/日报提交页对比建议.html`
+- 验证方式：只读执行 `ssh root@81.70.174.77 'systemctl status daily-report --no-pager -l | sed -n "1,60p"'`，确认 `daily-report.service` active running；执行 `curl http://127.0.0.1:8898/health` 返回 `{"success": true, "status": "healthy", "version": "v2"}`；grep 生产 `principal_feishu.html`、`coach_feishu.html`、`consult_feishu.html` 确认 `draftBar`、`confirmModal`、`tomorrowActionsList`、`focusStudentsList`、`objectionsGrid`、`/api/submit` 等关键能力存在。
+- 可回滚锚点：无生产改动。若需撤销本次本地草稿，删除 `/Volumes/Lexar2T/AI协作/暂存/日报提交页对比_20260525/`；若需撤销记忆状态，手动恢复 `agent_memory/progress.md` 上一版内容。
+
+## 2026-05-23 - 清理云端 openclaw PM2 残留
+
+- 做了什么：只读确认 `81.70.174.77` 上 `openclaw` 命令已不存在，但 PM2 仍保留 stopped 状态的 `openclaw` 进程项；删除该 PM2 残留项并强制保存当前 PM2 dump，避免开机恢复旧配置。
+- 改了哪些文件 / 路径：远端 `/root/.pm2/dump.pm2` 已更新；远端备份 `/root/.pm2/dump.pm2.bak.remove-openclaw-20260523` 已创建；未改动 `/opt/jingrui-daily-v2`。
+- 验证方式：`pm2 list` 不再出现 `openclaw`；`grep -i openclaw /root/.pm2/dump.pm2` 无输出；`ps aux` 无 `openclaw` 进程；`ss -ltnp` 未见 `openclaw` 端口；`daily-report.service` 仍 active running，`curl http://127.0.0.1:8898/health` 返回 healthy。
+- 可回滚锚点：如需恢复旧 PM2 dump，可在远端执行 `cp /root/.pm2/dump.pm2.bak.remove-openclaw-20260523 /root/.pm2/dump.pm2 && pm2 resurrect`。
+
+## 2026-05-23 - 修正 Codex 记忆目录写入规则
+
+- 做了什么：根据用户纠正，将 Lexar2T/Jingrui 相关 Codex 工作日志位置修正为外置硬盘 `AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`，不再写回本机 `~/.codex/memories/work_log.md`。
+- 改了哪些文件 / 路径：更新 `/Volumes/Lexar2T/AI协作/AGENTS.md`；新增本日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：确认 `AGENTS.md` 第 6 节和第 8 节均指向外置硬盘记忆备份路径。
+- 可回滚锚点：如需回滚，恢复 `/Volumes/Lexar2T/AI协作/AGENTS.md` 修改前内容，并删除 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/`。
+
+## 2026-05-23 - Codex 本机长期记忆外置备份
+
+- 做了什么：确认 `/Users/sardguo/.codex/memories/MEMORY.md` 和 `/Users/sardguo/.codex/memories/memory_summary.md` 不应从本机移动；它们是 Codex 当前可读的工作副本。按新规约将两者同步备份到 Lexar2T 的 AI 协作记忆备份目录。
+- 改了哪些文件 / 路径：复制更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/MEMORY.md` 和 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/memory_summary.md`；追加本日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：`ls -lh` 确认外置备份目录存在 `MEMORY.md`、`memory_summary.md`、`work_log.md`，且 `memory_summary.md` 大小约 15K。
+- 可回滚锚点：如需撤销本次备份，可删除外置备份目录中的 `MEMORY.md` 与 `memory_summary.md`；不要删除本机 `/Users/sardguo/.codex/memories/` 下的工作副本。
+
+## 2026-05-23 - 建立 Codex 项目对话索引
+
+- 做了什么：落实 VS Code / API 模式下的项目化对话整理方案，新增项目对话摘要目录，并建立可浏览器直接打开的 HTML 索引页，作为 Codex app 稳定前的文件系统版项目工作台。
+- 改了哪些文件 / 路径：新增 `/Volumes/Lexar2T/AI协作/暂存/项目对话摘要/README.md`、`鲸锐日报系统-对话摘要.md`、`小麦API-对话摘要.md`、`目录治理-对话摘要.md`、`营销活动-对话摘要.md`、`薪酬绩效-对话摘要.md`、`AI协作规则-对话摘要.md`；新增 `/Volumes/Lexar2T/AI协作/Codex能力建设/2026-05/Codex项目对话索引.html`；追加本日志。
+- 验证方式：`rg --files 暂存/项目对话摘要 Codex能力建设/2026-05` 确认文件已落位；人工检查 HTML 相对链接从 `Codex能力建设/2026-05/` 指向 `../../暂存/项目对话摘要/` 正确。
+- 可回滚锚点：如需撤销，可删除 `/Volumes/Lexar2T/AI协作/暂存/项目对话摘要/` 和 `/Volumes/Lexar2T/AI协作/Codex能力建设/2026-05/Codex项目对话索引.html`，并保留本日志作为历史记录。
+
+## 2026-05-23 - 安装 frontend-slides Skill
+
+- 做了什么：按用户要求安装 `frontend-slides` Codex skill，用于生成动画丰富的单文件 HTML 演示文稿、PPTX 转网页演示、PDF 导出等。
+- 改了哪些文件 / 路径：新增 `/Users/sardguo/.codex/skills/frontend-slides/`；其中包含 `SKILL.md`、`STYLE_PRESETS.md`、`viewport-base.css`、`html-template.md`、`animation-patterns.md` 和 `scripts/`；追加本日志。
+- 验证方式：安装器返回 `Installed frontend-slides to /Users/sardguo/.codex/skills/frontend-slides`；`sed -n '1,220p' /Users/sardguo/.codex/skills/frontend-slides/SKILL.md` 可正常读取；`rg --files /Users/sardguo/.codex/skills/frontend-slides` 确认模板和脚本文件存在。
+- 可回滚锚点：如需撤销，可删除 `/Users/sardguo/.codex/skills/frontend-slides/`；之后重启 Codex 让技能列表刷新。
+
+## 2026-05-23 18:02:32 CST
+
+- 做了什么：基于 3 份得到新商学 AI 课程 PDF，为鲸锐体育生成“AI 增长操作系统”杂志风横向翻页 HTML PPT；补装隔离 PDF 解析环境，下载本地 Tesseract 简体中文语言包，对图片型 PDF 做 OCR 抽样；根据用户反馈修正草率命名，将交付物改为清晰中文项目名、中文 HTML 成品名和“素材”目录。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/ppt/鲸锐体育AI增长操作系统-杂志版.html`
+  - `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/ppt/素材/03-leo-sports-ai.png`
+  - `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/ppt/素材/04-jingqiu-marketing.png`
+  - `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/ppt/素材/06-miao-ai-series.png`
+  - `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/打开说明.md`
+  - `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/.venv/`
+  - `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/extract_pdf_text.py`
+  - `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/ocr_pdf_sample.py`
+  - `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/tessdata/chi_sim.traineddata`
+  - `/Volumes/Lexar2T/AI协作/暂存/鲸锐体育AI学习杂志PPT/`
+- 验证方式：运行 `extract_pdf_text.py` 确认 PDF 为图片型课件；运行 `ocr_pdf_sample.py` 对 3 份 PDF 共 54 个采样页做 OCR；用 Node 检查 HTML 中 slide 数为 11、3 个素材引用均存在；grep 确认 `[必填]` 与 `SLIDES_HERE` 占位符已清空；检查主题节奏无连续 3 页同主题。
+- 可回滚锚点：无生产系统改动。若需撤销本次交付物，可删除 `/Volumes/Lexar2T/鲸锐体育/学习资料/鲸锐体育AI增长操作系统-杂志PPT-2026-05-23/`；若需撤销工具环境，可删除 `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/.venv/` 与 `/Volumes/Lexar2T/AI协作/脚本/pdf_tools/tessdata/chi_sim.traineddata`。
+
+## 2026-05-24 09:56:13 CST
+
+- 做了什么：按用户提供的 Tate Agents.md 配置方案，将 Tate 风格工作流配置为 Codex 用户级 `AGENTS.md`；保留原有 Lexar2T / 鲸锐全局规则；新增 `agent_memory` 三个用户级模板文件。
+- 改了哪些文件 / 路径：
+  - `/Users/sardguo/.codex/AGENTS.md`
+  - `/Users/sardguo/.codex/templates/agent_memory/context.md`
+  - `/Users/sardguo/.codex/templates/agent_memory/progress.md`
+  - `/Users/sardguo/.codex/templates/agent_memory/bugs.md`
+- 验证方式：读取 `/Users/sardguo/.codex/AGENTS.md` 确认 Tate 规则与 Lexar2T 规则均存在；读取三个模板文件确认模板已创建。
+- 可回滚锚点：如需撤销，可用编辑器恢复 `/Users/sardguo/.codex/AGENTS.md` 为原先仅含 Lexar2T 指针的版本，并删除 `/Users/sardguo/.codex/templates/agent_memory/`。
+
+## 2026-05-24 11:32:30 CST
+
+- 做了什么：停用旧本地日报/WorkBuddy 自动化，清理重新出现的 `/Volumes/Lexar2T/workbuddy/` 残留目录；补齐并更新项目级 `agent_memory`。
+- 改了哪些文件 / 路径：
+  - 创建/更新 `/Volumes/Lexar2T/AI协作/agent_memory/{context.md,progress.md,bugs.md,archive/}`
+  - 备份旧 LaunchAgent 到 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/disabled-launchagents-2026-05-24/`
+  - 备份残留 workbuddy 内容到 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/workbuddy-residue-2026-05-24/`
+  - 从 `~/Library/LaunchAgents/` 移走并禁用：`com.jingui.daily-report.plist`、`com.jingrui.daily-report-catchup.plist`、`com.jingrui.workbuddy-update.plist`、`com.jingrui.xiaomai-fetch.plist`、`com.jingrui.daily-aggregate.plist`、`com.jingrui.monthly-report.plist`、`com.jingrui.daily-healthcheck.plist`
+  - 删除 `/Volumes/Lexar2T/workbuddy/`
+- 验证方式：`test ! -e /Volumes/Lexar2T/workbuddy` 返回 `workbuddy removed`；`rg '/Volumes/Lexar2T/workbuddy' ~/Library/LaunchAgents` 返回无旧引用；`launchctl list` 未加载相关 label；云端 `curl http://127.0.0.1:8898/health` 返回 healthy。
+- 可回滚锚点：如需恢复某个本地定时任务，将对应 `.plist.disabled` 从 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/disabled-launchagents-2026-05-24/` 复制回 `~/Library/LaunchAgents/` 并执行 `launchctl bootstrap gui/501 <plist>`；如需查看被删残留，使用 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/workbuddy-residue-2026-05-24/`。
+
+## 2026-05-24 17:07:41 CST
+
+- 做了什么：按用户要求安装/补齐 video spec builder 能力；官方 curated skills 无同名项，第三方 `skills.sh` 安装源因 GitHub 认证失败不可直装，因此按 Codex skill 结构本地创建 `video-spec-builder`，用于把视频创意、脚本、营销目标或素材整理成可执行的视频制作规格。
+- 改了哪些文件 / 路径：
+  - `/Users/sardguo/.codex/skills/video-spec-builder/SKILL.md`
+  - `/Users/sardguo/.codex/skills/video-spec-builder/agents/openai.yaml`
+- 验证方式：读取 `SKILL.md` 和 `agents/openai.yaml` 确认 frontmatter、触发描述、工作流和 UI 元数据存在；`ls -la /Users/sardguo/.codex/skills/video-spec-builder` 确认目录与文件已落位。
+- 可回滚锚点：如需撤销，可删除 `/Users/sardguo/.codex/skills/video-spec-builder/`；之后重启 Codex 让技能列表刷新。
+
+## 2026-05-25 - Obsidian 文件清理审计表
+
+- 做了什么：按用户要求在 Obsidian 知识库中新增“文件清理审计表”，把已同步到 Obsidian 的花名册、价格体系、三周年活动、课程教案和 3 份学习资料登记为可追踪审计项，并标明原件处理建议。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：读取 `文件清理审计表.md` 确认 7 个已同步项目均登记；用 `rg '文件清理审计表'` 确认首页、业务记忆总索引和权威资料清单均已接入入口。
+- 可回滚锚点：如需撤销，可删除 `Obsidian知识库/鲸锐体育/文件清理审计表.md`，并移除首页、业务记忆总索引、权威资料清单中对应的 Obsidian 链接。
+
+## 2026-05-25 - Obsidian 日报系统与 AI 协作上下文整理
+
+- 做了什么：按用户要求，把鲸锐日报系统从员工提报到老板总控台、历史导出、生产边界、字段口径、近期 ClaudeCode 改版记录、待办风险，以及 AGENTS/Codex/Claude 记忆中的稳定业务上下文整理进 Obsidian。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统总控台与使用说明.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统生产边界与操作规程.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统改版记录-20260524-20260525.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统字段与数据口径.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统待办与风险.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作与业务上下文总览.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`rg` 检查新 Obsidian 笔记未包含明文日报 token、Webhook 或常见密钥串；`rg` 确认日报系统索引、首页、业务总索引、权威资料清单和 AI 协作索引均已接入；`wc -l` 确认新增/更新日报系统与 AI 协作笔记共 618 行。
+- 可回滚锚点：如需撤销，可删除新增的 5 篇日报系统细分笔记和 `AI协作与业务上下文总览.md`，恢复 `日报系统索引.md`、首页、业务总索引、权威资料清单、文件清理审计表和 AI 协作索引的上一版链接。
+
+## 2026-05-25 - Obsidian 人员汇报关系与岗位职责草案
+
+- 做了什么：根据已确认最新版花名册、日报系统角色字段和当前校区运营逻辑，整理人员汇报关系、校区负责人速查和岗位职责草案，写入 Obsidian；明确区分花名册事实和待用户确认的职责推导。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员汇报关系与负责人速查.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/岗位职责草案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员花名册索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：读取两篇新增 Obsidian 笔记确认包含校区负责人速查、各校区团队结构、岗位职责草案和待确认口径；用 `rg` 确认人员花名册索引、业务记忆总索引、文件清理审计表均已接入。
+- 可回滚锚点：如需撤销，可删除新增的两篇人员相关笔记，并移除人员花名册索引、业务记忆总索引、文件清理审计表中对应链接。
+
+## 2026-05-25 - OB 知识库 8 类资料采集表
+
+- 做了什么：按用户要求，把“最值得继续放进 Obsidian 的 8 类资料”做成可发给各校区填写的 Excel 采集表，并配套 HTML 填写说明；同时在 Obsidian 建立采集表入口。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/鲸锐体育_OB知识库资料采集表_8类_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/鲸锐体育_OB知识库资料采集表_填写说明.html`
+  - `/Volumes/Lexar2T/AI协作/脚本/excel_tools/create_ob_collection_forms.py`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料采集表/OB知识库资料采集表-8类.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 openpyxl 读取工作簿，确认共有 9 个 sheet（填写说明 + 8 类采集表），各 sheet 表头和行列数正常；`ls -lh` 确认 Excel 与 HTML 已落到业务文档目录；`rg` 确认 Obsidian 资料确认工作台、业务总索引、文件清理审计表均已接入。
+- 可回滚锚点：如需撤销，可删除 `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/`、脚本 `create_ob_collection_forms.py` 和 Obsidian 中新增的采集表入口，并移除相关索引链接。
+
+## 2026-05-25 - OB 资料采集表拆分为独立 Excel
+
+- 做了什么：按用户要求，将原 8 个 sheet 的总工作簿拆成 8 个独立 Excel 文件，便于把不同内容分发给不同负责人填写；更新填写说明和 Obsidian 入口。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_01当前执行政策_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_02薪酬绩效规则_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_03私域名单索引_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_04日报系统运营手册_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_05校区经营档案_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_06人员职责汇报_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_07营销SOP_20260525.xlsx`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/单独表格/鲸锐体育_OB资料采集_08复盘库_20260525.xlsx`
+  - `/Volumes/Lexar2T/AI协作/脚本/excel_tools/create_ob_collection_forms.py`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料采集表/OB知识库资料采集表-8类.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料确认工作台.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`ls -lh` 确认 `单独表格/` 下 8 个 Excel 已生成；用 openpyxl 逐个读取，确认每个文件包含 `填写说明` 和对应单一采集表两个 sheet；`rg` 确认 Obsidian 入口已更新为单独表格目录。
+- 可回滚锚点：如需撤销拆分，只删除 `单独表格/` 目录，并把 Obsidian 采集表入口恢复为仅引用总工作簿。
+
+## 2026-05-25 - 跨 AI 协作用个人使用画像
+
+- 做了什么：按用户确认，以 ClaudeCode 版个人画像为主，合并 Codex 侧补充建议和近期 Obsidian / 资料采集项目，生成跨 AI 协作统一个人使用画像 Markdown 源文件与 HTML 浏览版。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.md`
+  - `/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.html`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`ls -lh` 确认 Markdown 和 HTML 已生成；`rg` 确认 Obsidian AI 协作索引已接入；`rg` 检查未包含常见真实密钥串或日报明文 token，仅保留“不要输出 API key/webhook/token”的规则描述；`wc -l` 确认 Markdown 175 行、HTML 41 行。
+- 可回滚锚点：如需撤销，可删除 `/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/`，并移除 Obsidian AI 协作索引中的两条路径。
+
+## 2026-05-25 - 个人使用画像同步到 Obsidian
+
+- 做了什么：按用户追问，将跨 AI 协作用个人使用画像同步进 Obsidian 知识库，并接入首页、业务记忆总索引、AI 协作索引和文件清理审计表。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/个人使用画像-郭仲奇-跨AI协作版.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`wc -l` 确认 Obsidian 画像文件 175 行；`rg '个人使用画像'` 确认首页、业务总索引、AI 协作索引、文件清理审计表均已接入；`rg` 检查未包含常见真实密钥串或日报明文 token，仅保留“不要输出 API key/webhook/token”的规则描述。
+- 可回滚锚点：如需撤销，可删除 Obsidian 中的 `个人使用画像-郭仲奇-跨AI协作版.md`，并移除首页、业务总索引、AI 协作索引、文件清理审计表中的对应链接。
+
+## 2026-05-25 - 合并 WorkBuddy 旧画像补充
+
+- 做了什么：按用户要求，将 WorkBuddy 旧画像中仍有价值的居然之家、个人沟通特点、健身兴趣、教学主管薪酬改革、3 周年营销、全自动工资表、企业微信私域迁移、设计/文案/数据偏好等信息筛选合并进跨 AI 使用画像；同时明确旧日报 token、旧路径、旧巡检方式和投资仓位等不作为通用画像内容。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.md`
+  - `/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.html`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/个人使用画像-郭仲奇-跨AI协作版.md`
+- 验证方式：`cmp` 确认 Codex能力建设中的 Markdown 源文件与 Obsidian 版本一致；`rg` 检查未写入日报明文 token、投资仓位、身高体重等不适合通用画像的信息，仅保留“不要输出 API key/webhook/token”的规则描述；`wc -l` 确认 Markdown/Obsidian 画像均为 219 行，HTML 42 行。
+- 可回滚锚点：如需撤销本次补充，可恢复上述三份文件到上一版，或删除“历史 WorkBuddy 记忆补充”小节及新增的居然之家、工资表、私域迁移、风格偏好相关条目。
+
+## 2026-05-25 - 安装 obsidian-cli Codex skill
+
+- 做了什么：按用户要求安装 Obsidian CEO Kepano 的 `obsidian-cli` Codex skill，用于后续通过 Obsidian CLI 与正在运行的 Obsidian vault 交互。
+- 改了哪些文件 / 路径：
+  - `/Users/sardguo/.codex/skills/obsidian-cli/SKILL.md`
+- 验证方式：通过 skill-installer 从 GitHub `kepano/obsidian-skills` 的 `skills/obsidian-cli` 路径安装成功；读取 `SKILL.md` 确认包含 `obsidian read/create/search/append/property/tasks/backlinks` 等命令说明；`rg --files` 确认 skill 文件已落位。
+- 可回滚锚点：如需撤销，可删除 `/Users/sardguo/.codex/skills/obsidian-cli/`；之后重启 Codex 让技能列表刷新。
+
+## 2026-05-25 - OB 校区经营档案回收整理
+
+- 做了什么：按用户提供的 8 份校区回收 Excel，整理“05校区经营档案”；过滤回收表中残留的十二小模板示例行和填写提醒行，生成 8 个校区的 Obsidian 档案、校区经营档案索引和汇总 Excel，并接入首页、业务记忆总索引、经营规则索引、资料采集表、权威资料清单和文件清理审计表。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/脚本/excel_tools/import_campus_profiles_to_ob.py`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/校区经营档案索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/一中校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/二中校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/阅海校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/实验二小校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/湖畔校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/十二小校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/吴忠校区经营档案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/中海环宇校区经营档案.md`
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/整理结果/05校区经营档案/鲸锐体育_校区经营档案汇总_20260525.xlsx`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料采集表/OB知识库资料采集表-8类.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/经营规则/经营规则索引.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：运行导入脚本输出 `rows=8 ignored=3`；用 openpyxl 读取汇总表确认 8 行、16 列，校区为一中、二中、阅海、实验二小、湖畔、十二小、吴忠、中海环宇；读取 Obsidian 索引确认 8 个档案链接存在且只记录 3 行真正模板示例行；用 `rg 校区经营档案` 确认首页、业务总索引、资料采集表、文件清理审计表、权威资料清单、经营规则索引均已接入。
+- 可回滚锚点：如需撤销，可删除 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/校区经营档案/` 和汇总 Excel，并移除上述索引/审计页中的“校区经营档案”链接；原始回收 Excel 已保留在 Downloads 和业务回收文件目录，不受影响。
+
+## 2026-05-25 - OB 当前执行政策回收整理
+
+- 做了什么：按用户提供的 `01当前执行政策` 回收 Excel，整理校庆优惠、特殊课包和转介绍政策；将下载目录源表归档到资料收集回收目录，并生成 Obsidian 当前执行政策回收版笔记，接入政策与活动索引、资料采集表、业务记忆总索引、权威资料清单和文件清理审计表。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/回收文件/01当前执行政策/鲸锐体育_OB资料采集_01当前执行政策_20260525.xlsx`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/当前执行政策回收版-20260525.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/政策与活动索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料采集表/OB知识库资料采集表-8类.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用标准库解析 xlsx 内部 XML，确认有效政策记录 17 条；将 Excel 日期序列 46162/46173/46174/46203 转为 2026-05-20/2026-05-31/2026-06-01/2026-06-30；`rg` 检查当前执行政策笔记、索引、资料采集表、权威资料清单、审计表和进度文件均已接入。
+- 可回滚锚点：如需撤销，可删除 `当前执行政策回收版-20260525.md` 和回收目录下归档 Excel，并移除上述索引/审计页中的“当前执行政策”相关行；Downloads 原始文件不受影响。
+
+## 2026-05-25 - 修复 Excel 检查脚本 openpyxl 环境兼容
+
+- 做了什么：排查 `openpyxl` 在当前环境不可用的原因，并修复 `inspect_excel.py`。当前 `python3` 指向 Homebrew Python 3.14，但 `openpyxl` 已安装在 Python 3.13 和 3.9 环境；Homebrew Python 3.14 受 PEP 668 外部管理限制，不能直接 `pip --user` 安装。本次改为脚本自动检测缺包并切换到已安装 `openpyxl` 的 `python3.13` 等解释器重跑。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/脚本/excel_tools/inspect_excel.py`
+  - `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`python3 脚本/excel_tools/inspect_excel.py /Users/sardguo/Downloads/鲸锐体育_OB资料采集_01当前执行政策_20260525.xlsx --rows 8 --cols 6` 已成功读取 workbook、sheet 名和前 8 行；`python3.13 -c "import openpyxl"` 确认可用版本为 3.1.5。
+- 可回滚锚点：如需撤销，可将 `inspect_excel.py` 恢复为直接 `from openpyxl import load_workbook` 的旧实现；不会影响已归档 Excel 和 Obsidian 笔记。
+
+## 2026-05-25 - 固化普通工程问题先自修再汇报规则
+
+- 做了什么：按用户纠正，补充协作风格规则：遇到缺包、服务未启动、文件未找到、命令失败、环境不匹配等普通工程问题，第一时间自行排查并修复，不把失败状态直接作为结论汇报；仅在生产写操作、破坏性操作、凭证、真实业务风险或必须用户授权的权限时先停下来确认。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/AGENTS.md`
+  - `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`rg` 检查 `AGENTS.md` 的协作风格章节已新增“普通工程问题先自行排查并修复”的规则。
+- 可回滚锚点：如需撤销，可删除 `AGENTS.md` 协作风格章节中本次新增的两条规则。
+
+## 2026-05-26 安装 NANO AI Codex Skill
+
+- 日期：2026-05-26
+- 做了什么：按用户提供的下载地址 `https://mcp.nanoai.cn/mcp/skill/download` 下载并安装 NANO AI 图像助手 skill 到 Codex 本机 skills 目录。
+- 改了哪些文件 / 路径：新增 `/Users/sardguo/.codex/skills/nano-cn-ai/`，包含 `SKILL.md`、`install.sh`、`install.bat`；临时下载与解包文件位于 `/Volumes/Lexar2T/AI协作/暂存/nano-skill-install/`。
+- 验证方式：`curl -I` 确认下载源为 `application/zip`，`unzip -l` 确认包内结构，读取 `SKILL.md` 与安装脚本确认内容；安装后校验 `/Users/sardguo/.codex/skills/nano-cn-ai/SKILL.md` 存在，frontmatter 为 `name: nano-cn-ai`、`version: 1.3.0`。
+- 可回滚锚点：删除 `/Users/sardguo/.codex/skills/nano-cn-ai/` 即可回滚本次 skill 安装；如需清理临时文件，可删除 `/Volumes/Lexar2T/AI协作/暂存/nano-skill-install/`。
+
+## 2026-05-26 撤销 NANO AI Codex Skill 安装
+
+- 日期：2026-05-26
+- 做了什么：按用户要求删除刚安装的 `nano-cn-ai` skill，并清理对应临时下载/解包目录。
+- 改了哪些文件 / 路径：删除 `/Users/sardguo/.codex/skills/nano-cn-ai/`；删除 `/Volumes/Lexar2T/AI协作/暂存/nano-skill-install/`。
+- 验证方式：删除后执行路径存在性检查，返回 `skill_removed` 与 `temp_removed`。
+- 可回滚锚点：如需恢复，可重新从 `https://mcp.nanoai.cn/mcp/skill/download` 下载并解包安装。
+
+## 2026-05-26 40 天宣传海报 nanobanana 生图提示词
+
+- 日期：2026-05-26 09:42:36 CST
+- 做了什么：读取用户提供的 `/Users/sardguo/Downloads/宣传文案.xlsx`，按 `Sheet2` 前 40 条非空文案生成鲸锐体育 40 天宣传海报 nanobanana 生图提示词；统一为阳光、色彩绚烂、有趣、夺目的儿童体能/少儿篮球训练海报方向，并提供 Markdown 源稿和可直接打开的 HTML 成品。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/脚本/40天宣传生图提示词_20260526/generate_prompts.py`
+  - `/Volumes/Lexar2T/鲸锐体育/营销/40天宣传生图提示词_20260526/鲸锐体育_40天宣传海报_nanobanana生图提示词_20260526.md`
+  - `/Volumes/Lexar2T/鲸锐体育/营销/40天宣传生图提示词_20260526/鲸锐体育_40天宣传海报_nanobanana生图提示词_20260526.html`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 openpyxl 读取源 Excel，确认 `Sheet2` 共 69 条非空文案；脚本生成结果显示 `generated=40`；`rg -c '^## Day '` 校验 Markdown 为 40 条；`rg -c 'class="card"'` 校验 HTML 为 40 张卡片；Python `HTMLParser` 解析 HTML 返回 `html_parse=ok`。
+- 可回滚锚点：如需撤销，删除 `/Volumes/Lexar2T/鲸锐体育/营销/40天宣传生图提示词_20260526/` 和 `/Volumes/Lexar2T/AI协作/脚本/40天宣传生图提示词_20260526/`，并将 `agent_memory/progress.md` 恢复到上一任务状态；原始 Excel 未被修改。
+
+## 2026-05-26 同步 40 天宣传海报提示词到 Obsidian
+
+- 日期：2026-05-26 09:50:57 CST
+- 做了什么：按用户要求将 40 天 nanobanana 宣传海报提示词成果同步到 Obsidian 业务记忆库；新增“营销素材”入口，保存取数口径、成品路径、统一视觉规则、40 天主题列表和验证记录，并接入首页、业务总索引、AI 协作提示词索引和文件清理审计表。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/营销素材索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/40天宣传海报nanobanana生图提示词-20260526.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`obsidian` CLI 当前返回 `Vault not found`，因此直接写入本地 vault 文件结构；用 `rg -n '40 天宣传海报|营销素材|nanobanana' /Volumes/Lexar2T/AI协作/Obsidian知识库` 确认首页、业务总索引、AI 协作索引、营销素材索引、主题笔记和文件清理审计表均可检索；读取主题笔记确认包含源文件、成品文件、视觉规则、40 天主题列表和验证记录。
+- 可回滚锚点：删除 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/`，并移除 `首页.md`、`业务记忆总索引.md`、`AI协作索引.md`、`文件清理审计表.md` 中的“营销素材 / 40 天宣传海报”相关链接即可回滚；不会影响营销目录中的完整成品和原 Excel。
+
+## 2026-05-26 固化交付物自动同步 Obsidian 规则
+
+- 日期：2026-05-26 09:56:40 CST
+- 做了什么：按用户要求“以后但凡产出了什么内容，就自动同步到 obsidian 里”，将该规则固化进 Lexar2T 跨工具规约和 Obsidian AI 协作记忆。明确以后凡产出可复用内容或交付物，默认同步 Obsidian 摘要入口并接入相关索引；敏感明细只记录脱敏摘要和源路径；完整大文件仍以原目录成品为准。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/AI协作/AGENTS.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作与业务上下文总览.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+- 验证方式：`rg -n 'Obsidian 自动同步|凡是产出可复用内容|自动同步一份摘要入口|默认同步 Obsidian'` 确认规则已写入 AGENTS、AI 协作与业务上下文总览、AI 协作索引。
+- 可回滚锚点：如需撤销，删除 `AGENTS.md` 的 `5.3 Obsidian 自动同步` 小节和完成标准中的同步检查项，并移除两篇 Obsidian AI 协作笔记中的对应规则段落。
+
+## 2026-05-26 - OB 人员职责汇报回收整理
+
+- 做了什么：按用户提供的 `06人员职责汇报` 回收 Excel，整理 42 条人员职责、直接上级、实际工作负责人和日报角色记录；将下载目录源表归档到资料收集回收目录，并生成 Obsidian 人员职责汇报回收版笔记，接入人员花名册索引、汇报关系页、岗位职责草案、资料采集表、业务记忆总索引、权威资料清单和文件清理审计表。
+- 改了哪些文件 / 路径：
+  - `/Volumes/Lexar2T/鲸锐体育/文档/资料收集/Obsidian资料采集_20260525/回收文件/06人员职责汇报/鲸锐体育_OB资料采集_06人员职责汇报_20260525.xlsx`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员职责汇报回收版-20260526.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员花名册索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/人员汇报关系与负责人速查.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/人员花名册/岗位职责草案.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/资料采集表/OB知识库资料采集表-8类.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/权威资料清单.md`
+  - `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 `python3.13 + openpyxl` 读取回收表，确认有效记录 42 条；统计岗位分布为总监 1、运营主管 1、人事行政经理 1、校区校长 6、销售主管 2、教练主管 3、教练 17、实习生 7、教务 4；日报角色为校长 8、教练 27、顾问 4、不填日报 3；用 `rg` 检查新笔记和各索引页均可检索。
+- 可回滚锚点：如需撤销，可删除 `人员职责汇报回收版-20260526.md` 和回收目录下归档 Excel，并移除上述索引/审计页中的“人员职责汇报”相关行；Downloads 原始文件不受影响。
+
+
+---
+
+## 2026-05-27 鲸锐体育集团汇报 HTML + karpathy-mindset skill（Claude Code 记录）
+
+### 1. 鲸锐体育集团汇报合并版
+
+**做了什么：** 生成 `鲸锐体育集团汇报-合并版-20260527.html`（1849 行），整合集团层面汇报内容。
+
+**文件路径：**
+- `/Volumes/Lexar2T/AI协作/暂存/鲸锐体育集团汇报-合并版-20260527.html`
+
+**验证方式：** 文件存在，1849 行，浏览器可直接打开。
+
+**回滚锚点：** 删除暂存目录下该 HTML 即可，无生产改动。
+
+---
+
+### 2. karpathy-mindset skill 新建（Claude Code 工具链）
+
+**做了什么：** 在 `~/.claude/skills/karpathy-mindset/` 新建 skill，把 Karpathy 方法论结构化为 4 条心法（Context engineering / 几个九可靠性 / Spec-as-code / Eval-first），含防幻觉三色来源标注机制。同步更新 `~/.claude/CLAUDE.md` 技能数 20→21。
+
+**改了哪些文件：**
+- 新建 `/Users/sardguo/.claude/skills/karpathy-mindset/SKILL.md`（232 行）
+- 改 `/Users/sardguo/.claude/CLAUDE.md`（技能数 +1，索引加条目）
+
+**回滚锚点：** `rm -rf ~/.claude/skills/karpathy-mindset/` + 手工撤 CLAUDE.md 改动。
+
+## 2026-05-28 安装 karpathy-mindset skill 到 Codex
+
+- 日期：2026-05-28 17:51:24 CST
+- 做了什么：按用户要求，将 Claude Code 已安装的 `karpathy-mindset` skill 完整同步到 Codex skills 目录，方便在 VS Code 中使用 Codex 时调用同一套 LLM/AI 不确定性任务方法论。
+- 改了哪些文件 / 路径：
+  - 新增 `/Users/sardguo/.codex/skills/karpathy-mindset/SKILL.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/karpathy-mindset-skill.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：`shasum -a 256 /Users/sardguo/.claude/skills/karpathy-mindset/SKILL.md /Users/sardguo/.codex/skills/karpathy-mindset/SKILL.md` 返回同一 SHA256：`ead25698e8475d9186286e0872bfeece37ebf999408e3b36f0b54654adeb89fb`；`diff -q` 无差异；`wc -l` 显示两边均为 233 行。
+- 可回滚锚点：如需撤销 Codex 安装，删除 `/Users/sardguo/.codex/skills/karpathy-mindset/`，并从 Obsidian 摘要和本次 progress 中移除 Codex 同步说明；Claude Code 原 skill 不受影响。
+
+## 2026-05-29 考勤系统基础数据填写模板
+
+- 日期：2026-05-29 08:10:25 CST
+- 做了什么：为 2026 年 6 月上线日报服务器独立考勤模块，生成 HR 可填写的基础数据 Excel 模板和浏览器版填写说明。模板覆盖员工主档、校区审批关系、班次与大小周、请假类型、考勤扣款规则、月度报表导出口径、上线检查清单和数据字典。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/脚本/build_attendance_template.py`
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/考勤系统上线准备/鲸锐体育考勤系统基础数据填写模板_2026-06上线.xlsx`
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/考勤系统上线准备/鲸锐体育考勤系统基础数据填写说明_2026-06上线.html`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/数据/HR/考勤系统上线准备/鲸锐体育考勤系统基础数据填写模板_2026-06上线.xlsx`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/数据/HR/考勤系统上线准备/鲸锐体育考勤系统基础数据填写说明_2026-06上线.html`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/薪酬绩效/考勤系统基础数据模板-2026-06上线.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/薪酬绩效/薪酬绩效索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：运行 `python3 脚本/build_attendance_template.py` 生成模板并在脚本内校验 `.xlsx` 必要 XML 结构；用 `python3 -m zipfile -l` 确认业务目录 Excel 含 9 个工作表 XML；用 `wc -c` 确认 HTML 说明文件存在；用 `rg -n '考勤系统基础数据模板|2026-06 上线|attendance'` 确认 Obsidian 首页、业务总索引、薪酬绩效索引、主题笔记和文件清理审计表均可检索。
+- 可回滚锚点：删除 `/Volumes/Lexar2T/鲸锐体育/数据/HR/考勤系统上线准备/` 下本次两个成品、删除 `/Volumes/Lexar2T/AI协作/暂存/考勤系统上线准备/` 下副本、删除 `/Volumes/Lexar2T/AI协作/脚本/build_attendance_template.py`、删除 Obsidian 主题笔记，并移除首页、业务总索引、薪酬绩效索引、文件清理审计表中的“考勤系统基础数据模板”相关链接即可回滚；本次没有修改生产日报服务器。
+## 2026-05-29 10:44:14 CST
+
+- 做了什么：按用户截图要求，基于近期 Codex/Claude work_log、Obsidian 业务知识库和 agent_memory，整理“近期 AI 推进情况简报”。简报将近期 AI 工作归纳为日报系统升级、业务知识库建设、营销素材生产、HR 考勤数字化准备、跨 AI 协作标准化五条主线，并给出 3000 元前期试点费用补偿与 6 月后 token/账号统一分发的对外口径。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.md`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/近期AI推进情况简报-20260529.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/首页.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析 HTML，返回 `html_parse=ok`；用 `rg` 校验成品和 Obsidian 摘要包含 `3000`、`token`、`日报系统`、`业务知识库`、`40 天宣传海报`、`考勤`、`视频`、`陈总` 等核心口径；`ls -lh` 确认 Markdown 与 HTML 已落到业务文档目录；`rg` 确认 Obsidian 首页和 AI 协作索引已接入。
+- 可回滚锚点：删除 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/`，删除 Obsidian 摘要 `近期AI推进情况简报-20260529.md`，并移除首页与 AI 协作索引中的“近期 AI 推进情况简报”链接即可回滚；本次没有修改生产日报服务器。
+
+## 2026-05-29 - AI 推进简报改为正式汇报最终版
+
+- 做了什么：按用户纠正，将“近期 AI 推进情况简报”从建议说明稿改为可直接发给陈总的正式汇报稿。删除非汇报口径，重点补强 AI 推进内容，并加入下一阶段“鲸锐 SaaS 中台搭建、自动佣金核算、人力系统与考勤全部迁移、AI 内容与运营生产线”。
+- 改了哪些文件 / 路径：
+  - 重写 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.md`
+  - 重写 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/近期AI推进情况简报-20260529.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析 HTML，返回 `html_parse=ok`；用 `rg` 校验成品包含“鲸锐 SaaS 中台”“自动佣金核算”“人力系统与考勤全部迁移”“日报系统”“业务知识库”“40 天宣传”等核心口径；检查正式交付稿已从“陈总：”开头，可直接作为汇报正文。
+- 可回滚锚点：如需恢复上一版，可从编辑器历史或备份中找回 2026-05-29 10:44 左右版本；本次没有修改生产日报服务器。
+
+## 2026-05-29 - AI 推进简报改为事实型材料并突出海报生产
+
+- 做了什么：按用户再次纠正，将 AI 推进简报从信件式正式稿改为事实型汇报材料；删除信件起头和“汇报正文”结构，扩写“利用 AI 生成鲸锐体育海报素材，初步形成营销内容生产线”作为第一核心进展，并保留下一阶段 SaaS 中台、自动佣金核算、人力系统与考勤迁移等建设方向。
+- 改了哪些文件 / 路径：
+  - 重写 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.md`
+  - 重写 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/近期AI推进情况简报-20260529.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析 HTML，返回 `html_parse=ok`；用 `rg` 校验交付稿包含“AI 生成鲸锐”“海报”“40 天宣传海报”“营销内容生产线”“鲸锐 SaaS 中台”“自动佣金核算”“人力系统与考勤全部迁移”等核心口径；确认业务交付目录中的 Markdown/HTML 不再包含信件式起头和费用/token 口径。
+- 可回滚锚点：如需恢复上一版，可从编辑器历史或备份中找回 2026-05-29 10:50 左右版本；本次没有修改生产日报服务器。
+
+## 2026-05-29 - AI 推进简报升级为图文并茂版
+
+- 做了什么：按用户要求，将 AI 推进情况简报从文字版升级为图文展示版。已从 `40 天海报` 文件夹选取真实 AI 海报成品嵌入作品墙；新增 40 天提示词页面视觉、Obsidian 业务知识库关系图谱、日报系统与经营驾驶舱展示图，增强老板查看时的直观感。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.md`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/poster-01.png`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/poster-02.png`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/poster-03.png`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/poster-04.png`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/prompt-screen.svg`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/obsidian-graph.svg`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/assets/daily-dashboard.svg`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/近期AI推进情况简报-20260529.md`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析 HTML 返回 `html_parse=ok`；检查 HTML 引用的 7 个图像/SVG 素材均存在；用 `rg` 校验“海报成品、作品墙、关系图谱、经营驾驶舱、鲸锐 SaaS 中台、自动佣金核算、人力系统与考勤全部迁移”等核心口径存在。
+- 可回滚锚点：如需恢复文字版，可从编辑器历史或备份中找回 2026-05-29 11:00 前后的版本；本次没有修改生产日报服务器。
+
+## 2026-05-29 - AI 推进简报 HTML 改为单文件内嵌图片版
+
+- 做了什么：按用户反馈“HTML 分享出去画面没了”，将图文简报中的外部图片/SVG 引用全部改为 data URI 内嵌资源，使 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html` 单独分享时也能保留海报、提示词图、Obsidian 图谱和日报系统展示图。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+- 验证方式：用 Python `HTMLParser` 解析 HTML 返回 `html_parse=ok`；统计 HTML 内 `data:image/` 共 8 处；用 `rg` 确认已无 `assets/poster`、`assets/prompt`、`assets/obsidian`、`assets/daily` 外部引用；文件大小约 11MB，符合图片已内嵌的预期。
+- 可回滚锚点：如需恢复外部资源版，可从编辑器历史或同目录 `assets/` 重新生成外链版；本次没有修改生产日报服务器。
+
+## 2026-05-29 - AI 推进简报 Obsidian 图片替换为真实截图
+
+- 日期：2026-05-29 15:56:19 CST
+- 做了什么：按用户提供的桌面截图，将 AI 推进情况简报 HTML 中的 Obsidian 业务知识库关系图谱图片替换为真实截图，并继续保持 HTML 为单文件内嵌图片版，方便直接分享不丢画面。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/文档/AI推进简报_20260529/鲸锐体育_AI推进情况简报_20260529.html`
+  - 使用来源截图 `/Users/sardguo/Desktop/iShot_2026-05-29_15.52.06.png`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析 HTML 返回 `html_parse=ok`；统计 HTML 内 `data:image/` 共 8 处、`data:image/png` 共 6 处；确认仍包含 `Obsidian 业务知识库关系图谱` alt 文案；用 `rg` 确认已无 `assets/poster`、`assets/prompt`、`assets/obsidian`、`assets/daily`、`src="assets` 等外部图片引用；用 `rg` 校验核心口径仍包含“AI 生成鲸锐体育海报素材”“营销内容生产线”“鲸锐 SaaS 中台”“自动佣金核算”“人力系统与考勤全部迁移”。
+- 可回滚锚点：如需恢复上一版 Obsidian 图，可从同目录 `assets/obsidian-graph.svg` 重新内嵌，或从编辑器历史恢复本次替换前的 HTML；本次没有修改生产日报服务器。
+
+## 2026-05-29 - 阅海校区六一儿童节活动 500 元执行方案
+
+- 日期：2026-05-29 16:16:00 CST
+- 做了什么：读取用户提供的 `/Users/sardguo/Downloads/阅海6.1活动.docx`，对原“六一儿童节亲子趣味篮球嘉年华”方案做执行评估，并在 500 元预算内重做可落地版本。方案保留 120 分钟亲子篮球闯关结构，将高成本“大礼包/篮球周边”改为基础零食包、小奖品、团队奖、号码贴、眼罩、氛围物料和应急补充，并给出时间表、点位规则、人员分工、家长群邀约文案、检查表和风险控制。
+- 改了哪些文件 / 路径：
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.md`
+  - 新增 `/Volumes/Lexar2T/AI协作/暂存/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.html`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/营销/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.md`
+  - 新增 `/Volumes/Lexar2T/鲸锐体育/营销/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.html`
+  - 新增 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/阅海校区六一儿童节亲子篮球活动-500元执行方案-20260529.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/政策与活动索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 Python 标准库 `HTMLParser` 解析业务目录 HTML，返回 `html_ok 14073`；用 Python 计算预算分项 `210+90+50+35+20+45+30+20=500`；用 `rg` 校验 Markdown 成品包含“500 元”“30 组”“蒙眼”“家长群邀约”“风险控制”等关键执行内容；用 `ls -la` 确认 Markdown 和 HTML 已落到业务营销目录。
+- 可回滚锚点：删除 `/Volumes/Lexar2T/鲸锐体育/营销/阅海六一活动_20260529/`，删除 `/Volumes/Lexar2T/AI协作/暂存/阅海六一活动_20260529/`，删除 Obsidian 摘要 `阅海校区六一儿童节亲子篮球活动-500元执行方案-20260529.md`，并移除政策与活动索引、业务记忆总索引中的对应链接即可回滚；本次没有修改生产日报服务器。
+
+## 2026-05-29 - 修正阅海六一活动方案为校区执行手册口径
+
+- 日期：2026-05-29 16:30:00 CST
+- 做了什么：按用户反馈，修正阅海六一活动交付物的呈现口径。删除首屏和正文中的“500 元预算版”“原方案快速评估”“原方案调整判断”等分析型表达，将标题改为“阅海校区六一亲子篮球活动执行手册”，首屏直接呈现执行时间线、30 组亲子家庭、5+1 活动结构和 500 元物料预算，避免交付物像内部评审稿。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/营销/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.md`
+  - 更新 `/Volumes/Lexar2T/鲸锐体育/营销/阅海六一活动_20260529/阅海校区六一儿童节亲子篮球活动_500元执行方案_20260529.html`
+  - 同步更新 `/Volumes/Lexar2T/AI协作/暂存/阅海六一活动_20260529/` 下同名 Markdown 和 HTML 副本
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/政策与活动/阅海校区六一儿童节亲子篮球活动-500元执行方案-20260529.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：用 `rg -n "预算版|原方案|快速评估|调整判断|降智|大礼包|不能做|超预算"` 检查业务目录、暂存副本和 Obsidian 摘要，返回无匹配；用 Python 标准库 `HTMLParser` 解析业务目录 HTML，返回 `html_ok 13968`；抽查 HTML 首屏确认标题为“阅海校区六一亲子篮球活动执行手册”。
+- 可回滚锚点：如需恢复上一版，可从编辑器历史或本次前的 work_log 记录定位；本次没有修改生产日报服务器。
+
+## 2026-05-30 - 修复 VS Code Claude Code 扩展无法启动
+
+- 日期：2026-05-30 12:34:38 CST
+- 做了什么：排查用户本机 VS Code 中 Claude Code 面板报 `Unsupported platform: darwin-arm64. No compatible Claude Code binary found.` 的问题。确认 VS Code 为 Universal arm64 可运行版本、Claude CLI 可运行、扩展内置 arm64 binary 本身正常；问题来自 VS Code 扩展自动更新/卸载状态卡住，扩展元数据曾指向 `.bak` 目录。已退出 VS Code，停止残留 Claude 扩展子进程，通过 `code --uninstall-extension anthropic.claude-code --force` 和 `code --install-extension anthropic.claude-code --force` 重写扩展安装状态，并重新打开 VS Code。
+- 改了哪些文件 / 路径：
+  - 修复本机 VS Code 扩展安装状态：`/Users/sardguo/.vscode/extensions/anthropic.claude-code-2.1.158-darwin-arm64`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`code --locate-extension anthropic.claude-code` 返回标准目录；`code --list-extensions --show-versions` 返回 `anthropic.claude-code@2.1.158`；扩展内置 binary `/Users/sardguo/.vscode/extensions/anthropic.claude-code-2.1.158-darwin-arm64/resources/native-binary/claude --version` 返回 `2.1.158 (Claude Code)`；重新打开 VS Code 后最新日志显示 `Claude code extension is now active?`，且未再匹配 `Unsupported platform` / `No compatible Claude Code binary` / `Error spawning Claude`。
+- 可回滚锚点：如需回滚，可在 VS Code 退出后运行 `code --uninstall-extension anthropic.claude-code --force`，再重新安装指定版本；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-05-30 - 修复 ccswitch 识别不到 Codex CLI
+
+- 日期：2026-05-30 13:44:19 CST
+- 做了什么：排查 ccswitch 本地环境检查中 Codex 显示 `not installed or not executable` 的问题。确认 Codex CLI 本身可运行，但实际入口位于 `/Applications/Codex.app/Contents/Resources/codex`，独立 GUI 应用不一定能发现该 App 内部路径；已在 ccswitch 已能识别 Claude 的用户级 bin 目录创建稳定 `codex` 入口。
+- 改了哪些文件 / 路径：
+  - 新增/更新软链接 `/Users/sardguo/.npm-global/bin/codex -> /Applications/Codex.app/Contents/Resources/codex`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`/Users/sardguo/.npm-global/bin/codex --version` 返回 `codex-cli 0.135.0-alpha.1`；`ls -l /Users/sardguo/.npm-global/bin/codex` 确认软链接指向 Codex.app 内置可执行文件。
+- 可回滚锚点：删除用户级软链接 `rm /Users/sardguo/.npm-global/bin/codex` 即可回滚；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-05-30 - 彻底清理 OpenClaw CLI 残留
+
+- 日期：2026-05-30 13:49:16 CST
+- 做了什么：按用户要求彻底清理本机已不用的 OpenClaw。确认 `/Applications/ClawX.app` 和 `/Applications/OpenClaw.app` 已不存在，ccswitch 识别到的是用户级 npm 全局包 `openclaw@2026.4.9` 以及坏软链接；已卸载 npm 全局包并删除坏软链接。
+- 改了哪些文件 / 路径：
+  - 删除 npm 全局包 `openclaw`
+  - 删除 npm 全局包 `clawdhub`
+  - 删除坏软链接 `/Users/sardguo/.local/bin/openclaw`
+  - npm 自动移除 `/Users/sardguo/.npm-global/bin/openclaw` 和对应 `/Users/sardguo/.npm-global/lib/node_modules/openclaw`、`clawdhub`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`command -v openclaw` 返回未找到；`which -a openclaw` 无输出；`npm list -g --depth=0 | rg -i "openclaw|claw"` 无匹配；检查 `/Users/sardguo/.local/bin/openclaw`、`/Users/sardguo/.npm-global/bin/openclaw`、`/Users/sardguo/.npm-global/lib/node_modules/openclaw`、`/Users/sardguo/.npm-global/lib/node_modules/clawdhub` 均不存在；`/Applications/ClawX.app` 和 `/Applications/OpenClaw.app` 均不存在。
+- 可回滚锚点：如需恢复，可重新安装对应 npm 包，例如 `npm install -g openclaw clawdhub`；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-05-30 - 升级 Claude Code CLI 到 2.1.158
+
+- 日期：2026-05-30 13:51:20 CST
+- 做了什么：按用户要求升级 ccswitch 提示可升级的 Claude Code CLI。确认升级前入口为 `/Users/sardguo/.npm-global/bin/claude`，全局 npm 包为 `@anthropic-ai/claude-code@2.1.156`；已通过 npm 升级到 `2.1.158`。
+- 改了哪些文件 / 路径：
+  - 更新 npm 全局包 `@anthropic-ai/claude-code`：`2.1.156` -> `2.1.158`
+  - 更新命令入口对应包内容 `/Users/sardguo/.npm-global/lib/node_modules/@anthropic-ai/claude-code/`
+  - 保持软链接 `/Users/sardguo/.npm-global/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`claude --version` 返回 `2.1.158 (Claude Code)`；`npm list -g --depth=0 | rg -i "@anthropic-ai/claude-code|claude"` 返回 `@anthropic-ai/claude-code@2.1.158`；`ls -l /Users/sardguo/.npm-global/bin/claude` 确认入口仍指向全局包。
+- 可回滚锚点：如需回滚，可执行 `npm install -g @anthropic-ai/claude-code@2.1.156`；本次没有修改生产日报服务器，没有写入凭证。
+
+
+## 2026-05-31 - 修复 VS Code MCP 配置并接入 NanoBanana
+
+- 日期：2026-05-31 10:45:00 CST
+- 做了什么：排查 VS Code 中 `MCP: List Servers` 看不到 `nano-banana` 的问题。确认用户级 `mcp.json` 原文件被拼接成两个连续 JSON 对象，导致 VS Code 无法解析；已合并为单个合法 JSON，保留原有 `pencil` MCP，并新增 `nano-banana` SSE 配置，API Key 采用 VS Code `inputs` 密码输入方式，不写入明文密钥。
+- 改了哪些文件 / 路径：
+  - 备份 `/Users/sardguo/Library/Application Support/Code/User/mcp.json.bak.20260531_nanobanana`
+  - 更新 `/Users/sardguo/Library/Application Support/Code/User/mcp.json`
+  - 临时生成并删除 `/Volumes/Lexar2T/AI协作/vscode-mcp.fixed.json`，避免 AI 协作根目录留散文件
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`jq . /Users/sardguo/Library/Application Support/Code/User/mcp.json` 成功解析；输出确认 `servers` 下同时包含 `pencil` 与 `nano-banana`，`nano-banana` 使用 `type: sse`、`url: https://mcp.nanoai.cn/sse`、`Authorization: Bearer ${input:nanobanana-api-key}`；`code --version` 返回 `1.122.1`。
+- 可回滚锚点：如需恢复本次修改前配置，可执行 `cp /Users/sardguo/Library/Application\ Support/Code/User/mcp.json.bak.20260531_nanobanana /Users/sardguo/Library/Application\ Support/Code/User/mcp.json`；本次没有修改生产日报服务器，没有写入凭证。
+
+
+## 2026-05-31 - 强制刷新 VS Code NanoBanana MCP 密钥输入槽
+
+- 日期：2026-05-31 11:08:00 CST
+- 做了什么：针对 VS Code NanoBanana MCP 反复报 `Error reading SSE stream: TypeError: terminated`，在保持 SSE 地址和服务名不变的前提下，将 VS Code MCP `inputs` 的密钥 ID 从 `nanobanana-api-key` 更换为 `nanobanana-api-key-v2`，强制 VS Code 下次启动该 MCP 时重新弹窗读取 API Key，排除旧密钥缓存或错误输入导致的连接问题。
+- 改了哪些文件 / 路径：
+  - 备份 `/Users/sardguo/Library/Application Support/Code/User/mcp.json.bak.20260531_nanobanana_v2`
+  - 更新 `/Users/sardguo/Library/Application Support/Code/User/mcp.json`
+  - 临时生成并删除 `/Volumes/Lexar2T/AI协作/vscode-mcp.nanobanana-v2.json`，避免 AI 协作根目录留散文件
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`jq . /Users/sardguo/Library/Application Support/Code/User/mcp.json` 成功解析；输出确认 `nano-banana` 仍使用 `type: sse` 和 `https://mcp.nanoai.cn/sse`，`Authorization` 改为 `Bearer ${input:nanobanana-api-key-v2}`；未写入明文 API Key。
+- 可回滚锚点：如需恢复本次修改前配置，可执行 `cp /Users/sardguo/Library/Application\ Support/Code/User/mcp.json.bak.20260531_nanobanana_v2 /Users/sardguo/Library/Application\ Support/Code/User/mcp.json`；本次没有修改生产日报服务器，没有写入凭证。
+
+
+## 2026-05-31 - 从 VS Code MCP 配置移除 NanoBanana
+
+- 日期：2026-05-31 11:15:00 CST
+- 做了什么：按用户决定停止折腾 NanoBanana MCP，改用网页版。已从 VS Code 用户级 MCP 配置中移除 `nano-banana` SSE 服务及对应 API Key input，仅保留原有 `pencil` MCP。
+- 改了哪些文件 / 路径：
+  - 备份 `/Users/sardguo/Library/Application Support/Code/User/mcp.json.bak.20260531_remove_nanobanana`
+  - 更新 `/Users/sardguo/Library/Application Support/Code/User/mcp.json`
+  - 临时生成并删除 `/Volumes/Lexar2T/AI协作/vscode-mcp.pencil-only.json`，避免 AI 协作根目录留散文件
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`jq . /Users/sardguo/Library/Application Support/Code/User/mcp.json` 成功解析；`rg -n "nano|banana|nanobanana" mcp.json` 无匹配；输出确认 `servers` 下仅剩 `pencil`。
+- 可回滚锚点：如需恢复移除前配置，可执行 `cp /Users/sardguo/Library/Application\ Support/Code/User/mcp.json.bak.20260531_remove_nanobanana /Users/sardguo/Library/Application\ Support/Code/User/mcp.json`；本次没有修改生产日报服务器，没有写入凭证。
+
+
+## 2026-05-31 - 从 VS Code MCP 配置移除 Pencil
+
+- 日期：2026-05-31 11:18:00 CST
+- 做了什么：按用户要求移除无使用需求的 `pencil` MCP。VS Code 用户级 MCP 配置已改为空 `servers`，当前不再注册任何 MCP 服务。
+- 改了哪些文件 / 路径：
+  - 备份 `/Users/sardguo/Library/Application Support/Code/User/mcp.json.bak.20260531_remove_pencil`
+  - 更新 `/Users/sardguo/Library/Application Support/Code/User/mcp.json`
+  - 临时生成并删除 `/Volumes/Lexar2T/AI协作/vscode-mcp.empty.json`，避免 AI 协作根目录留散文件
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`jq . /Users/sardguo/Library/Application Support/Code/User/mcp.json` 成功解析并显示 `{ "servers": {} }`；`rg -n "pencil|nano|banana|servers" mcp.json` 仅匹配空 `servers` 字段，无 MCP 服务名残留。
+- 可回滚锚点：如需恢复移除前配置，可执行 `cp /Users/sardguo/Library/Application\ Support/Code/User/mcp.json.bak.20260531_remove_pencil /Users/sardguo/Library/Application\ Support/Code/User/mcp.json`；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-06-01 - 升级 Claude Code CLI 到 2.1.159
+
+- 日期：2026-06-01 11:09:27 CST
+- 做了什么：按用户要求升级 ccswitch 提示可升级的 Claude Code CLI。确认升级前终端 CLI 和 npm 全局包为 `2.1.158`，VS Code 扩展已自动更新到 `2.1.159`；已通过 npm 将全局 Claude Code CLI 升级到 `2.1.159`，使终端 CLI、npm 全局包、VS Code 扩展三处版本对齐。
+- 改了哪些文件 / 路径：
+  - 更新 npm 全局包 `@anthropic-ai/claude-code`：`2.1.158` -> `2.1.159`
+  - 更新命令入口对应包内容 `/Users/sardguo/.npm-global/lib/node_modules/@anthropic-ai/claude-code/`
+  - 保持软链接 `/Users/sardguo/.npm-global/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`claude --version` 返回 `2.1.159 (Claude Code)`；`npm list -g --depth=0 | rg -i "@anthropic-ai/claude-code|claude"` 返回 `@anthropic-ai/claude-code@2.1.159`；`code --list-extensions --show-versions | rg -i "anthropic|claude"` 返回 `anthropic.claude-code@2.1.159`；`ls -l /Users/sardguo/.npm-global/bin/claude` 确认入口仍指向全局包。
+- 可回滚锚点：如需回滚，可执行 `npm install -g @anthropic-ai/claude-code@2.1.158`；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-06-02 - Stitch 日报提报页三页设计评估与本地草稿
+
+- 日期：2026-06-02 11:40:00 CST
+- 做了什么：评估用户提供的 `stitch_enterprise_smart_ops_hub.zip`，确认三张页面分别对应教练、校长、顾问提报页；对照生产日报系统只读检查后，判断 Stitch 稿是高保真静态 UI，适合做移动端视觉骨架，但不能原样上线。基于现有生产三页的 JS/payload/软校验，制作了三份本地草稿，追加 Stitch 风格移动端顶栏和卡片覆盖。
+- 改了哪些文件 / 路径：
+  - 解压对照素材到 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/stitch_src/`
+  - 拉取生产副本到 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/*.prod.html`
+  - 新建本地草稿：
+    - `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/coach_feishu.stitch_draft.html`
+    - `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/consult_feishu.stitch_draft.html`
+    - `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/principal_feishu.stitch_draft.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`ssh root@81.70.174.77 'systemctl status daily-report --no-pager -l | sed -n "1,100p"'`、`ssh root@81.70.174.77 'curl -sS http://127.0.0.1:8898/health'`、`rg -n "buildPayload|submitData|/api/submit|mobile-topbar|Stitch Luminous Enterprise refresh"` 对比生产逻辑与草稿覆盖块，确认脚本未被截断；本机没有可用的 Playwright/Chromium，所以只完成结构级 sanity check，未做真实截图。
+- 可回滚锚点：本次未覆盖生产文件；若要撤销本地草稿，删除 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/*.stitch_draft.html` 即可。
+
+## 2026-06-02 - 修正 Stitch 提报页草稿顶栏 Logo
+
+- 日期：2026-06-02 12:01:00 CST
+- 做了什么：用户指出草稿顶栏 logo 显示不对，并提供原图 `jingrui-logo-primary.png`。已将原来 CSS 伪造的金色弧形/文字替换为真实图片 logo。
+- 改了哪些文件 / 路径：
+  - 复制 logo 到 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/jingrui-logo-primary.png`
+  - 更新 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/coach_feishu.stitch_draft.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/consult_feishu.stitch_draft.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/暂存/stitch提报页迁移_20260602/principal_feishu.stitch_draft.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`sips -g pixelWidth -g pixelHeight` 确认原图尺寸为 `3463 x 2406`；`view_image` 确认原图为金色透明 logo；`rg -n "mobile-logo|jingrui-logo-primary.png"` 确认三份草稿均引用真实 logo；`ls -lh` 确认本地 logo 文件存在。
+- 可回滚锚点：本次未覆盖生产文件；如需撤销，删除草稿目录下 `jingrui-logo-primary.png`，并把三份草稿的 `<img class="mobile-logo"...>` 还原为旧的 `mobile-brand` 文本即可。
+
+## 2026-06-02 - 修正日报汇总续费口径与运营驾驶舱日期范围
+
+- 日期：2026-06-02 13:22:59 CST
+- 做了什么：按用户反馈修正生产日报系统两个前端问题。日报汇总页将“新签月卡”目标卡替换为“续费营收”，续费营收只汇总人员/校区提报中的续费字段，不再混入新签；运营驾驶舱新版 v2 模块取消固定近 30 天请求，改为跟随页面当前 `startDate/endDate`，并对趋势数据做日期范围过滤，避免选择 6 月时仍显示 5 月内容。
+- 改了哪些文件 / 路径：
+  - 生产备份 `/opt/jingrui-daily-v2/html/summary_report.html.bak.renew_opsfix_20260602_132134`
+  - 生产备份 `/opt/jingrui-daily-v2/html/ops_dashboard_content.html.bak.renew_opsfix_20260602_132134`
+  - 更新生产 `/opt/jingrui-daily-v2/html/summary_report.html`
+  - 更新生产 `/opt/jingrui-daily-v2/html/ops_dashboard_content.html`
+  - 本地草稿 `/Volumes/Lexar2T/AI协作/暂存/summary_ops修正_20260602/summary_report.fixed.html`
+  - 本地草稿 `/Volumes/Lexar2T/AI协作/暂存/summary_ops修正_20260602/ops_dashboard_content.fixed.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：生产只读检查确认 `daily-report.service` active、`/health` healthy；本地用 Node 解析两个 fixed HTML 内联脚本成功；生产执行 `cd /opt/jingrui-daily-v2 && tools/smoke_test.sh` 通过，关键接口和页面均 200；带 token 访问 `summary_report.html` 与 `ops_dashboard_content.html` 均返回 200；生产 grep 确认“新签月卡”已移除，驾驶舱 v2 已接入 `loadV2Dashboard(start,end,analytics)`。
+- 可回滚锚点：如需回滚，可在生产执行 `cd /opt/jingrui-daily-v2 && cp html/summary_report.html.bak.renew_opsfix_20260602_132134 html/summary_report.html && cp html/ops_dashboard_content.html.bak.renew_opsfix_20260602_132134 html/ops_dashboard_content.html`；本次只改静态 HTML，不涉及数据库、后端接口或服务重启。
+
+## 2026-06-02 - 日报 V2 收尾校验
+
+- 日期：2026-06-02 13:28:55 CST
+- 做了什么：在用户确认 Claude Code 已停止编写 V3 内容后，对现有生产 V2 做收尾核验。确认服务状态、页面访问、脚本解析、V3/Claude 残留、运营驾驶舱日期范围、汇总页续费复算口径均正常；本轮未再覆盖生产文件。
+- 改了哪些文件 / 路径：
+  - 新建本地只读校验副本目录 `/Volumes/Lexar2T/AI协作/暂存/v2收尾校验_20260602/`
+  - 拉取生产副本 `/Volumes/Lexar2T/AI协作/暂存/v2收尾校验_20260602/summary_report.production.html`
+  - 拉取生产副本 `/Volumes/Lexar2T/AI协作/暂存/v2收尾校验_20260602/ops_dashboard_content.production.html`
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`systemctl status daily-report` 显示 active；`/health` 返回 healthy v2；`tools/smoke_test.sh` 通过；`/summary.html`、`/summary_report.html`、`/ops_dashboard.html`、`/ops_dashboard_content.html` 带 token 均返回 200；Node 解析生产 HTML 内联脚本通过；grep 未发现 V3/Claude/新签月卡残留，`近 30 天` 仅保留在汇总页快捷筛选按钮；`/api/analytics?start=2026-06-01&end=2026-06-02` 只返回 6 月 1 日和 6 月 2 日，真实日报复算新签营收 0、续费营收 13564，与接口口径一致。
+- 可回滚锚点：本轮无生产改动，无需回滚；上一轮静态 HTML 覆盖仍可用 `/opt/jingrui-daily-v2/html/summary_report.html.bak.renew_opsfix_20260602_132134` 和 `/opt/jingrui-daily-v2/html/ops_dashboard_content.html.bak.renew_opsfix_20260602_132134` 回滚。
+
+## 2026-06-05 - 核查 Claude Code 2.1.163 升级提示
+
+- 日期：2026-06-05
+- 做了什么：按用户要求处理 ccswitch 提示的 Claude Code `2.1.162` -> `2.1.163` 升级。确认本机 CLI 和 npm 全局包当前为 `2.1.162`；尝试安装 `@anthropic-ai/claude-code@2.1.163`，npm 返回该版本不存在；进一步查询 npm registry，确认当前官方发布版本最高仍为 `2.1.162`。
+- 改了哪些文件 / 路径：
+  - 更新 `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`claude --version` 返回 `2.1.162 (Claude Code)`；`npm list -g --depth=0 | rg -i "@anthropic-ai/claude-code|claude"` 返回 `@anthropic-ai/claude-code@2.1.162`；`npm install -g @anthropic-ai/claude-code@2.1.163` 返回 `ETARGET No matching version found`；`npm view @anthropic-ai/claude-code version versions --json` 返回当前发布版本为 `2.1.162`，版本列表最高也是 `2.1.162`。
+- 可回滚锚点：本次未成功安装新版本，CLI 仍保持 `2.1.162`；如后续 npm 发布 `2.1.163`，可重新执行 `npm install -g @anthropic-ai/claude-code@2.1.163`；本次没有修改生产日报服务器，没有写入凭证。
+
+## 2026-06-05 - 建立 Lexar2T 离线同步机制
+
+- 日期：2026-06-05 13:00:00 CST
+- 做了什么：按用户要求建立“外置硬盘 Lexar2T 未挂载时先写本机离线队列，重新挂载后同步回外置硬盘”的机制。补齐本机 AI 工作台标准 `agent_memory`，创建离线队列结构，新增挂盘后同步脚本，并把规则写入本机同步说明、Lexar2T 统一规约和 Obsidian AI 协作索引。
+- 改了哪些文件 / 路径：
+  - 新建 `/Users/sardguo/Desktop/AI工作台/agent_memory/context.md`
+  - 新建 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`
+  - 新建 `/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`
+  - 新建 `/Users/sardguo/Desktop/AI工作台/agent_memory/archive/`
+  - 新建 `/Users/sardguo/Desktop/AI工作台/agent_memory/lexar_offline_queue/{work_logs,obsidian_notes,deliverables,manifests}/`
+  - 新建 `/Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh`
+  - 更新 `/Users/sardguo/Desktop/AI工作台/99-同步说明/README.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/AGENTS.md`
+  - 新建 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/Lexar2T离线同步机制.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`bash -n /Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh` 返回 `syntax_ok`；在 Lexar2T 已挂载状态下运行 `/Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh` 成功生成 manifest：`/Users/sardguo/Desktop/AI工作台/agent_memory/lexar_offline_queue/manifests/synced_20260605_125846.txt`；确认脚本目标路径包含 Codex work_log、Obsidian 待整理目录和交付物待归位目录。
+- 可回滚锚点：本次未改生产系统、未写凭证。若要撤销机制，可删除本机 `agent_memory/lexar_offline_queue/` 和 `scripts/sync_lexar_offline_queue.sh`，并从 `/Volumes/Lexar2T/AI协作/AGENTS.md`、Obsidian AI 协作索引中移除“Lexar2T 离线同步机制”条目；work_log 按规则只增不删。
+
+## 2026-06-05 - 卸载 Cherry Studio
+
+- 日期：2026-06-05 13:13:00 CST
+- 做了什么：按用户要求卸载本机 Cherry Studio。确认应用 bundle id 为 `com.kangfenmao.CherryStudio`，当前无运行进程；移除应用本体和当前用户 Library 下的常见配置、缓存、HTTPStorage、Saved State 残留。保留 Lexar2T 软件安装包归档，不删除 `/Volumes/Lexar2T/工具杂项/Mac/Cherry-Studio-1.9.6-arm64.dmg`。
+- 改了哪些文件 / 路径：
+  - 移除 `/Applications/Cherry Studio.app`
+  - 移除 `/Users/sardguo/Library/Application Support/CherryStudio`
+  - 移除 `/Users/sardguo/Library/Caches/com.kangfenmao.CherryStudio`
+  - 移除 `/Users/sardguo/Library/Preferences/com.kangfenmao.CherryStudio.plist`
+  - 移除 `/Users/sardguo/Library/HTTPStorages/com.kangfenmao.CherryStudio`
+  - 移除 `/Users/sardguo/Library/Saved Application State/com.kangfenmao.CherryStudio.savedState`（如存在）
+  - 更新 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`
+  - 更新 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：`ls -1 /Applications | rg -i 'Cherry Studio|CherryStudio|cherry-studio'` 无输出；`ps aux | rg -i 'Cherry Studio|CherryStudio|cherry-studio' | rg -v rg` 无输出；逐项检查上述 Library 路径均显示 `gone`。
+- 可回滚锚点：应用本体和主要用户数据最初移动到废纸篓目录 `~/.Trash/CherryStudio卸载_20260605_131125/`；如需恢复，可从废纸篓还原。Lexar2T 安装包仍保留，可重新安装。
+
+
+## 2026-06-05｜填写《赢在直播》课前调查问卷
+
+- 日期：2026-06-05
+- 做了什么：读取用户提供的《赢在直播》课前调查问卷 DOCX，按光耀集团·鲸锐体育运动有限公司视角填写企业基本信息、直播目标、痛点、变现方式、课程关注项和开放问题，生成可提交的已填写 DOCX。
+- 改了哪些文件 / 路径：
+  - 原始文件：`/Users/sardguo/Downloads/《赢在直播》课前调查问卷(1).docx`（只读）
+  - 本机生成：`/Users/sardguo/Desktop/AI工作台/out/赢在直播课前调查问卷_光耀集团鲸锐体育_已填写.docx`
+  - 业务归档：`/Volumes/Lexar2T/鲸锐体育/学习资料/赢在直播课前调查问卷_光耀集团鲸锐体育_已填写.docx`
+  - 脚本：`/Users/sardguo/Desktop/AI工作台/scripts/fill_live_questionnaire.py`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/赢在直播课前调查问卷.md`
+- 验证方式：发现当前 Homebrew Python 无 `python-docx` 后，先尝试联网安装但受沙箱 DNS/审批系统限制；随后定位到 `/Users/sardguo/.codex/venvs/browser-use/bin/python` 已安装 `python-docx 1.2.0`，已改用该环境重新生成 DOCX。运行 `python3 -m zipfile -t out/赢在直播课前调查问卷_光耀集团鲸锐体育_已填写.docx` 验证 DOCX 包结构正常；用 `python-docx` 重新读取成品表格，抽查所有问卷题目、答案和勾选项均已写入。当前环境无 LibreOffice/soffice，未做渲染 PNG 视觉 QA。
+- 可回滚锚点：删除或替换上述已填写 DOCX 与 Obsidian 摘要即可回退；原始问卷未修改。
+
+
+### 2026-06-05 补充说明
+
+用户指出“没有 python-docx 应安装/解决，不应绕过”。已按要求重新排查环境：当前系统 Python 3.14 未安装 `python-docx`，联网安装因沙箱 DNS/审批系统失败；本机 Codex browser-use 虚拟环境已有 `python-docx 1.2.0`，已用该环境重写脚本并重新生成/覆盖归档 DOCX。
+
+
+## 2026-06-05｜补齐 Codex 办公类型 skills
+
+- 日期：2026-06-05
+- 做了什么：根据用户反馈“办公任务不要每次缺一个 skill 才处理”，盘点本机已装 skills 与 OpenAI curated skills 清单，补齐常见办公任务缺口。新增安装 `openai-docs`、`jupyter-notebook`、`transcribe`、`speech`、`playwright-interactive`、`linear`。
+- 改了哪些文件 / 路径：
+  - 新增 skills：`/Users/sardguo/.codex/skills/{openai-docs,jupyter-notebook,transcribe,speech,playwright-interactive,linear}/`
+  - 办公 skills 索引：`/Volumes/Lexar2T/AI协作/Codex能力建设/Codex办公Skills快速索引.md`
+  - 本机任务进度：`/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`
+- 验证方式：检查 6 个新增 skill 的 `SKILL.md` 均存在；重新运行 skill-installer curated 清单，确认新增 6 项均为 `installed: true`。
+- 可回滚锚点：删除上述 6 个新增 skill 目录即可回退；索引文件可删除或按历史版本重建。
+- 注意：新安装 skills 需要重启 Codex 后才会完整进入当前会话的技能列表；运行依赖如 LibreOffice、ffmpeg、Python 包等仍需在具体任务中优先安装/定位已有环境，不应绕过。
+
+
+## 2026-06-05｜优化《赢在直播》课前调查问卷排版
+
+- 日期：2026-06-05
+- 做了什么：使用 documents skill 工作流和 `python-docx` 对已填写的《赢在直播》课前调查问卷进行排版优化。保留原答案口径，重建为更清晰的提交版：标题居中、企业副标题、浅蓝说明框、字段/内容信息表、选项勾选表、开放问题答案区和页脚。
+- 改了哪些文件 / 路径：
+  - 输入：`/Users/sardguo/Desktop/赢在直播课前调查问卷_光耀集团鲸锐体育_已填写.docx`
+  - 本机生成：`/Users/sardguo/Desktop/AI工作台/out/赢在直播课前调查问卷_光耀集团鲸锐体育_排版优化版.docx`
+  - 桌面成品：`/Users/sardguo/Desktop/赢在直播课前调查问卷_光耀集团鲸锐体育_排版优化版.docx`
+  - 业务归档：`/Volumes/Lexar2T/鲸锐体育/学习资料/赢在直播课前调查问卷_光耀集团鲸锐体育_排版优化版.docx`
+  - 脚本：`/Users/sardguo/Desktop/AI工作台/scripts/format_live_questionnaire.py`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/学习资料/赢在直播课前调查问卷.md`
+- 验证方式：运行 `python3 -m zipfile -t out/赢在直播课前调查问卷_光耀集团鲸锐体育_排版优化版.docx` 验证 DOCX 包结构正常；用 `python-docx` 读取文档，确认标题、企业名、本地生活、落地 SOP、外部赋能等关键内容存在；已用 macOS `open` 打开桌面成品供预览。当前本机无 LibreOffice/soffice，未做 PNG 渲染视觉 QA。
+- 可回滚锚点：保留原桌面输入 DOCX 和已填写原版；删除排版优化版 DOCX 或重新运行 `scripts/format_live_questionnaire.py` 可恢复/重建。
+
+
+## 2026-06-06｜修复日报提交 400 与校长企微双推
+
+- 日期：2026-06-06
+- 做了什么：修复教练/教务 POST `/api/submit` 因内容校验过严返回 400（iOS Safari 显示 Load failed），以及校长页服务端+前端重复推送企微两条消息的问题。
+- 改了哪些文件 / 路径：
+  - `/opt/jingrui-daily-v2/html/principal_feishu.html`：`submitBtn` handler 读取 `result.wecom_pushed`，服务端已推则跳过前端 `sendWecom`
+  - `/opt/jingrui-daily-v2/tools/report_content_validate.py`：教练仅要求明日动作 ≥1 条，不再强制训练复盘/3 条/字数；教务取消强制校验
+  - 备份：`principal_feishu.html.bak.double_wecom_20260606_090151`、`report_content_validate.py.bak.soft_validate_20260606_090151`
+- 验证方式：`systemctl is-active daily-report` → active；`curl http://127.0.0.1:8898/health` → healthy；`tools/smoke_test.sh` 全通过；服务端单元测试：教练填「无」+1 条动作通过、0 条动作仍拦截、教务填「无」通过。
+- 可回滚锚点：恢复上述 `.bak.*` 文件后 `systemctl restart daily-report`。
+
+
+## 2026-06-06｜前端 skip_wecom_push + 三页企微推送逻辑统一
+
+- 日期：2026-06-06
+- 做了什么：三页飞书日报前端统一 `skip_wecom_push` 支持与企微推送决策逻辑。URL 加 `?skip_wecom_push=1` 时 payload 带该字段，服务端和前端均跳过企微；正常用户不带此字段，服务端推成功后前端不再重复推，服务端未推时前端 `sendWecom` 兜底。修复教务页仍存在的双推（旧 submitBtn handler 固定调 sendWecom）。
+- 改了哪些文件 / 路径：
+  - `/opt/jingrui-daily-v2/html/coach_feishu.html`
+  - `/opt/jingrui-daily-v2/html/consult_feishu.html`
+  - `/opt/jingrui-daily-v2/html/principal_feishu.html`
+  - 备份：`*.bak.skip_wecom_20260606_091813`
+- 验证方式：`grep` 确认三页含 `skipWecomPushFromUrl`/`performSubmit`；教务页 `sendWecom(buildText` 仅 1 处（performSubmit 兜底）；`tools/smoke_test.sh` 全通过。HTML 静态改动无需重启 service。
+- 可回滚锚点：恢复三个 `.bak.skip_wecom_20260606_091813` 文件即可。
+
+
+## 2026-06-06｜DATA1 旧电脑资料盘只读盘点与 Lexar2T 精选归档
+
+- 日期：2026-06-06
+- 做了什么：按用户要求将外置盘 DATA1 作为只读冷备处理，完成全盘盘点、分类候选、重复文件名候选、大文件清单和迁移清单；把有价值的鲸锐体育历史资料复制合并到 Lexar2T。DATA1 原盘未删除、未移动、未改名、未格式化。第一轮复制中 DATA1 曾短暂出现 `Device not configured`，后续已补跑失败的 4 个重点目录并完成验证。
+- 改了哪些文件 / 路径：
+  - 源盘只读：`/Volumes/DATA1`
+  - 精选归档：`/Volumes/Lexar2T/鲸锐体育/文档/历史资料备份/DATA1旧电脑导出精选_20260606_1045`
+  - 工作区：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045`
+  - 清单：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/lists/`
+  - 报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.html`
+  - Markdown 源：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.md`
+  - 最终状态：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/lists/final_migration_status.md`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文档/DATA1旧电脑资料盘整理.md`
+  - Obsidian 索引：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`、`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+- 验证方式：`mount | rg 'DATA1|Lexar2T'` 确认 DATA1 为 `ntfs, read-only`、Lexar2T 为 APFS 可写；`df -h /Volumes/DATA1 /Volumes/Lexar2T` 确认空间；全盘索引统计 DATA1 约 125,305 个文件、16,382 个目录；目标归档 `du -sh` 约 320G；`find "$DEST" -type f | wc -l` 为 66,742；补跑 `/Volumes/DATA1/鲸锐体育`、`鲸锐体育二中馆图纸`、`鲸锐体育工会手续` 的 rsync 退出码均为 0，补跑失败清单为空；HTML 报告已用 macOS `open` 打开验证可直接查看。
+- 可回滚锚点：DATA1 原盘未改动，无需回滚；如需撤销本次归档，可删除 `DATA1旧电脑导出精选_20260606_1045`、整理工作区报告/清单和 Obsidian 摘要/索引新增行。删除归档前必须再次确认，不能直接执行。
+
+
+## 2026-06-06｜DATA1 历史素材库二次整理入口与重复审计
+
+- 日期：2026-06-06
+- 做了什么：在 Lexar2T 上对 DATA1 归档素材做二次整理。保留 `历史资料备份/DATA1旧电脑导出精选_20260606_1045` 原貌不动，在营销目录建立 `历史素材库_DATA1_整理中`，按品牌设计、营销海报、赛事 NYBO/鲸BA、校区场馆、口播采访、合同审批、报表交接、待确认重复候选 8 类创建可用入口；生成分类索引、各类大文件清单、同名同大小重复候选和同名重复复核候选。未删除任何原件，未复制第二份 320G 资料。
+- 改了哪些文件 / 路径：
+  - 素材入口：`/Volumes/Lexar2T/鲸锐体育/营销/历史素材库_DATA1_整理中/`
+  - 二次整理工作区：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/`
+  - 分类索引：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/material_file_classification.tsv`
+  - 分类摘要：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/category_summary.tsv`
+  - 重复候选：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/duplicate_same_name_size_candidates.tsv`、`duplicate_name_review_candidates.tsv`
+  - HTML 看板：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材整理工作台_20260606.html`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/DATA1历史素材库整理入口.md`
+  - Obsidian 索引：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/业务记忆总索引.md`、`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文件清理审计表.md`
+- 验证方式：`find "$MATERIAL" -maxdepth 2 -type l | wc -l` 显示 37 个快捷入口；分类摘要显示品牌设计 836 个/22.25G、营销海报 946 个/34.60G、赛事 5,186 个/94.89G、校区场馆 1,683 个/58.10G、口播采访 261 个/32.91G、合同审批 1,763 个/3.35G、报表交接 3,964 个/25.96G、待确认 51,988 个/43.24G；同名同大小候选 3,670 组，同名候选 4,908 组；HTML 看板已用 macOS `open` 打开验证可查看。
+- 可回滚锚点：删除 `历史素材库_DATA1_整理中/`、`DATA1素材二次整理_20260606_1305/` 和对应 Obsidian 摘要/索引新增行即可回退；历史备份原件未改动。
+
+## 2026-06-06｜DATA1 素材二次整理报告与清理候选
+
+- 日期：2026-06-06
+- 做了什么：继续整理 Lexar2T 上的 DATA1 历史素材库，将素材入口细分到 8 大类多场景，共 103 个符号链接入口；生成高价值保留索引、明显垃圾候选、空文件候选、无关旧参考候选和二次整理 HTML 报告。全程未删除历史备份原件。
+- 改了哪些文件 / 路径：
+  - 素材入口：`/Volumes/Lexar2T/鲸锐体育/营销/历史素材库_DATA1_整理中`
+  - 二次整理报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材二次整理报告_20260606.html`
+  - Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材二次整理报告_20260606.md`
+  - 清理候选：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/safe_cleanup_candidates.tsv`、`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/zero_byte_candidates.tsv`、`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/unrelated_old_reference_candidates.tsv`
+  - 高价值索引：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/high_value_keep_index.tsv`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/DATA1历史素材库整理入口.md`
+- 验证方式：统计素材入口符号链接 103 个；`cleanup_summary.tsv` 显示高价值保留 14639 个/约 272.07G，明显垃圾候选 166 个/约 1.62MB，空文件候选 15 个，无关旧参考候选 52094 个/约 9.06G；HTML 报告已生成。
+- 可回滚锚点：删除二次整理报告、清理候选清单和新增符号链接入口即可回退；历史备份原件未移动、未删除。
+
+## 2026-06-06｜DATA1 归档目录实际整理
+
+- 日期：2026-06-06
+- 做了什么：按用户要求对 DATA1 归档目录本体进行实际整理，不再只做快捷入口。将顶层 43 个旧目录移动进 `_01_品牌设计与营销物料`、`_02_赛事NYBO与鲸BA`、`_03_校区场馆照片视频`、`_04_口播采访视频素材`、`_05_合同证照审批财务`、`_06_报表台账交接调研`、`_90_待确认旧资料`、`_99_空目录与系统残留`；删除明显系统/临时垃圾 166 个约 1.62MB，删除空目录 138 个；重建素材入口符号链接。
+- 改了哪些文件 / 路径：
+  - 归档目录：`/Volumes/Lexar2T/鲸锐体育/文档/历史资料备份/DATA1旧电脑导出精选_20260606_1045`
+  - 整理说明：`/Volumes/Lexar2T/鲸锐体育/文档/历史资料备份/DATA1旧电脑导出精选_20260606_1045/_00_整理说明/README.md`
+  - 移动记录：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/top_level_reclass_move_executed.tsv`
+  - 删除记录：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/delete_executed_obvious_junk.tsv`
+  - 空目录删除记录：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/delete_executed_empty_dirs.tsv`
+  - 实际整理报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1归档目录实际整理报告_20260606.html`
+- 验证方式：`find "$ARCH" -type f | wc -l` 为 66,585；`find "$ARCH" -type d | wc -l` 为 6,326；顶层只剩整理说明和分类桶；素材入口无失效符号链接；`du -sh` 总体仍约 320G。
+- 可回滚锚点：移动记录 `top_level_reclass_move_executed.tsv` 可用于把顶层目录移回；已删除的 166 个垃圾文件和 138 个空目录不恢复，均为系统元数据/快捷方式/log/空目录。
+
+
+## 2026-06-06｜Backup 共享盘精选回拷 Lexar2T
+
+- 日期：2026-06-06
+- 做了什么：按用户要求对照 `/Volumes/Backup` 与 Lexar2T，把 Backup 中高价值鲸锐资料复制回 Lexar2T 正式业务目录；Backup 原件未移动、未删除，继续作为共享硬盘使用。回拷包括品牌设计与营销物料、赛事 NYBO/鲸BA、校区场馆照片视频、口播采访视频、合同、证照审批、财务、报表、HR、调研经营资料；`_90_待确认旧资料` 暂不复制回 Lexar。
+- 改了哪些文件 / 路径：
+  - 复制计划：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/lists/copy_plan.tsv`
+  - 执行记录：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/lists/copy_executed.tsv`
+  - 校验清单：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/lists/copy_verify.tsv`
+  - rsync 日志：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/logs/rsync_all.log`
+  - HTML 报告：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.html`
+  - Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.md`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/营销素材/Backup共享盘回拷Lexar精选.md`
+  - 主要目标目录：`/Volumes/Lexar2T/鲸锐体育/营销/历史营销素材库_来自Backup_20260606/`、`/Volumes/Lexar2T/鲸锐体育/数据/赛事/历史赛事素材_来自Backup_20260606/`、`/Volumes/Lexar2T/鲸锐体育/营销/校区场馆素材_来自Backup_20260606/`、`/Volumes/Lexar2T/鲸锐体育/营销/视频口播采访素材_来自Backup_20260606/`
+- 验证方式：所有 `rsync` 任务退出码均为 0；`copy_verify.tsv` 显示逐项目标文件数等于源文件数，合计目标文件 12,783 个；`rg "error|failed|permission denied|No space|Input/output" rsync_all.log` 无命中；HTML 报告已用 macOS `open` 打开；`df -h` 显示 Lexar2T 剩余约 665Gi。
+- 可回滚锚点：Backup 原件未改动，无需回滚源盘；如需撤销本次 Lexar 回拷，可按 `copy_executed.tsv` 的 target 列逐项删除目标目录，但删除前必须再次确认。
+
+
+## 2026-06-06｜鲸锐体育业务目录第一轮细化治理
+
+- 日期：2026-06-06
+- 做了什么：按用户要求对 `/Volumes/Lexar2T/鲸锐体育` 做第一轮全目录梳理和真实整治。五个正式大桶不变，将桶内拆成数据报表、HR、薪酬绩效、合同、证照、财务、价格、赛事、小麦 API、品牌、活动、私域、海报、校区场馆、视频、历史素材、经营报告、方案制度、资料治理、学习资料、技术系统等二级结构；移动明显错桶目录和根目录散落文件；修复历史素材入口失效符号链接。未删除业务资料。
+- 改了哪些文件 / 路径：
+  - 治理范围：`/Volumes/Lexar2T/鲸锐体育`
+  - 工作区：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700`
+  - 全文件库存：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/file_inventory.tsv`
+  - 迁移计划：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/directory_move_plan.tsv`
+  - 执行记录：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/directory_move_executed.tsv`
+  - 链接修复记录：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/fix_historical_entry_symlinks.tsv`
+  - HTML 报告：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/reports/鲸锐体育目录治理报告_20260606.html`
+  - Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/reports/鲸锐体育目录治理报告_20260606.md`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/文档/鲸锐体育目录治理.md`
+  - 新增/更新各大桶 README：`/Volumes/Lexar2T/鲸锐体育/README.md`、`数据/README.md`、`营销/README.md`、`文档/README.md`、`学习资料/README.md`、`技术系统/README.md`
+- 验证方式：`directory_move_executed.tsv` 显示 75 条移动成功、2 条 `.DS_Store` 跳过、0 条错误；`find /Volumes/Lexar2T/鲸锐体育 -type l ! -exec test -e {} \; -print` 结果为空；HTML 报告已用 macOS `open` 打开；顶层检查显示只剩五个正式大桶、README 和 macOS `.DS_Store`。
+- 可回滚锚点：按 `/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/directory_move_executed.tsv` 的 `target -> source` 可逐条反向移动回滚；本轮未删除业务资料。历史素材入口链接修复可按 `/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/fix_historical_entry_symlinks.tsv` 追溯旧 target。
+
+## 2026-06-07｜办公文档处理环境一次性补齐
+
+- 日期：2026-06-07
+- 做了什么：按用户要求补齐 Codex / Cursor 日常办公文档处理环境，减少后续处理 Word、Excel、PPT、PDF、HTML、Markdown、图表、图片、OCR 时反复提示缺依赖。建立专用 Python 虚拟环境，安装办公处理包；安装 pandoc、qpdf、ghostscript、mupdf-tools、Marp CLI、decktape；生成一键体检脚本和环境说明；同步 Obsidian 摘要。
+- 改了哪些文件 / 路径：
+  - 环境目录：`/Volumes/Lexar2T/AI协作/脚本/office_tools/`
+  - Python 环境：`/Volumes/Lexar2T/AI协作/脚本/office_tools/.venv`
+  - 依赖清单：`/Volumes/Lexar2T/AI协作/脚本/office_tools/requirements.txt`
+  - 体检脚本：`/Volumes/Lexar2T/AI协作/脚本/office_tools/office_healthcheck.py`
+  - 环境说明：`/Volumes/Lexar2T/AI协作/脚本/office_tools/README.md`
+  - 体检报告：`/Volumes/Lexar2T/AI协作/脚本/office_tools/healthcheck_out/healthcheck_report.json`
+  - agent_memory：`/Volumes/Lexar2T/AI协作/agent_memory/progress.md`、`/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+  - Obsidian 摘要：`/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/办公文档处理环境.md`
+  - Obsidian 索引：`/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/AI协作索引.md`
+- 验证方式：执行 `/Volumes/Lexar2T/AI协作/脚本/office_tools/.venv/bin/python /Volumes/Lexar2T/AI协作/脚本/office_tools/office_healthcheck.py`；结果显示 Python 模块全部 OK，docx/xlsx/pptx/pdf/html 样本生成与读取 OK，pandoc docx→html OK；命令行工具 `pandoc`、`qpdf`、`gs`、`mutool`、`pdftotext`、`pdftoppm`、`magick`、`tesseract`、`marp`、`decktape` 可用。
+- 可回滚锚点：删除 `/Volumes/Lexar2T/AI协作/脚本/office_tools/` 可移除专用环境；如需卸载全局工具，可按需执行 `npm uninstall -g @marp-team/marp-cli decktape` 和 `brew uninstall pandoc qpdf ghostscript mupdf-tools`。LibreOffice 未安装成功，无需回滚；Homebrew cask 指向旧版 25.2.3 下载地址 404，官方 26.2.4 DMG 本次因镜像下载过慢中断。
+- 追加进展（2026-06-07 11:05）：已用官方 `LibreOffice_26.2.4_MacOS_aarch64.dmg` 通过 `aria2c` 下载并安装到 `/Applications/LibreOffice.app`；验证 `'/Applications/LibreOffice.app/Contents/MacOS/soffice' --headless --convert-to pdf` 可将 `sample.docx`、`sample.xlsx`、`sample.pptx` 分别转换为 PDF。同步更新 `office_healthcheck.py`、`README.md`、agent_memory 与 Obsidian 摘要，办公环境现已形成完整闭环。
+
+## 2026-06-07 11:46 CST
+
+- 日期：2026-06-07
+- 做了什么：排查 VS Code 自带智能体聊天框新会话出现 `Error during execution`。读取 VS Code/Copilot/Claude/GitHub Authentication/network/exthost 日志，判断主要风险集中在 Copilot 免费受限账号、GitHub 429/网络请求失败、Claude 侧 `nano-banana` MCP SSE 持续掉线，以及当前工作区非 git 仓库。
+- 改了哪些文件 / 路径：更新 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md` 与 `/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`，未修改 VS Code 配置。
+- 验证方式：只读检查 `~/Library/Application Support/Code/logs/20260607T092023/` 下 GitHub Copilot Chat、Anthropic Claude Code、GitHub Authentication、network、exthost 日志；读取 VS Code User settings、mcp.json、chatLanguageModels.json。
+- 可回滚锚点：如需回滚，仅恢复上述两个 `agent_memory` 文件到本次修改前内容；VS Code 配置无变更无需回滚。
+
+## 2026-06-07｜补齐 7 个指定 skills
+
+- 日期：2026-06-07
+- 做了什么：检查并补齐用户点名的 7 个 skills：`agentreach`、`khazix`、`opencli`、`notelm`、`humanizer`、`dbs`、`baoyu`。确认 `dbs` 原本已安装；新增安装 `humanizer`、`neat-freak`、`cadence-planner`、`team-composer`、`opencli-browser`、`baoyu-markdown-to-html`。其中 `agentreach`、`notelm`、`khazix` 属于仓库或作者名，对应实际 skill 名分别为 `cadence-planner`、`team-composer`、`neat-freak`。
+- 改了哪些文件 / 路径：
+  - skills 目录：`/Users/sardguo/.codex/skills/humanizer`
+  - skills 目录：`/Users/sardguo/.codex/skills/neat-freak`
+  - skills 目录：`/Users/sardguo/.codex/skills/cadence-planner`
+  - skills 目录：`/Users/sardguo/.codex/skills/team-composer`
+  - skills 目录：`/Users/sardguo/.codex/skills/opencli-browser`
+  - skills 目录：`/Users/sardguo/.codex/skills/baoyu-markdown-to-html`
+  - 进度记录：`/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+- 验证方式：逐项检查 `~/.codex/skills/` 目录存在，并确认关键文件 `SKILL.md` 已落地；最终核对目录包括 `dbs`、`humanizer`、`neat-freak`、`cadence-planner`、`team-composer`、`opencli-browser`、`baoyu-markdown-to-html`。
+- 可回滚锚点：如需撤回本次安装，可删除上述 6 个新增 skills 目录；`dbs` 为原有 skill，不应删除。
+
+## 2026-06-07｜Lexar2T 目录体检
+
+- 日期：2026-06-07
+- 做了什么：按用户要求检查昨天整理后的 `/Volumes/Lexar2T` 文件夹，进行只读审计。核对顶层容量、废弃目录是否重建、`AI协作`/`鲸锐体育`/`工具杂项` 的主要容量来源、Git 垃圾对象和可操作清理候选；未移动、未删除业务资料。
+- 改了哪些文件 / 路径：
+  - HTML 报告：`/Volumes/Lexar2T/AI协作/暂存/Lexar2T目录体检_20260607.html`
+  - 进度记录：`/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 工作日志：`/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：执行 `du -sh /Volumes/Lexar2T/*`、`du -sh /Volumes/Lexar2T/{工具杂项,鲸锐体育,AI协作}/*`、`find` 检查废弃目录与系统垃圾、`git -C /Volumes/Lexar2T/AI协作 count-objects -vH`、`git fsck --full --no-reflogs`；确认 `AI协作/.git` 有 231.38 MiB Git 垃圾对象，根目录未发现 `workbuddy/` 或 `vs code/` 重建。
+- 可回滚锚点：本轮只新增 HTML 报告并更新两处记录；如需撤回，删除报告文件，并按本条记录前内容恢复 `progress.md` 与 `work_log.md` 即可。未对业务资料执行删除或移动。
+
+## 2026-06-07｜Lexar2T 低风险清理执行
+
+- 日期：2026-06-07
+- 做了什么：按用户确认“筛选出来能清理的就清理掉”，执行低风险清理。清理 `AI协作` 仓库 Git 垃圾对象；删除已安装完成的 LibreOffice DMG 安装包和空 installers 目录；清理可访问目录中的 `.DS_Store`、`Thumbs.db`、`*.pyc`。未处理 `工具杂项/系统盘` 854G 大块，未删除 `鲸锐体育` 业务素材或历史资料。
+- 改了哪些文件 / 路径：
+  - Git 仓库对象库：`/Volumes/Lexar2T/AI协作/.git`
+  - 删除文件：`/Volumes/Lexar2T/AI协作/暂存/installers/LibreOffice_26.2.4_MacOS_aarch64.dmg`
+  - 删除空目录：`/Volumes/Lexar2T/AI协作/暂存/installers`
+  - 清理对象：`/Volumes/Lexar2T` 下可访问目录中的 `.DS_Store`、`Thumbs.db`、`*.pyc`
+  - 进度记录：`/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
+  - 工作日志：`/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+- 验证方式：清理前 `AI协作/.git` 684M、`AI协作/暂存/installers` 281M，`git count-objects -vH` 显示 `size-garbage: 231.38 MiB`；清理后 `AI协作/.git` 8.2M、`AI协作/暂存` 12K、`AI协作` 总体 636M，`git count-objects -vH` 显示 `garbage: 0`、`size-garbage: 0 bytes`。可访问目录系统缓存主体已删除，少量 `.DS_Store` 可能由 Finder 或目录访问即时重建，空间可忽略。
+- 可回滚锚点：Git 垃圾对象和系统缓存属于可重建清理项，不保留回滚；LibreOffice 已安装在 `/Applications/LibreOffice.app` 并有 `office_tools` 说明记录，如需重新获得安装包需重新下载。未删除业务资料，无业务回滚动作。
+
+## 2026-06-07｜日报异常中心 P2 责任人建议和催办话术
+
+- 日期：2026-06-07
+- 做了什么：继续推进鲸锐日报系统异常中心，在 P1 处理备注/处理人追溯基础上新增 P2 能力：每条异常返回并展示责任人建议、建议原因和可复制催办话术。责任规则保持轻量：缺报按角色建议校区教练负责人/校区顾问负责人/校区负责人，官方营收缺失、负数异常和风险事件建议校区负责人，有课无课消建议教练负责人；前端新增“复制催办话术”按钮，保留“标记已处理”备注流程。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`。
+- 验证方式：生产只读检查 `systemctl status daily-report` active、`/health` healthy；本地 `python3 -m py_compile daily_quality_center_p2/quality_resolve.py` 通过；本地页面脚本 `new Function(...)` 通过；生产 `python3 -m py_compile /opt/jingrui-daily-v2/routes/quality_resolve.py` 通过；接口 `/api/quality/center?date=2026-06-07&limit=1` 返回 `suggested_owner/owner_reason/nudge_text/resolution_note/resolved_by/salary_blocking`；`/quality_center_content.html` HTTP 200、`/summary.html` HTTP 200；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780816124`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.quality_center_p2_owner_nudge_20260607_150440`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_center_p2_owner_nudge_20260607_150440`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`，本轮未改数据库结构。
+
+## 2026-06-07｜日报系统 P0 管理台高风险写接口权限收口
+
+- 日期：2026-06-07
+- 做了什么：按“管理台权限先收口”的路线，给鲸锐日报系统高风险写接口增加企微总部管理权限要求。扩展 `register_route` 支持 `required_role` 元数据；`app.py` 复用企微 session 校验 `platform_console`；异常处理、薪酬计算/确认/人员薪资编辑、校区目标、个人目标、考勤审批、手动考勤、质量扫描、配置保存等写操作现在需要 token + 企微总部管理 session。员工提报和普通读接口暂保留兼容，避免总控台和 smoke 断开。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/route_table.py`、`/opt/jingrui-daily-v2/app.py`、`/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/routes/targets.py`、`/opt/jingrui-daily-v2/routes/personal_targets.py`、`/opt/jingrui-daily-v2/routes/attendance.py`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`。
+- 验证方式：生产只读检查 `daily-report.service` active、`/health` healthy；本地与生产 `python3 -m py_compile` 均通过；普通 token 读接口 `/api/admin/config`、`/api/salary/summary` HTTP 200；无企微总部 session 的 `/api/quality/resolve`、`/api/salary/calculate`、`/api/targets` 返回 403 `需要企微总部管理权限`；带临时总部 session 的 `/api/quality/resolve` 通过权限层并返回业务层 `issue not found or already resolved`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780817587`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/app.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/route_table.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/routes/salary.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/routes/targets.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/routes/personal_targets.py.bak.auth_p0_20260607_152044`、`/opt/jingrui-daily-v2/routes/attendance.py.bak.auth_p0_20260607_152044`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`，本轮未改数据库结构。
+
+## 2026-06-07｜日报系统权限拒绝审计补齐
+
+- 日期：2026-06-07
+- 做了什么：在 P0 管理台高风险写接口权限收口后，继续补齐审计链路。`app.py` 的 `send_forbidden` 现在会把被拒绝的管理动作写入 `audit_logs`，action 为 `forbidden_management_action`，记录接口路径、所需角色、actor_source、IP 和 User-Agent 等请求元数据。这样后续能追踪共享 token 或非总部 session 尝试执行关键写动作的情况。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/app.py`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`。
+- 验证方式：生产备份后本地 `python3 -m py_compile daily_auth_p0/app.py` 通过；生产 `python3 -m py_compile /opt/jingrui-daily-v2/app.py` 通过；重启 `daily-report.service` 后 `/health` healthy；无企微总部 session 请求 `POST /api/salary/calculate` 返回 403，`audit_logs` 中 `forbidden_management_action` 计数从 0 增至 1，最新记录为 `api|/api/salary/calculate|success=0|required_role:platform_console|legacy_token`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780819069`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/app.py.bak.auth_audit_20260607_155347`；如需回滚，复制该备份覆盖 `/opt/jingrui-daily-v2/app.py` 后执行 `systemctl restart daily-report`，本轮未改数据库结构。
+
+## 2026-06-07｜日报总控台管理权限提示层
+
+- 日期：2026-06-07
+- 做了什么：在总控台 `summary.html` 前端接入 `platform_console` 状态提示。页面现在会显示管理权限提示条：企微总部管理账号显示“企微总部管理权限已启用”；企微非总部账号或仅口令链接进入时显示“可查看页面，薪酬确认、目标配置、异常处理等写操作需要企微总部管理权限”。本轮只做页面提示层，不收管理 GET，不影响员工提报和普通读取。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/summary.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`。
+- 验证方式：生产备份后本地页面脚本 `new Function(...)` 语法检查通过；生产 `/summary.html?token=...` HTTP 200，页面内容包含 `consoleNotice`、`platform_console` 和“口令链接只读模式”提示文案；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780824717`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/summary.html.bak.console_notice_20260607_172942`；如需回滚，复制该备份覆盖 `/opt/jingrui-daily-v2/html/summary.html` 即可，静态 HTML 回滚无需重启服务。
+
+## 2026-06-07｜日报管理子页面只读按钮态
+
+- 日期：2026-06-07
+- 做了什么：继续推进管理台权限前端闭环。总控台 iframe 现在会向子页面传 `console_mode=rw/ro`；异常中心、薪酬结算、配置中心根据该参数显示只读提示，并在只读模式下禁用高风险写按钮。异常中心保留查看和复制催办话术，禁用“标记已处理”；薪酬页保留查看和导出，禁用“重新计算”和底薪/课时单价编辑；配置中心保留刷新、tab 切换和问题刷新，禁用保存配置、新增/删除、目标保存、关闭问题等写按钮。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/summary.html`、`/opt/jingrui-daily-v2/html/quality_center_content.html`、`/opt/jingrui-daily-v2/html/salary_content.html`、`/opt/jingrui-daily-v2/html/admin_config_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`。
+- 验证方式：本地四个页面脚本 `new Function(...)` 语法检查通过；生产四个页面带 `console_mode=ro` 参数均 HTTP 200；生产文件包含 `console_mode`、`readonlyNote` 和“只读模式”提示文案；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780825358`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/summary.html.bak.readonly_buttons_20260607_173603`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.readonly_buttons_20260607_173603`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.readonly_buttons_20260607_173603`、`/opt/jingrui-daily-v2/html/admin_config_content.html.bak.readonly_buttons_20260607_173603`；如需回滚，复制对应备份覆盖原 HTML 文件即可，静态 HTML 回滚无需重启服务。
+
+## 2026-06-07｜日报配置中心 P0 人员变更记录
+
+- 日期：2026-06-07
+- 做了什么：继续按“域名后全链路审视”的优先级推进配置中心 P0。新增 `staff_change_log` 人员变更记录表，并把它纳入 `/health/deep`；配置保存时会对人员名单前后状态做 diff，记录新增、移除、信息变更和 `effective_month`；薪酬人员字段编辑时记录 `base_salary`、`per_session_rate` 的变更；配置中心高级区域新增“人员变更记录”读取区，方便按目标月份查看。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/app.py`、`/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/admin_config_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/health/deep` healthy 且包含 `staff_change_log`；生产 `/api/staff/change-log?month=2026-06&limit=5` 返回 `success=True`，当前 0 条记录；生产 `admin_config_content.html?console_mode=ro` HTTP 200，页面包含“人员变更记录”和 `/api/staff/change-log`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780827589`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/app.py.bak.staff_change_log_20260607_181048`、`/opt/jingrui-daily-v2/routes/salary.py.bak.staff_change_log_20260607_181048`、`/opt/jingrui-daily-v2/html/admin_config_content.html.bak.staff_change_log_20260607_181732`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。本轮新增数据库表，回滚代码后可保留空表作为历史兼容，不建议直接删表。
+
+## 2026-06-07｜日报目标变更审计与月末锁定
+
+- 日期：2026-06-07
+- 做了什么：继续按“域名后全链路审视”的顺序推进目标治理。新增目标月份锁定和目标变更审计：校区目标、个人目标单条保存、批量保存、删除、按花名册对齐都会写入 `target_change_log`；目标月份锁定后，无修正说明的目标写入返回 423，填写修正说明后总部管理账号仍可调整，并记录为锁定后修正。配置中心“目标”页新增锁定状态、锁定/解锁按钮和目标变更记录表。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/target_governance.py`、`/opt/jingrui-daily-v2/routes/__init__.py`、`/opt/jingrui-daily-v2/routes/targets.py`、`/opt/jingrui-daily-v2/routes/personal_targets.py`、`/opt/jingrui-daily-v2/html/admin_config_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/api/target/month-lock?month=2026-06` 返回 `success=True` 且当前未锁定；生产 `/api/target/change-log?month=2026-06&limit=5` 返回 `success=True` 且当前 0 条；生产 `admin_config_content.html?console_mode=ro` HTTP 200，页面包含“目标变更记录”、`target/month-lock`、`target/change-log`；临时月份 `2099-12` 功能验证通过：锁定成功、无修正说明目标写入返回 423、带修正说明写入成功并生成 `create/lock` 两条记录；测试月份数据已清理，`target_change_log`、`target_month_locks`、`campus_targets` 中 `2099-12` 计数均为 0；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780829100`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/targets.py.bak.target_governance_20260607_182741`、`/opt/jingrui-daily-v2/routes/personal_targets.py.bak.target_governance_20260607_182741`、`/opt/jingrui-daily-v2/routes/__init__.py.bak.target_governance_20260607_182741`、`/opt/jingrui-daily-v2/html/admin_config_content.html.bak.target_governance_20260607_182741`；新增文件 `/opt/jingrui-daily-v2/routes/target_governance.py` 如需回滚可删除，并恢复上述备份后执行 `systemctl restart daily-report`。本轮新增数据库表，回滚代码后建议保留表作为历史兼容，不建议直接删表。
+
+## 2026-06-07｜日报薪酬 HR 手动扣款明细
+
+- 日期：2026-06-07
+- 做了什么：继续按链路审视补齐薪酬预结算链路。新增 HR 手动扣款明细表 `salary_manual_adjustments`，记录月份、姓名、校区、扣款金额、原因、附注、操作人、操作来源、创建时间和撤销信息；`monthly_salary_summary` 增加 `manual_deduction` 与 `deduction_note`，薪酬计算口径调整为“底薪 + 课时费 + 提成 - 考勤扣款 - 手动扣款”。薪酬页新增手动扣款列、扣款按钮和扣款明细表；已复核或锁定的薪酬行不能新增或撤销扣款；CSV 导出新增手动扣款和扣款说明。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/salary_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产表结构验证通过：`salary_manual_adjustments` 存在，`monthly_salary_summary` 包含 `manual_deduction/deduction_note`；生产 `/api/salary/manual-deductions?month=2026-06` 返回 `success=True`；生产 `salary_content.html?console_mode=ro` HTTP 200，页面包含“手动扣款”和新接口调用；临时月份 `2099-11` 功能验证通过：新增扣款成功、汇总 `manual_deduction=12.34`、列表 1 条、撤销成功、汇总归零；测试月份数据已清理，`salary_manual_adjustments`、`monthly_salary_summary` 中 `2099-11` 计数均为 0；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780829842`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/salary.py.bak.salary_adjustments_20260607_185002`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.salary_adjustments_20260607_185002`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。本轮新增数据库表和列，回滚代码后建议保留表和列作为历史兼容，不建议直接删表或删列。
+
+## 2026-06-07｜日报薪酬复核前检查与质量阻断
+
+- 日期：2026-06-07
+- 做了什么：继续补齐薪酬预结算闭环。新增 `/api/salary/precheck` 复核前检查接口，检查目标月份是否锁定、高/中风险数据问题是否已处理、手动扣款原因是否完整、薪酬草稿是否已生成；`/api/salary/confirm` 在检查不通过时返回 HTTP 409，不更新薪酬状态。薪酬页新增“复核前检查”按钮和结果面板，让阻断原因可见。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/salary_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/api/salary/precheck?month=2026-06` 返回 `success=True`、`passed=False`，阻断原因为目标月份未锁定和高/中风险数据问题未处理；生产 `/api/salary/confirm` 在预检查未通过时返回 HTTP 409，未更新薪酬状态；生产 `salary_content.html?console_mode=ro` HTTP 200，页面包含“复核前检查”和 `/api/salary/precheck`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780830192`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/salary.py.bak.salary_precheck_20260607_190028`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.salary_precheck_20260607_190028`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报薪酬质量阻断聚合明细
+
+- 日期：2026-06-07
+- 做了什么：在薪酬复核前检查基础上继续增强可执行性。`/api/salary/precheck` 现在会返回 `quality_blockers`，把当月 open 高/中风险数据问题按严重度、问题类型、校区聚合，并按严重度与数量排序取 Top 12；薪酬页复核前检查面板显示“质量阻断 Top”，让薪酬 blockers 能快速定位到校区和问题类型。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/salary_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/api/salary/precheck?month=2026-06` 返回 `quality_blockers` 12 条，当前 Top 为缺报：一中校区 36、中海环宇校区 29、阅海校区 24；生产 `salary_content.html?console_mode=ro` HTTP 200，页面包含“质量阻断 Top”和 `quality_blockers`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780830494`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/salary.py.bak.salary_precheck_detail_20260607_190545`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.salary_precheck_detail_20260607_190545`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报异常中心本月薪酬阻断模式
+
+- 日期：2026-06-07
+- 做了什么：继续把薪酬预检查 blockers 变成可处理队列。`/api/quality/center` 支持 `month=YYYY-MM` 和 `salary_blocking=1`，可按整月筛出会阻断薪酬的高/中风险问题；异常中心页面新增“本月薪酬阻断”按钮，点击后按当前日期所在月份加载阻断项，并继续保留校区筛选、复制催办话术和标记已处理。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/api/quality/center?month=2026-06&salary_blocking=1&status=open&limit=5` 返回 `success=True`，本月阻断项 161 条，返回问题均带 `salary_blocking=True`；生产 `quality_center_content.html?console_mode=ro` HTTP 200，页面包含“本月薪酬阻断”和新参数；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780830928`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.quality_salary_blocking_20260607_191256`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_salary_blocking_20260607_191256`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报异常中心批量标记已处理
+
+- 日期：2026-06-07
+- 做了什么：继续补齐异常处理闭环。新增 POST `/api/quality/resolve-batch`，支持一次批量关闭最多 200 条异常，必须填写统一处理备注；异常中心页面为每条异常增加勾选框，并新增“批量标记已处理”按钮。只读模式下勾选框和批量按钮禁用。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 noop 验证 POST `/api/quality/resolve-batch` 使用不存在的测试 key 返回 `success=True`、`requested=1`、`resolved=0`，未改真实数据；生产 `quality_center_content.html?console_mode=ro` HTTP 200，页面包含“批量标记已处理”、`resolve-batch`、`issue-check`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780831406`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.quality_batch_resolve_20260607_191846`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_batch_resolve_20260607_191846`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报异常中心处理进度看板
+
+- 日期：2026-06-07
+- 做了什么：继续补齐异常处理推进视图。新增 GET `/api/quality/progress`，支持按 `month=YYYY-MM` 和 `salary_blocking=1` 统计薪酬阻断问题的处理进度，返回按校区和按建议责任人的 total/open/resolved/high_open；异常中心页面新增“处理进度”面板，在“本月薪酬阻断”模式下显示。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 `/api/quality/progress?month=2026-06&salary_blocking=1` 返回 `success=True`，total 296、open 158、resolved 138；当前校区 Top 为一中校区 open 37、中海环宇校区 open 28，责任 Top 为校区教练负责人 open 111、校区负责人 open 33；生产 `quality_center_content.html?console_mode=ro` HTTP 200，页面包含“处理进度”和 `/api/quality/progress`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780831906`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.quality_progress_20260607_192810`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_progress_20260607_192810`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报异常中心进度看板一键筛选
+
+- 日期：2026-06-07
+- 做了什么：继续增强异常中心处理进度看板。`/api/quality/center` 支持 `owner` 筛选；处理进度面板的“按校区”和“按建议责任人”行可直接点击，点击后过滤下方异常列表，便于从进度指标直接进入处理队列。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/quality_resolve.py`、`/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 owner 筛选 `owner=校区教练负责人` 返回 111 条且列表项建议责任人为校区教练负责人；生产 campus 筛选 `campus=一中校区` 返回 36 条；生产 `quality_center_content.html?console_mode=ro` HTTP 200，页面包含 `data-owner-filter`、`data-campus-filter`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780832488`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/quality_resolve.py.bak.quality_progress_filter_20260607_193621`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_progress_filter_20260607_193621`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报异常中心分组催办文案复制
+
+- 日期：2026-06-07
+- 做了什么：继续增强异常中心催办效率。页面新增“复制分组催办”按钮，基于当前筛选结果按“建议责任人｜校区”分组生成批量催办文案；每组最多列出 30 条异常，超出时显示剩余数量，便于按责任人或校区一次性转发。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/quality_center_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 HTML 内嵌 JS 语法检查通过；生产静态页面上传后无需重启服务；生产 `quality_center_content.html?console_mode=ro` HTTP 200，页面包含“复制分组催办”、`copyGroupNudgeBtn`、`lastIssues`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780833257`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.quality_batch_nudge_20260607_194634`；如需回滚，复制该备份覆盖原 HTML 文件即可。
+
+## 2026-06-07｜日报薪酬复核与最终锁薪
+
+- 日期：2026-06-07
+- 做了什么：继续补齐薪酬闭环。新增 POST `/api/salary/lock` 最终锁薪接口，锁薪前复用 `/api/salary/precheck`，检查不通过返回 HTTP 409；通过后只把已复核 `confirmed` 的薪酬行改为 `locked`。薪酬页新增“复核本月草稿”和“最终锁定本月”按钮，只读模式禁用。锁定后既有重新计算、手动扣款和撤销扣款逻辑继续保持不可改。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/salary_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile` 通过并重启 `daily-report.service`；生产 POST `/api/salary/lock` 在当前 2026-06 目标未锁定且仍有 158 条高/中风险问题未处理时返回 HTTP 409，未锁薪；生产 `salary_content.html?console_mode=ro` HTTP 200，页面包含“复核本月草稿”“最终锁定本月”和 `/api/salary/lock`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780833918`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/salary.py.bak.salary_lock_20260607_195947`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.salary_lock_20260607_195947`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报薪酬页目标配置入口联动
+
+- 日期：2026-06-07
+- 做了什么：继续降低薪酬复核 blockers 的处理成本。薪酬页顶部新增“目标配置”入口；当复核前检查发现目标月份未锁定时，检查面板显示“去目标配置锁定本月目标”按钮，减少在薪酬页和配置中心之间来回找入口。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/salary_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 HTML 内嵌 JS 语法检查通过；生产静态页面上传后无需重启服务；生产 `salary_content.html?console_mode=ro` HTTP 200，页面包含“目标配置”、`targetConfigHref`、“去目标配置锁定本月目标”；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780834335`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/salary_content.html.bak.salary_target_link_20260607_201037`；如需回滚，复制该备份覆盖原 HTML 文件即可。
+
+## 2026-06-07｜日报配置中心目标 tab 深链
+
+- 日期：2026-06-07
+- 做了什么：继续优化薪酬 blockers 的处理入口。配置中心现在支持 `#goals` 和 `?panel=goals` 自动打开“目标”tab；从薪酬页跳转到目标配置时，可以直接落到目标页，减少手动切 tab。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/admin_config_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 HTML 内嵌 JS 语法检查通过；生产静态页面上传后无需重启服务；生产 `admin_config_content.html?console_mode=ro#goals` HTTP 200，页面包含 `openInitialPanel` 与 `location.hash`；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780834753`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/admin_config_content.html.bak.admin_goals_deeplink_20260607_201524`；如需回滚，复制该备份覆盖原 HTML 文件即可。
+
+## 2026-06-07｜日报链路后续 1-5 合并补齐
+
+- 日期：2026-06-07
+- 做了什么：按用户要求一次性补齐后续 1-5：① 薪酬页异常中心入口联动，预检查出现质量 blockers 时显示“去异常中心处理本月薪酬阻断”；② 异常中心支持 URL 参数 `salary_blocking=1&month=YYYY-MM` 自动进入本月薪酬阻断模式，并新增“复制处理清单”；③ 目标锁定前增加前端检查，覆盖校区目标缺失、个人目标人数与启用花名册不一致、当月人员变更记录存在；④ 目标页新增“锁定后修正单”视图，展示锁定后带修正说明的目标变更；⑤ 薪酬复核/锁薪审计补齐，记录 `salary_confirm`、`salary_confirm_blocked`、`salary_lock`、`salary_lock_blocked`。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/routes/salary.py`、`/opt/jingrui-daily-v2/html/salary_content.html`、`/opt/jingrui-daily-v2/html/quality_center_content.html`、`/opt/jingrui-daily-v2/html/admin_config_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 `python3 -m py_compile` 通过；本地 3 个 HTML 内嵌 JS 语法检查通过；生产 `python3 -m py_compile routes/salary.py` 通过并重启 `daily-report.service`；生产薪酬页、异常中心、配置中心均 HTTP 200 且包含新增入口/视图；生产薪酬复核阻断审计验证通过，`salary_confirm_blocked` 计数从 0 到 1；生产异常中心薪酬阻断 URL 验证通过，`salary_blocking=True`，当前 2026-06 open 阻断 154 条；`tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780836153`。
+- 可回滚锚点：`/opt/jingrui-daily-v2/routes/salary.py.bak.batch_12345_20260607_202822`、`/opt/jingrui-daily-v2/html/salary_content.html.bak.batch_12345_20260607_202822`、`/opt/jingrui-daily-v2/html/quality_center_content.html.bak.batch_12345_20260607_202822`、`/opt/jingrui-daily-v2/html/admin_config_content.html.bak.batch_12345_20260607_202822`；如需回滚，复制对应备份覆盖原文件后执行 `systemctl restart daily-report`。
+
+## 2026-06-07｜日报总控台月末闭环与三端提报全回归
+
+- 日期：2026-06-07
+- 做了什么：按用户要求继续做完剩余链路并从头到尾回归。总控台 `summary.html` 新增本月闭环总览条，读取目标锁定、薪酬复核前检查、异常中心薪酬阻断处理进度，并提供异常中心、薪酬复核、目标锁定、月末 SOP 直达入口；新增 `month_end_sop_content.html` 月末闭环页面，集中展示目标、异常、薪酬预检和薪酬草稿状态，提供月末操作顺序与处理清单复制。只读/可写体验继续由企微总部权限决定，非总部或口令模式为只读，总部企微 session 为可写。
+- 改了哪些文件 / 路径：生产文件 `/opt/jingrui-daily-v2/html/summary.html`、`/opt/jingrui-daily-v2/html/month_end_sop_content.html`；本机任务记录 `/Users/sardguo/Desktop/AI工作台/agent_memory/progress.md`、`/Users/sardguo/Desktop/AI工作台/agent_memory/bugs.md`；工作日志 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 验证方式：本地 HTML 内嵌 JS 语法检查通过（总控台、月末 SOP、薪酬页、异常中心、配置中心）；生产 `/health`、`/health/deep` 均 healthy；生产总控台、月末 SOP、薪酬页、异常中心、配置中心、入口页、校长/顾问/教练三端及三端 feishu 跳转页均 HTTP 200；生产 `/api/salary/precheck`、`/api/quality/progress`、`/api/target/month-lock` 均正常返回；三端提报 API 实测通过：`principal`、`consult`、`coach` 使用 2099-12-31 测试日期和 `skip_wecom_push=true` 均提交成功，`/api/check-submitted` 三端均返回 true；测试 `reports`、`audit_logs`、测试备份 JSON 和审计 JSONL 残留均已清理；最终 `tools/smoke_test.sh` 通过，输出目录 `/tmp/smoke_1780839812`。
+- 当前业务状态：2026-06 薪酬预检接口正常返回，但业务状态仍为 `passed=False`，原因是目标月份未锁定且仍有高/中风险薪酬阻断异常未处理；这是待处理业务阻断，不是系统 bug。
+- 可回滚锚点：`/opt/jingrui-daily-v2/html/summary.html.bak.final_regression_20260607_211127`、`/opt/jingrui-daily-v2/html/month_end_sop_content.html.bak.final_regression_20260607_211127`（如当时存在旧文件）；本次只改静态 HTML，回滚复制备份覆盖即可，无需重启 `daily-report.service`。

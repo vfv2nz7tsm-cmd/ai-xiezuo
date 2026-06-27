@@ -1,31 +1,58 @@
+---
+title: AI 协作索引
+type: index
+tags:
+  - AI协作
+date: 2026-06-04
+---
+
 # AI 协作索引
 
-用于放跨 AI 工具规则、常用提示词、工作日志摘要和长期上下文入口。
+跨 AI 工具规则、技能、工作日志摘要和长期上下文。
 
-> **2026-06-02：** 用户指定 **Cursor 为唯一 Agent**。后续任务统一走 `AGENTS.md` + `agent_memory/` + 共用 `work_log.md`，不再分 Codex / Claude Code / WorkBuddy 多轨。
+> **2026-06-06 起：** Cursor 因地区模型限制不再作为核心 Agent。主工作流切换为 VS Code + Codex，统一走 `AGENTS.md` + `agent_memory/` + 共用 `work_log.md`。
 
-## 关键文件
+## 规约与状态
 
-- `/Volumes/Lexar2T/AI协作/AGENTS.md`
-- `/Volumes/Lexar2T/AI协作/agent_memory/context.md`
-- `/Volumes/Lexar2T/AI协作/agent_memory/progress.md`
-- `/Volumes/Lexar2T/AI协作/agent_memory/bugs.md`
+| 文件 | 用途 |
+|------|------|
+| `~/Desktop/AI工作台/AGENTS.md` | 跨工具规约真源 |
+| `agent_memory/context.md` | 当前项目上下文 |
+| `agent_memory/progress.md` | 任务进度 |
+| `agent_memory/bugs.md` | 活跃风险 |
+| `脚本/sync_ai_memory_mirror.sh` | 可选 Lexar 记忆镜像同步 |
 
-## 核心入口
+## 核心笔记
 
-- [[AI协作/工作日志与提示词/Agent技能总索引-20260602|Agent 技能总索引 · 2026-06-02]]
-- [[AI协作/工作日志与提示词/企微登录配置指南-20260602|企微真实登录配置指南 · 2026-06-02]]
-- [[AI协作/工作日志与提示词/AI协作与业务上下文总览|AI 协作与业务上下文总览]]
-- [[AI协作/工作日志与提示词/个人使用画像-郭仲奇-跨AI协作版|个人使用画像 · 郭仲奇（跨 AI 协作版）]]
-- [[AI协作/工作日志与提示词/近期AI推进情况简报-20260529|近期 AI 推进情况简报 · 2026-05-29]]
-- [[40天宣传海报提示词|40 天宣传海报 nanobanana 生图提示词]]
-- [[karpathy-mindset-skill|karpathy-mindset skill · LLM/AI 不确定性任务方法论（2026-05-27）]]
-- 个人使用画像 Markdown：`/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.md`
-- 个人使用画像 HTML：`/Volumes/Lexar2T/AI协作/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.html`
+| 主题 | 笔记 | 更新 |
+|------|------|------|
+| Agent 技能全表 | [[AI协作/工作日志与提示词/Agent技能总索引|Agent 技能总索引]] | 2026-06-02 |
+| 企微登录配置 | [[AI协作/工作日志与提示词/企微登录配置指南|企微登录配置指南]] | 2026-06-02 |
+| 业务上下文 | [[AI协作/工作日志与提示词/AI协作与业务上下文总览|业务上下文总览]] | — |
+| Cursor 业务速查 | `~/Desktop/AI工作台/02-AI上下文包/cursor-business-context.md` | 新对话拖入 |
+| 桌面整理留档 | [[鲸锐体育/文档/桌面工作台整理留档_20260627|桌面工作台整理留档]] | 2026-06-27 |
+| 个人画像 | [[AI协作/工作日志与提示词/个人使用画像-郭仲奇-跨AI协作版|个人使用画像]] | — |
+| AI 推进简报 | [[AI协作/工作日志与提示词/近期AI推进情况简报|近期 AI 推进简报]] | 2026-05-29 |
+| Git 版本管理 | [[AI协作/工作日志与提示词/AI协作工作区Git版本管理|Git 版本管理]] | 2026-06-04 |
+| 整理规约 | [[AI协作/工作日志与提示词/Obsidian知识库整理规约|OB 知识库整理规约]] | 2026-06-04 |
+| 本地 AI 工作台 | [[AI协作/工作日志与提示词/本地AI工作台迁移方案|本地 AI 工作台迁移方案]] | 2026-06-05 |
+| Lexar2T 离线同步 | [[AI协作/工作日志与提示词/Lexar2T离线同步机制|Lexar2T 离线同步机制]] | 2026-06-05 |
+| Lexar ↔ 桌面记忆镜像 | [[AI协作/工作日志与提示词/Lexar桌面记忆镜像同步|Lexar 桌面记忆镜像同步]] | 2026-06-09 |
+| AI 工作台环境 | [[AI协作/工作日志与提示词/AI工作台软件技能与环境补齐|AI 工作台软件技能与环境补齐]] | 2026-06-09 |
+| AI 视频生成工作台 V0.1 | [[AI协作/工作日志与提示词/AI视频生成工作台V0.1|AI 视频生成工作台 V0.1]] | 2026-06-10 |
+| AI 视频工作流 | [[AI协作/工作日志与提示词/AI视频工作流能力补齐|AI 视频工作流能力补齐]] | 2026-06-09 |
+| Cursor 模型限制与工具栈切换 | [[AI协作/工作日志与提示词/Cursor模型地区限制与AI工具栈切换|Cursor 模型限制与工具栈切换]] | 2026-06-06 |
+| 办公文档处理环境 | [[AI协作/工作日志与提示词/办公文档处理环境|办公文档处理环境]] | 2026-06-07 |
+| 跨 Agent 长期记忆 | `~/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/obsidian_vault_rules.md` | Codex 镜像 `~/.codex/memories/obsidian_vault_rules.md` |
+| Karpathy 心法 | [[AI协作/工作日志与提示词/karpathy-mindset-skill|karpathy-mindset]] | — |
+
+## 外部成品路径
+
+- 个人画像 MD：`~/Desktop/AI工作台/Codex能力建设/个人使用画像/郭仲奇_个人使用画像_跨AI协作版_20260525.md`
+- 技能总索引 HTML：`~/Desktop/AI工作台/Codex能力建设/索引与Skills/Agent技能总索引_20260602.html`
 
 ## 使用规则
 
-- 后续 AI 处理鲸锐体育资料前，先看业务上下文总览和 AGENTS.md。
-- 生产日报系统相关问题，再进入 [[鲸锐体育/日报系统/日报系统索引|日报系统索引]]。
-- 以后凡是产出可复用内容或交付物，默认同步 Obsidian 摘要入口并接入相关索引；若未同步，需要说明原因。
-- 凭证、token、Webhook、API key 不写入 Obsidian。
+- 处理鲸锐业务前先读业务上下文 + `AGENTS.md`。
+- 日报生产问题 → [[鲸锐体育/日报系统/日报系统索引|日报系统索引]]。
+- 可复用交付物默认同步 OB 摘要；凭证/token 不进 Obsidian。

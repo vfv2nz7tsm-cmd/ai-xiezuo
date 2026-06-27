@@ -1,4 +1,4 @@
-# Lexar2T AI 协作工作区 · 统一规约
+# 桌面 AI 工作台 · 统一规约
 
 > **单一信息源。** Codex / Claude Code / WorkBuddy 共读这一份。改规则只改这里一处，CLAUDE.md 是薄壳（`@AGENTS.md`）。
 
@@ -9,44 +9,43 @@
 - **姓名 / 账号：** 郭仲奇 / `sardguo`（必要时可称"老板"）
 - **角色：** 宁夏光耀集团·鲸锐体育运动有限公司 高级运营 / 法定代表人 / 总经理
 - **业务聚焦：** 青少年体育培训（小篮球为主），多校区运营、课程销售、私域、NYBO 赛事、内容增长、薪酬考勤、内部数字化
-- **当前校区（8 个）：** 一中、二中、吴忠、阅海、实验二小、湖畔、十二小、中海环宇
+- **当前校区（10 个）：** 银川 8 校（一中、二中、十二小、阅海、中海环宇、实验二小、极速游隼、湖畔）+ 吴忠 2 校（吴忠万达、吴忠金塔）。抖音同城按城市分发，银川与吴忠分城运营。校区名≠区域：十二小/阅海/中海/湖畔在金凤区，不在兴庆区。
 - **沟通语言：** 全程中文（对话、文件、UI 文案、AI 思考链都中文，明确要求才切语言）
 
 ---
 
-## 1. 外置硬盘 Lexar2T 目录约定（重要）
+## 1. 工作区目录约定（重要）
 
 ```
-/Volumes/Lexar2T/
-├── 鲸锐体育/        ← 业务唯一根目录
-│   ├── 数据/        HR/合同/价格/绩效/赛事/小麦API/历史数据/报表
-│   ├── 营销/        私域/营销战役/活动方案/转介绍政策
-│   ├── 文档/        会议/方案对比/分析报告/治理记录
-│   ├── 学习资料/    课程笔记、对外培训资料
-│   └── 技术系统/    日报系统技术文档（生产源在云端，本地只放说明文档）
-├── AI协作/          ← 唯一 AI 工作区
-│   ├── AGENTS.md    本文件，跨工具规约
-│   ├── CLAUDE.md    薄壳指向 AGENTS.md
-│   ├── README.md    入口说明
-│   ├── 暂存/        草稿、未归档交付物、临时产物
-│   ├── 脚本/        一次性小工具（image2_tool、id_scan 等）
-│   ├── 记忆备份/    Claude / Codex memory 定期备份
-│   └── Codex能力建设/ 跨 AI 能力对比、模板、工具说明
-├── 光耀集团/、安康通资料/、德佑门店资料/、工具杂项/  ← 不动
+/Users/sardguo/Desktop/AI工作台/
+├── AGENTS.md         ← 本文件，跨工具规约单一真源
+├── CLAUDE.md         ← 薄壳指向 AGENTS.md
+├── README.md         ← 入口说明
+├── agent_memory/     ← 当前任务上下文、进度、风险
+├── Obsidian知识库/   ← 业务长期记忆入口（摘要+索引）
+├── 暂存/             ← 草稿、未归档交付物、临时产物
+├── 脚本/             ← 一次性小工具和自动化脚本
+├── 记忆备份/         ← Claude / Codex memory 与 work_log
+├── Codex能力建设/    ← 跨 AI 能力对比、模板、工具说明
+└── 00-每日入口/ 等    ← 桌面工作台快捷入口与本机上下文包
 ```
+
+> 2026-06-16 起，用户已换新电脑，1T 本机硬盘容量足够。桌面 `/Users/sardguo/Desktop/AI工作台/` 是唯一指定 AI 工作目录；外置盘 `/Volumes/Lexar2T/AI协作/` 已合并进桌面，只作为历史来源或可选备份，不再是真源。
 
 ### 1.1 文件归位规则（写产出时必须遵守）
 
-- 业务相关 → `鲸锐体育/<对应桶>/`，**不允许**散落到桌面、Documents、AI 协作根
-- AI 工具产出的草稿、未定稿 → `AI协作/暂存/`，定稿后再归位到 `鲸锐体育/`
-- 跨 AI 工具能力文档 / 模板 → `AI协作/Codex能力建设/`
-- 一次性小脚本（生成图、批处理）→ `AI协作/脚本/`
-- 记忆/规约备份 → `AI协作/记忆备份/`
+- 业务相关定稿 → `~/Desktop/鲸锐工作台/` 下对应桶（数据/营销/文档/学习资料/技术系统）
+- AI 工具产出的草稿、未定稿 → `/Users/sardguo/Desktop/AI工作台/暂存/`
+- 跨 AI 工具能力文档 / 模板 → `/Users/sardguo/Desktop/AI工作台/Codex能力建设/`
+- 一次性小脚本（生成图、批处理）→ `/Users/sardguo/Desktop/AI工作台/脚本/`
+- 记忆/规约备份与 work_log → `/Users/sardguo/Desktop/AI工作台/记忆备份/`
+- Obsidian 摘要 → `/Users/sardguo/Desktop/AI工作台/Obsidian知识库/`
 
 ### 1.2 严禁
 
 - 重建 `vs code/` 或 `workbuddy/` 这种 AI 工具私有顶层目录（已废弃）
-- 在 Lexar2T 根目录直接落散文件
+- 把新产出散落到桌面其他位置、Documents 或下载目录
+- 默认写入 `/Volumes/Lexar2T/AI协作/`；除非用户明确要求外置盘备份/清理
 - 把生产业务源码（鲸锐日报 V2 的 app.py / routes/ / tools/ 等）拉到本地长期保留——生产唯一源在云端
 
 ---
@@ -112,6 +111,7 @@ ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | s
 
 ## 4. 协作风格（必须严格遵守）
 
+- **工作效率优先于流程完整。** 用户要“立刻/马上/先给我/截图/PPT素材/临时内容/快速判断”时，先交付可用结果，再做必要检查；规约记录、agent_memory、Obsidian、work_log 等后台动作不得挡在交付前。
 - 简洁直接、结论先行、可执行；不要每段输出末尾都总结
 - "ok 干吧 / 继续 / 补齐 / 执行吧" → 直接端到端完成，不再确认
 - 能从上下文安全推断的就直接做，不反过来问
@@ -127,7 +127,7 @@ ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | s
 
 ### 5.1 路径
 
-业务交付物**默认存** `/Volumes/Lexar2T/鲸锐体育/<对应桶>/`，不得散落。
+业务交付物**默认存** `/Users/sardguo/Desktop/AI工作台/` 下的对应业务目录，不得散落到桌面其他位置或 Downloads。
 
 ### 5.2 格式硬规则
 
@@ -136,7 +136,9 @@ ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | s
 
 ### 5.3 Obsidian 自动同步
 
-- 以后凡是产出可复用内容或交付物（报告、方案、清单、复盘、计划、提示词、海报/视频脚本、表格模板、HTML/PDF 成品、脚本说明、能力建设材料等），默认同步一份摘要入口到 `/Volumes/Lexar2T/AI协作/Obsidian知识库/`。
+- **同步后置。** 临时截图、PPT 素材、一次性草稿、快速判断、用户明确要马上看的内容，先交付成品；只有用户确认需要留档或内容具有长期复用价值时，再补 Obsidian 摘要。不得为了同步 Obsidian 拖慢当前交付。
+- **命名与索引规约（跨 Agent 长期记忆）：** `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/obsidian_vault_rules.md`（Codex 镜像：`~/.codex/memories/obsidian_vault_rules.md`）。要点：图谱卡片读**文件名**，禁止日期后缀；`title`/`date` 写 frontmatter；挂索引表不写标题日期。
+- 以后凡是产出可复用内容或交付物（报告、方案、清单、复盘、计划、提示词、海报/视频脚本、表格模板、HTML/PDF 成品、脚本说明、能力建设材料等），默认同步一份摘要入口到 `/Users/sardguo/Desktop/AI工作台/Obsidian知识库/`。
 - Obsidian 笔记必须至少记录：一句话结论、来源文件/输入、成品路径、关键口径、验证方式、后续可复用方式。
 - 同步后接入对应索引：业务类优先接 `首页.md`、`鲸锐体育/业务记忆总索引.md` 和具体分类索引；AI 工具/提示词类同时接 `AI协作/工作日志与提示词/AI协作索引.md`；需要追溯的资料同步到 `鲸锐体育/文件清理审计表.md`。
 - 不把敏感明细（手机号、薪资、学员名单、密钥、token、webhook、生产凭证）写入 Obsidian；只记录脱敏摘要、字段结构和源路径。
@@ -165,7 +167,7 @@ ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | s
 
 **work_log 只增不删**，过期信息靠时间戳判断不靠清理。
 
-work_log 位置：统一放在外置硬盘 `AI协作/记忆备份/<ai>-memory-YYYY-MM-DD/work_log.md`。例如 Codex 当前写入 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`，Claude Code 当前写入 `/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/work_log.md`。不要把 Lexar2T/Jingrui 工作日志写回 `~/.codex/memories/` 或 `~/.claude/` 本机隐藏目录。
+work_log 位置：统一放在桌面 AI 工作台 `记忆备份/<ai>-memory-YYYY-MM-DD/work_log.md`。例如 Codex 当前写入 `/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/work_log.md`，Claude Code 当前写入 `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/work_log.md`。不要把工作日志写回 `~/.codex/memories/` 或 `~/.claude/` 本机隐藏目录。
 
 ---
 
@@ -193,7 +195,7 @@ work_log 位置：统一放在外置硬盘 `AI协作/记忆备份/<ai>-memory-YY
 ### 7.5 Agent Skills（本机，非工作区副本）
 
 - Skills **安装真源**：`~/.codex/skills/`（约 80+）；**Cursor 快捷入口**：`~/.cursor/skills/` 符号链接到同路径，避免双份维护。
-- **全表索引（浏览器打开）**：`/Volumes/Lexar2T/AI协作/Codex能力建设/Agent技能总索引_20260602.html`
+- **全表索引（浏览器打开）**：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/Agent技能总索引_20260602.html`
 - **鲸锐任务优先匹配**：`guizang-ppt-skill`、`frontend-slides`、`jingrui-xiaomai-api`、`jingrui-hyperframes-video`、`obsidian-cli`、`karpathy-mindset`、`pdf`、`playwright`、`workbuddy-marketing-skills`、`workbuddy-data-analyst`、`kdocs`、`dbs`（详见 `USER.md`）。
 - 任务命中 skill 时：**先 Read 对应 `SKILL.md` 再执行**，不要把 WorkBuddy 旧路径当权威。
 
@@ -203,11 +205,11 @@ work_log 位置：统一放在外置硬盘 `AI协作/记忆备份/<ai>-memory-YY
 
 | 类型 | 路径 |
 |---|---|
-| Codex 当前记忆备份 | `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/` |
-| Codex 工作日志 | `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md` |
-| Claude Code 当前记忆备份 | `/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/` |
-| Claude Code 工作日志 | `/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/work_log.md` |
-| 跨工具规约（本文件） | `/Volumes/Lexar2T/AI协作/AGENTS.md` |
+| Codex 当前记忆备份 | `/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/` |
+| Codex 工作日志 | `/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/work_log.md` |
+| Claude Code 当前记忆备份 | `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/` |
+| Claude Code 工作日志 | `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/work_log.md` |
+| 跨工具规约（本文件） | `/Users/sardguo/Desktop/AI工作台/AGENTS.md` |
 
 ---
 
@@ -222,4 +224,4 @@ work_log 位置：统一放在外置硬盘 `AI协作/记忆备份/<ai>-memory-YY
 
 ---
 
-*本规约 2026-05-23 由 Lexar2T 大整理时重写，替换原 `vs code/AGENTS.md`。改规则只改本文件，CLAUDE.md / 各 AI memory / README 都引这里。*
+*本规约 2026-05-23 由 Lexar2T 大整理时重写，2026-06-16 随换新电脑迁移为桌面 AI 工作台唯一真源。改规则只改本文件，CLAUDE.md / 各 AI memory / README 都引这里。*

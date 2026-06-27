@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>薪酬结算</title>
+  <style>
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --gold:         #b27a1f;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  select { -webkit-appearance: none; appearance: none; }
+
+  body { padding: 16px clamp(12px, 2vw, 20px) 40px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+    white-space: nowrap; min-height: 34px; text-decoration: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { border-color: var(--brand-3); color: var(--brand); }
+  .btn-sm { padding: 4px 10px; min-height: 28px; font-size: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .card-header select {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 28px;
+    font-size: 12px;
+  }
+  .card-header select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 2px rgba(74, 108, 149, 0.14);
+  }
+
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-2);
+    text-align: left; vertical-align: middle;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 500; color: var(--muted);
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  .warn-pill { color: var(--danger); font-weight: 600; font-size: 11px; }
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15,22,34,.45);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    width: min(920px, 100%); max-height: 85vh; overflow: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px;
+  }
+  .modal-card h3 { font-size: 16px; margin-bottom: 8px; }
+  .detail-meta { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin-bottom: 12px; }
+  .detail-table { font-size: 12px; }
+  .table-wrap {
+    overflow: auto;
+    border-radius: var(--radius);
+  }
+  .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  th.num { text-align: right; }
+  .cell-input {
+    width: 72px;
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    min-height: 28px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-input:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 2px rgba(74, 108, 149, 0.14);
+  }
+  .cell-input:disabled { opacity: 0.55; background: var(--surface-2); }
+  .empty {
+    text-align: center; padding: 24px;
+    color: var(--muted); font-size: 13px;
+  }
+  .readonly-note {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid #fed7aa;
+    background: #fff7ed;
+    color: #9a3412;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  .readonly-note.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="readonly-note" id="readonlyNote">当前为只读模式：可查看和导出薪酬预估；重新计算、底薪/课时单价编辑、手动扣款需要企微总部管理权限。</div>
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2>月度薪酬预览</h2>
+      <p class="desc">截止今日累计预估，月底结算为准。点击「重新计算」刷新数据。</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <select id="salaryYear" aria-label="年份"></select>年
+      <select id="salaryMonth" aria-label="月份"></select>月
+      <button class="btn btn-primary btn-sm" id="calcBtn" type="button">重新计算</button>
+      <button class="btn btn-ghost btn-sm" id="precheckBtn" type="button">复核前检查</button>
+      <button class="btn btn-ghost btn-sm" id="confirmBtn" type="button">复核本月草稿</button>
+      <button class="btn btn-ghost btn-sm" id="lockBtn" type="button">最终锁定本月</button>
+      <a id="targetConfigLink" class="btn btn-ghost btn-sm" href="#" target="_self">目标配置</a>
+      <a id="qualityCenterLink" class="btn btn-ghost btn-sm" href="#" target="_self">异常中心</a>
+      <a id="exportBtn" class="btn btn-ghost btn-sm" href="#" download>导出 CSV</a>
+    </div>
+  </div>
+  <div id="precheckPanel" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);font-size:13px;"></div>
+  <div id="salaryImportPanel" style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);font-size:13px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="font-weight:600;">并行核算导入</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="attendanceTemplateBtn" type="button">下载考勤模板</button>
+        <button class="btn btn-ghost btn-sm" id="attendanceImportBtn" type="button">上传考勤扣款</button>
+        <button class="btn btn-ghost btn-sm" id="manualTemplateBtn" type="button">下载人工核算模板</button>
+        <button class="btn btn-ghost btn-sm" id="manualImportBtn" type="button">上传人工核算</button>
+      </div>
+    </div>
+    <input id="salaryImportFile" type="file" accept=".xlsx,.csv" hidden>
+    <div id="salaryImportResult" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);"></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>校区</th><th>姓名</th><th>岗位</th>
+          <th>职级</th>
+          <th class="num">底薪</th>
+          <th class="num">生效单价</th>
+          <th class="num">课时费</th>
+          <th class="num">提成</th>
+          <th class="num">考勤扣款</th>
+          <th class="num">手动扣款</th>
+          <th class="num" style="font-weight:600;">预估应发</th>
+          <th style="width:80px;">状态</th>
+          <th style="width:84px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="salaryRows"></tbody>
+    </table>
+  </div>
+  <div class="card-header" style="margin:18px 0 10px;">
+    <div>
+      <h2>手动扣款明细</h2>
+      <p class="desc">记录 HR 扣款金额、原因、附注和操作人；已复核或锁定的薪酬不允许继续调整</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th><th>校区</th><th>姓名</th>
+          <th class="num">金额</th><th>原因</th><th>附注</th><th>操作人</th><th>状态</th><th style="width:84px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="deductionRows"></tbody>
+    </table>
+  </div>
+</div>
+<div class="modal-mask" id="detailModal" aria-hidden="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <h3 id="detailTitle">薪酬来源明细</h3>
+      <button class="btn btn-ghost btn-sm" id="detailClose" type="button">关闭</button>
+    </div>
+    <div class="detail-meta" id="detailMeta"></div>
+    <div id="detailCommission"></div>
+    <div class="table-wrap" id="detailTableWrap" style="margin-top:12px;"></div>
+  </div>
+</div>
+<script>
+(function () {
+  const TOKEN = new URLSearchParams(location.search).get('token')
+    || localStorage.getItem('jingrui_report_token')
+    || 'jingrui2026@report';
+  localStorage.setItem('jingrui_report_token', TOKEN);
+  const READONLY = new URLSearchParams(location.search).get('console_mode') === 'ro';
+  const qs = () => `token=${encodeURIComponent(TOKEN)}`;
+  const api = path => `/api${path}${path.includes('?') ? '&' : '?'}${qs()}`;
+
+  const STATUS = { draft: '草稿', confirmed: '已复核', locked: '已锁定' };
+  const COLOR = { draft: '#9ca3af', confirmed: '#16a34a', locked: '#2563eb' };
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  let saving = false;
+  let deductions = [];
+  let salaryItems = [];
+  let uploadKind = '';
+
+  function initMonthPicker() {
+    const now = new Date();
+    const yearEl = document.getElementById('salaryYear');
+    const monthEl = document.getElementById('salaryMonth');
+    for (let y = now.getFullYear(); y >= 2026; y--) {
+      yearEl.insertAdjacentHTML('beforeend',
+        `<option value="${y}"${y === now.getFullYear() ? ' selected' : ''}>${y}</option>`);
+    }
+    for (let m = 1; m <= 12; m++) {
+      monthEl.insertAdjacentHTML('beforeend',
+        `<option value="${m}"${m === now.getMonth() + 1 ? ' selected' : ''}>${m}</option>`);
+    }
+  }
+
+  function getMonth() {
+    const y = document.getElementById('salaryYear').value;
+    const m = String(document.getElementById('salaryMonth').value).padStart(2, '0');
+    return `${y}-${m}`;
+  }
+
+  function levelWarn(p) {
+    const d = p.session_fee_detail || {};
+    if (d.rate_source === 'missing') return '<span class="warn-pill" title="缺职级或课时单价">!</span>';
+    if (d.rate_source === 'intern_half') return '<span class="warn-pill" title="实习生按校区基准半价">实习</span>';
+    return '';
+  }
+
+  function renderRows(rows) {
+    salaryItems = rows || [];
+    document.getElementById('salaryRows').innerHTML = !rows.length
+      ? '<tr><td colspan="13" class="empty">暂无数据，请先点击「重新计算」</td></tr>'
+      : rows.map((p, idx) => `<tr>
+          <td>${esc(p.campus)}</td>
+          <td>${esc(p.name)}</td>
+          <td>${esc(p.position)}</td>
+          <td>${esc(p.coach_level || '—')}${levelWarn(p)}</td>
+          <td class="num">
+            <input type="number" class="cell-input" min="0" step="1"
+              value="${p.base_salary != null ? p.base_salary : ''}"
+              data-name="${esc(p.name)}" data-campus="${esc(p.campus)}" data-field="base_salary"${READONLY ? ' disabled title="需要企微总部管理权限"' : ''}>
+          </td>
+          <td class="num" title="${esc((p.session_fee_detail && p.session_fee_detail.rate_source_label) || '')}">
+            <div style="font-weight:600;">${p.unit_rate != null ? p.unit_rate : '—'}</div>
+            <div style="font-size:11px;color:var(--muted);margin:2px 0 6px;">${esc((p.session_fee_detail && p.session_fee_detail.rate_source_label) || '')}</div>
+            <input type="number" class="cell-input" min="0" step="1" style="min-width:72px;"
+              value="${p.per_session_rate != null ? p.per_session_rate : ''}"
+              data-name="${esc(p.name)}" data-campus="${esc(p.campus)}" data-field="per_session_rate"${READONLY ? ' disabled title="需要企微总部管理权限"' : ' title="花名册课时单价（实习/无职级时生效）"'}>
+          </td>
+          <td class="num">
+            <div>${Math.round(p.session_fee ?? 0)}</div>
+            <button class="btn btn-ghost btn-sm" data-detail-idx="${idx}" type="button">明细</button>
+          </td>
+          <td class="num" title="${esc(formatCommissionTip(p))}">${Math.round(p.total_commission ?? 0)}</td>
+          <td class="num" style="color:#dc2626;" title="${esc(p.attendance_note || '')}">${p.attendance_deduction ? '-' + p.attendance_deduction : '—'}</td>
+          <td class="num" style="color:#dc2626;" title="${esc(p.deduction_note || '')}">${p.manual_deduction ? '-' + p.manual_deduction : '—'}</td>
+          <td class="num" style="font-weight:600;">${Math.round(p.total_payable ?? 0)}</td>
+          <td style="color:${COLOR[p.status] || 'inherit'};font-size:12px;">${STATUS[p.status] || p.status || '—'}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" data-deduct="1"
+              data-name="${esc(p.name)}" data-campus="${esc(p.campus)}" data-status="${esc(p.status || 'draft')}"
+              ${READONLY || ['confirmed','locked'].includes(p.status) ? 'disabled title="需要草稿状态和企微总部管理权限"' : ''}>扣款</button>
+          </td>
+        </tr>`).join('');
+    document.querySelectorAll('[data-detail-idx]').forEach(btn => {
+      btn.addEventListener('click', () => openDetailModal(Number(btn.dataset.detailIdx)));
+    });
+  }
+
+  function formatCommissionTip(p) {
+    const c = p.commission_detail;
+    if (!c) return '个人营收阶梯提佣';
+    if (c.mode === 'teaching_supervisor_zone') {
+      return `片区消课提成 ${Math.round(c.zone_consume_commission || 0)} + 个人营收提佣 ${Math.round(c.personal_revenue_commission || 0)}`;
+    }
+    return `新签提成 ${Math.round(c.new_sign_commission || 0)} + 续费提成 ${Math.round(c.renew_commission || 0)}`;
+  }
+
+  function openDetailModal(idx) {
+    const p = salaryItems[idx];
+    if (!p) return;
+    const d = p.session_fee_detail || {};
+    const c = p.commission_detail || {};
+    document.getElementById('detailTitle').textContent = `${p.name} · ${p.campus} · ${getMonth()} 来源明细`;
+    document.getElementById('detailMeta').innerHTML = [
+      `岗位：${esc(p.position || '—')}｜职级：${esc(p.coach_level || '—')}`,
+      esc(d.rate_source_label || '无课时费口径'),
+      d.session_count != null ? `课节合计 ${d.session_count} 节（全价 ${d.full_session_count || 0} / 半价 ${d.half_session_count || 0}）｜课时费合计 ${Math.round(d.session_fee_total || p.session_fee || 0)} 元` : '',
+      (d.missing_lesson_sessions_dates || []).length ? `<span class="warn-pill">缺课节明细日期：${esc((d.missing_lesson_sessions_dates || []).join('、'))}</span>` : '',
+      (d.lesson_sessions_mismatch_dates || []).length ? `<span class="warn-pill">节数不一致日期：${esc((d.lesson_sessions_mismatch_dates || []).join('、'))}</span>` : '',
+    ].filter(Boolean).join('<br>');
+
+    let commissionHtml = '';
+    if (c.mode === 'teaching_supervisor_zone') {
+      commissionHtml = `<div style="margin-bottom:10px;padding:10px 12px;background:var(--surface-2);border-radius:var(--radius-sm);font-size:12.5px;">
+        <strong>提成构成（教学主管）</strong><br>
+        片区消课 ${Math.round(c.zone_consume_amt || 0)} 元 × ${(c.zone_rate || 0) * 100}% = ${Math.round(c.zone_consume_commission || 0)} 元<br>
+        个人新签 ${Math.round(c.personal_new_sign_amt || 0)} 元 → 提成 ${Math.round(c.new_sign_commission || 0)} 元<br>
+        个人续费 ${Math.round(c.personal_renew_amt || 0)} 元 → 提成 ${Math.round(c.renew_commission || 0)} 元<br>
+        个人营收提佣合计 ${Math.round(c.personal_revenue_commission || 0)} 元｜总提成 ${Math.round(p.total_commission || 0)} 元
+      </div>`;
+    } else if (c.mode === 'personal_tier') {
+      commissionHtml = `<div style="margin-bottom:10px;padding:10px 12px;background:var(--surface-2);border-radius:var(--radius-sm);font-size:12.5px;">
+        <strong>提成构成（个人营收）</strong><br>
+        新签 ${Math.round(c.new_sign_amt || 0)} 元（扣退费后计档）→ ${Math.round(c.new_sign_commission || 0)} 元<br>
+        续费 ${Math.round(c.renew_amt || 0)} 元 → ${Math.round(c.renew_commission || 0)} 元
+      </div>`;
+    }
+    document.getElementById('detailCommission').innerHTML = commissionHtml;
+
+    const sessions = d.sessions || [];
+    document.getElementById('detailTableWrap').innerHTML = sessions.length
+      ? `<table class="detail-table"><thead><tr>
+          <th>日期</th><th>节次</th><th>班级</th><th>排班出勤</th><th>补充学员</th><th>结算人数</th><th>口径</th><th>单价</th><th>课时费</th><th>备注</th>
+        </tr></thead><tbody>${
+          sessions.map(s => `<tr>
+            <td>${esc(s.date)}</td>
+            <td>${esc(s.session_no)}</td>
+            <td>${esc(s.class_name)}</td>
+            <td class="num">${esc(s.scheduled_attendance_count)}</td>
+            <td>${esc((s.makeup_names || []).join('、') || '—')}</td>
+            <td class="num">${esc(s.settlement_count)}</td>
+            <td>${esc(s.settlement_label)}</td>
+            <td class="num">${esc(s.unit_rate)}</td>
+            <td class="num">${esc(s.session_fee)}</td>
+            <td>${esc(s.note || '—')}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<div class="empty">本月无课节明细（非教练、或无上课、或 6 月前走旧汇总口径）</div>';
+
+    document.getElementById('detailModal').classList.add('show');
+  }
+
+  function closeDetailModal() {
+    document.getElementById('detailModal').classList.remove('show');
+  }
+
+  function renderDeductions() {
+    const active = deductions.filter(d => !d.voided_at);
+    const voided = deductions.filter(d => d.voided_at);
+    const rows = [...active, ...voided];
+    document.getElementById('deductionRows').innerHTML = !rows.length
+      ? '<tr><td colspan="9" class="empty">本月暂无手动扣款</td></tr>'
+      : rows.map(d => `<tr>
+          <td style="font-family:var(--font-mono);font-size:12px;">${esc(d.created_at || '')}</td>
+          <td>${esc(d.campus)}</td>
+          <td>${esc(d.name)}</td>
+          <td class="num" style="color:#dc2626;">-${Number(d.amount || 0).toFixed(2)}</td>
+          <td>${esc(d.reason)}</td>
+          <td>${esc(d.note || '—')}</td>
+          <td>${esc(d.actor_name || d.actor_source || '—')}</td>
+          <td>${d.voided_at ? `已撤销<br><span style="color:var(--muted-2);font-size:11px;">${esc(d.voided_at)}</span>` : '生效中'}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" data-void-deduction="${d.id}"
+              ${READONLY || d.voided_at ? 'disabled title="需要企微总部管理权限"' : ''}>撤销</button>
+          </td>
+        </tr>`).join('');
+  }
+
+  function renderPrecheck(data) {
+    const panel = document.getElementById('precheckPanel');
+    if (!panel) return;
+    if (!data || !data.success) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+    const color = data.passed ? 'var(--success)' : 'var(--danger)';
+    const title = data.passed ? '复核前检查通过' : '复核前检查未通过';
+    const checks = (data.checks || []).map(c => `
+      <div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;">
+        <span style="color:${c.passed ? 'var(--success)' : 'var(--danger)'};font-weight:600;">${c.passed ? '通过' : '阻断'}</span>
+        <span><strong>${esc(c.label)}</strong><br><span style="color:var(--muted);">${esc(c.detail || '')}</span></span>
+      </div>`).join('');
+    const quality = (data.quality_blockers || []).length
+      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);">
+          <div style="font-weight:600;margin-bottom:4px;">质量阻断 Top ${Math.min(data.quality_blockers.length, 12)}</div>
+          ${data.quality_blockers.map(q => `
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--muted);">
+              <span>${esc(q.campus)} · ${esc(q.issue_type)} · ${esc(q.severity)}</span>
+              <strong style="color:var(--danger);">${q.count}</strong>
+            </div>`).join('')}
+        </div>`
+      : '';
+    const targetBlocked = (data.checks || []).some(c => c.key === 'target_month_locked' && !c.passed);
+    const qualityBlocked = (data.checks || []).some(c => c.key === 'quality_issues' && !c.passed);
+    const targetHint = targetBlocked
+      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);">
+          <a class="btn btn-primary btn-sm" href="${targetConfigHref()}" target="_self">去目标配置锁定本月目标</a>
+        </div>`
+      : '';
+    const qualityHint = qualityBlocked
+      ? `<div style="margin-top:8px;">
+          <a class="btn btn-primary btn-sm" href="${qualityCenterHref()}" target="_self">去异常中心处理本月薪酬阻断</a>
+        </div>`
+      : '';
+    panel.innerHTML = `<div style="font-weight:600;color:${color};margin-bottom:6px;">${title}</div>${checks}${quality}${targetHint}${qualityHint}`;
+  }
+
+  function targetConfigHref() {
+    const mode = READONLY ? '&console_mode=ro' : '&console_mode=rw';
+    return `/admin_config_content.html?token=${encodeURIComponent(TOKEN)}${mode}#goals`;
+  }
+  function qualityCenterHref() {
+    const mode = READONLY ? '&console_mode=ro' : '&console_mode=rw';
+    return `/quality_center_content.html?token=${encodeURIComponent(TOKEN)}${mode}&month=${encodeURIComponent(getMonth())}&salary_blocking=1`;
+  }
+
+  async function loadPrecheck() {
+    try {
+      const r = await fetch(api(`/salary/precheck?month=${getMonth()}`), { cache: 'no-store' });
+      const d = await r.json();
+      renderPrecheck(d);
+      return d;
+    } catch (e) {
+      renderPrecheck(null);
+      return null;
+    }
+  }
+
+  function templateHref(kind) {
+    return api(`/salary/import-template?month=${encodeURIComponent(getMonth())}&kind=${encodeURIComponent(kind)}`);
+  }
+
+  function renderImportResult(data, mode) {
+    const box = document.getElementById('salaryImportResult');
+    if (!box) return;
+    if (!data || !data.success) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'block';
+    const errors = (data.errors || []).slice(0, 8);
+    const skipped = (data.skipped_items || []).slice(0, 6);
+    const diffItems = (data.items || []).filter(x => Number(x.abs_diff || 0) > 1).slice(0, 8);
+    const errorHtml = errors.length
+      ? `<div style="margin-top:6px;color:var(--danger);">错误：${errors.map(e => `第${esc(e.row || '-')}行 ${esc(e.reason || '')}`).join('；')}</div>`
+      : '';
+    const skippedHtml = skipped.length
+      ? `<div style="margin-top:6px;color:var(--warn);">跳过：${skipped.map(e => `第${esc(e.row || '-')}行 ${esc(e.reason || '')}`).join('；')}</div>`
+      : '';
+    const diffHtml = diffItems.length
+      ? `<div style="margin-top:6px;">
+          <div style="font-weight:600;color:var(--danger);margin-bottom:3px;">差异 Top ${diffItems.length}</div>
+          ${diffItems.map(x => `<div style="display:flex;justify-content:space-between;gap:12px;padding:2px 0;">
+            <span>${esc(x.campus)} · ${esc(x.name)}｜系统 ${Math.round(x.system_payable || 0)} / 人工 ${Math.round(x.manual_payable || 0)}</span>
+            <strong style="color:var(--danger);">${Math.round(x.diff || 0)}</strong>
+          </div>`).join('')}
+        </div>`
+      : '';
+    if (mode === 'manual' || data.count != null) {
+      box.innerHTML = `<strong>人工核算对账：</strong>已导入 ${data.imported ?? data.count ?? 0} 条，匹配 ${data.matched || 0} 条，差异 ${data.diff_count || 0} 条，总绝对差 ${Math.round(data.total_abs_diff || 0)} 元。${errorHtml}${diffHtml}`;
+      return;
+    }
+    box.innerHTML = `<strong>考勤扣款导入：</strong>已导入 ${data.imported || 0} 条，跳过 ${data.skipped || 0} 条。${errorHtml}${skippedHtml}`;
+  }
+
+  async function loadManualDiffs() {
+    try {
+      const r = await fetch(api(`/salary/manual-payroll-diffs?month=${getMonth()}`), { cache: 'no-store' });
+      const d = await r.json();
+      if (d.success && d.count) renderImportResult(d, 'manual');
+    } catch (e) {}
+  }
+
+  function chooseUpload(kind) {
+    if (READONLY) {
+      alert('当前为只读模式：导入需要企微总部管理权限。');
+      return;
+    }
+    uploadKind = kind;
+    const input = document.getElementById('salaryImportFile');
+    input.value = '';
+    input.click();
+  }
+
+  async function uploadSalaryFile(file) {
+    if (!file || !uploadKind) return;
+    const endpoint = uploadKind === 'manual' ? '/salary/import-manual-payroll' : '/salary/import-attendance';
+    const form = new FormData();
+    form.append('file', file);
+    form.append('month', getMonth());
+    const box = document.getElementById('salaryImportResult');
+    box.style.display = 'block';
+    box.textContent = '导入中...';
+    try {
+      const r = await fetch(api(endpoint), { method: 'POST', body: form });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '导入失败');
+      const mode = uploadKind;
+      await loadData();
+      renderImportResult(d, mode);
+    } catch (e) {
+      box.style.display = 'block';
+      box.innerHTML = `<span style="color:var(--danger);">${esc(e.message || '导入失败')}</span>`;
+    } finally {
+      uploadKind = '';
+    }
+  }
+
+  async function loadData() {
+    const month = getMonth();
+    try {
+      const r = await fetch(api(`/salary/summary?month=${month}`), { cache: 'no-store' });
+      const d = await r.json();
+      renderRows(d.items || []);
+    } catch (e) {
+      renderRows([]);
+    }
+    try {
+      const r = await fetch(api(`/salary/manual-deductions?month=${month}`), { cache: 'no-store' });
+      const d = await r.json();
+      deductions = d.items || [];
+      renderDeductions();
+    } catch (e) {
+      deductions = [];
+      renderDeductions();
+    }
+    loadPrecheck();
+    loadManualDiffs();
+    document.getElementById('exportBtn').href = api(`/salary/export?month=${month}`);
+    document.getElementById('targetConfigLink').href = targetConfigHref();
+    document.getElementById('qualityCenterLink').href = qualityCenterHref();
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', async () => {
+    if (READONLY) {
+      alert('当前为只读模式：重新计算需要企微总部管理权限。');
+      return;
+    }
+    const btn = document.getElementById('calcBtn');
+    btn.disabled = true;
+    btn.textContent = '计算中…';
+    try {
+      await fetch(api('/salary/calculate'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month: getMonth() })
+      });
+      await loadData();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '重新计算';
+    }
+  });
+
+  document.getElementById('salaryYear').addEventListener('change', loadData);
+  document.getElementById('salaryMonth').addEventListener('change', loadData);
+  document.getElementById('precheckBtn').addEventListener('click', loadPrecheck);
+  document.getElementById('attendanceTemplateBtn').addEventListener('click', () => { location.href = templateHref('attendance'); });
+  document.getElementById('manualTemplateBtn').addEventListener('click', () => { location.href = templateHref('manual'); });
+  document.getElementById('attendanceImportBtn').addEventListener('click', () => chooseUpload('attendance'));
+  document.getElementById('manualImportBtn').addEventListener('click', () => chooseUpload('manual'));
+  document.getElementById('salaryImportFile').addEventListener('change', e => uploadSalaryFile(e.target.files && e.target.files[0]));
+
+  document.getElementById('confirmBtn').addEventListener('click', async () => {
+    if (READONLY) { alert('当前为只读模式：薪酬复核需要企微总部管理权限。'); return; }
+    const items = salaryItems.filter(x => (x.status || 'draft') === 'draft').map(x => ({ name: x.name, campus: x.campus }));
+    if (!items.length) { alert('当前没有草稿状态的薪酬可复核。'); return; }
+    if (!confirm(`确认复核 ${getMonth()} 的 ${items.length} 条薪酬草稿？`)) return;
+    try {
+      const r = await fetch(api('/salary/confirm'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month: getMonth(), items })
+      });
+      const d = await r.json();
+      if (!d.success || d.passed === false) {
+        renderPrecheck(d);
+        throw new Error((d.blockers || []).join('；') || d.error || '复核未通过');
+      }
+      await loadData();
+      alert(`已复核 ${d.updated || 0} 条`);
+    } catch (e) {
+      alert(e.message || '复核失败');
+    }
+  });
+
+  document.getElementById('lockBtn').addEventListener('click', async () => {
+    if (READONLY) { alert('当前为只读模式：最终锁定需要企微总部管理权限。'); return; }
+    if (!confirm(`确认最终锁定 ${getMonth()} 已复核薪酬？锁定后不能重新计算、扣款或撤销扣款。`)) return;
+    try {
+      const r = await fetch(api('/salary/lock'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month: getMonth() })
+      });
+      const d = await r.json();
+      if (!d.success || d.passed === false) {
+        renderPrecheck(d);
+        throw new Error((d.blockers || []).join('；') || d.error || '锁定未通过');
+      }
+      await loadData();
+      alert(`已锁定 ${d.updated || 0} 条`);
+    } catch (e) {
+      alert(e.message || '锁定失败');
+    }
+  });
+
+  document.getElementById('salaryRows').addEventListener('change', async e => {
+    const input = e.target.closest('input.cell-input');
+    if (!input || saving) return;
+    if (READONLY) {
+      alert('当前为只读模式：编辑薪酬字段需要企微总部管理权限。');
+      input.value = input.defaultValue;
+      return;
+    }
+    const { name, campus, field } = input.dataset;
+    const value = Number(input.value);
+    if (!name || !campus || !field || Number.isNaN(value)) return;
+
+    saving = true;
+    input.disabled = true;
+    try {
+      await fetch(api('/salary/staff-salary'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, campus, [field]: value })
+      });
+      await fetch(api('/salary/calculate'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month: getMonth() })
+      });
+      await loadData();
+    } finally {
+      saving = false;
+    }
+  });
+
+  document.getElementById('salaryRows').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-deduct]');
+    if (!btn || saving) return;
+    if (READONLY) {
+      alert('当前为只读模式：手动扣款需要企微总部管理权限。');
+      return;
+    }
+    const { name, campus, status } = btn.dataset;
+    if (['confirmed', 'locked'].includes(status)) {
+      alert('已复核或锁定的薪酬不能新增扣款。');
+      return;
+    }
+    const amountText = prompt(`给 ${campus} / ${name} 新增扣款金额：`, '');
+    if (amountText === null) return;
+    const amount = Number(amountText);
+    if (!amount || amount <= 0) {
+      alert('扣款金额必须大于 0。');
+      return;
+    }
+    const reason = prompt('扣款原因（必填）：', '');
+    if (!reason || !reason.trim()) {
+      alert('扣款原因必填。');
+      return;
+    }
+    const note = prompt('附注（可选）：', '') || '';
+    saving = true;
+    btn.disabled = true;
+    try {
+      const r = await fetch(api('/salary/manual-deduction'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month: getMonth(), name, campus, amount, reason: reason.trim(), note: note.trim() })
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '扣款失败');
+      await loadData();
+    } catch (err) {
+      alert(err.message || '扣款失败');
+      btn.disabled = false;
+    } finally {
+      saving = false;
+    }
+  });
+
+  document.getElementById('deductionRows').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-void-deduction]');
+    if (!btn || saving) return;
+    if (READONLY) {
+      alert('当前为只读模式：撤销扣款需要企微总部管理权限。');
+      return;
+    }
+    const id = Number(btn.dataset.voidDeduction || 0);
+    if (!id) return;
+    const note = prompt('确认撤销该扣款？请填写撤销说明：', '');
+    if (note === null) return;
+    saving = true;
+    btn.disabled = true;
+    try {
+      const r = await fetch(api('/salary/manual-deduction/void'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, note: (note || '').trim() })
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '撤销失败');
+      await loadData();
+    } catch (err) {
+      alert(err.message || '撤销失败');
+      btn.disabled = false;
+    } finally {
+      saving = false;
+    }
+  });
+
+  initMonthPicker();
+  document.getElementById('readonlyNote').classList.toggle('show', READONLY);
+  document.getElementById('calcBtn').disabled = READONLY;
+  if (READONLY) document.getElementById('calcBtn').title = '需要企微总部管理权限';
+  document.getElementById('confirmBtn').disabled = READONLY;
+  document.getElementById('lockBtn').disabled = READONLY;
+  if (READONLY) {
+    document.getElementById('confirmBtn').title = '需要企微总部管理权限';
+    document.getElementById('lockBtn').title = '需要企微总部管理权限';
+    document.getElementById('attendanceImportBtn').disabled = true;
+    document.getElementById('manualImportBtn').disabled = true;
+  }
+  document.getElementById('detailClose').addEventListener('click', closeDetailModal);
+  document.getElementById('detailModal').addEventListener('click', e => {
+    if (e.target.id === 'detailModal') closeDetailModal();
+  });
+
+  loadData();
+})();
+</script>
+</body>
+</html>

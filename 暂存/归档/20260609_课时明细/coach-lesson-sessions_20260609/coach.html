@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>教练日报 - 鲸锐体育</title>
+    <style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  /* === OpenDesign 设计令牌 (oklch)===*/
+  --bg:        oklch(98% 0.005 250);
+  --bg-soft:   oklch(96.5% 0.008 250);
+  --surface:   oklch(100% 0 0);
+  --surface-2: oklch(98.5% 0.006 250);
+  --fg:        oklch(20% 0.025 255);
+  --fg-soft:   oklch(35% 0.022 255);
+  --muted:     oklch(52% 0.018 255);
+  --muted-2:   oklch(68% 0.012 255);
+  --border:    oklch(91% 0.008 250);
+  --border-strong: oklch(82% 0.012 250);
+
+  --brand:        oklch(42% 0.14 250);
+  --brand-soft:   oklch(94% 0.04 250);
+  --brand-strong: oklch(34% 0.16 250);
+  --accent:       oklch(58% 0.16 245);
+
+  --success:      oklch(58% 0.15 155);
+  --success-soft: oklch(94% 0.05 155);
+  --warning:      oklch(72% 0.16 75);
+  --warning-soft: oklch(95% 0.07 80);
+  --danger:       oklch(58% 0.20 25);
+  --danger-soft:  oklch(95% 0.06 25);
+  --info:         oklch(60% 0.13 235);
+  --info-soft:    oklch(95% 0.04 235);
+
+  /* 角色色 */
+  --role-coach:           oklch(54% 0.16 195);
+  --role-coach-soft:      oklch(94% 0.05 195);
+  --role-consultant:      oklch(58% 0.18 30);
+  --role-consultant-soft: oklch(95% 0.06 30);
+  --role-principal:       oklch(48% 0.18 285);
+  --role-principal-soft:  oklch(95% 0.05 285);
+
+  --r-sm: 6px;
+  --r:    10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow:    0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-lg: 0 10px 30px -10px rgba(15,23,42,0.18), 0 4px 12px -4px rgba(15,23,42,0.06);
+
+  /* 当前页角色色（被 per-role 文件覆写） */
+  --role-color: oklch(54% 0.16 195);
+  --role-soft:  oklch(94% 0.05 195);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 18px clamp(12px, 3vw, 28px) 100px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.55;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+
+/* ====== Hero ====== */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  margin-bottom: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in oklch, var(--role-color) 14%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--brand) 10%, transparent) 0%, transparent 45%);
+  pointer-events: none;
+}
+.hero > * { position: relative; }
+.hero h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+  color: var(--fg);
+}
+.hero p {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.hero p + p { margin-top: 4px; }
+.avatar {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--role-soft);
+  color: var(--role-color);
+  font-size: 22px;
+  font-weight: 600;
+  border: 1px solid color-mix(in oklch, var(--role-color) 18%, transparent);
+  flex-shrink: 0;
+}
+
+/* ====== Card ====== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ====== Section ====== */
+.section {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+.section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.section.risk-on {
+  background: var(--danger-soft);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  border: 1px solid color-mix(in oklch, var(--danger) 20%, transparent);
+}
+.section-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.section-title h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title h2::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--role-color);
+  border-radius: 2px;
+}
+.section-title span {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ====== Grid ====== */
+.grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.field { margin-bottom: 14px; }
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg-soft);
+  margin-bottom: 7px;
+  letter-spacing: 0.005em;
+}
+.req { color: var(--danger); margin-left: 2px; font-weight: 600; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 14.5px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.55;
+  max-height: 160px;
+  overflow: hidden;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent);
+}
+input[type=number] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-feature-settings: "tnum" 1;
+}
+.field.invalid input, .field.invalid select, .field.invalid textarea {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  animation: shake 0.22s linear;
+}
+.field-error {
+  color: var(--danger);
+  font-size: 11.5px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.hint {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  border: 1px solid color-mix(in oklch, var(--brand) 14%, transparent);
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+/* ====== Sticky actions ====== */
+.actions {
+  position: sticky;
+  bottom: 14px;
+  z-index: 10;
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 12px;
+  margin-top: 18px;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-soft);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+  min-height: 46px;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:hover { background: var(--bg-soft); color: var(--fg); border-color: var(--border-strong); }
+.btn:active { transform: translateY(0.5px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-main {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn-main:hover { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+
+/* ====== Goal ====== */
+.goal {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 13px 15px;
+  font-size: 12.5px;
+  color: var(--fg-soft);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 28px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 500;
+  font-size: 13.5px;
+  z-index: 99;
+  opacity: 0;
+  transition: opacity 0.18s;
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; }
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--success); }
+
+/* ====== Log ====== */
+.log {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r);
+  background: oklch(20% 0.025 255);
+  color: oklch(85% 0.05 195);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.log.show { display: block; }
+
+/* ====== Modal ====== */
+.modal, .success-layer {
+  position: fixed; inset: 0;
+  display: none;
+  place-items: center;
+  background: color-mix(in oklch, var(--fg) 30%, transparent);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  padding: 20px;
+}
+.modal.show, .success-layer.show { display: grid; }
+.modal-card {
+  max-width: 460px; width: 100%;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: 0 24px 70px rgba(15,23,42,0.22);
+  border: 1px solid var(--border);
+}
+.modal-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.modal-card #confirmSummary {
+  color: var(--fg-soft) !important;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.modal-actions #cancelConfirm {
+  background: var(--surface) !important;
+  color: var(--fg-soft) !important;
+  border: 1px solid var(--border);
+}
+.modal-actions #cancelConfirm:hover {
+  background: var(--bg-soft) !important;
+  color: var(--fg) !important;
+}
+.checkmark {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: var(--success);
+  font-size: 50px;
+  animation: pop 0.4s ease;
+  box-shadow: 0 14px 40px rgba(15,23,42,0.18);
+}
+
+/* ====== Bars ====== */
+.offline-bar, .draft-bar {
+  display: none;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-weight: 500;
+  font-size: 13px;
+}
+.offline-bar.show {
+  display: block;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in oklch, var(--danger) 22%, transparent);
+}
+.draft-bar.show {
+  display: block;
+  background: var(--warning-soft);
+  color: oklch(40% 0.13 75);
+  border: 1px solid color-mix(in oklch, var(--warning) 26%, transparent);
+}
+#prefillBar.show{display:block;}
+.prefilled-flash{background:#fef3c7 !important;transition:background-color .8s;}
+
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes pop { from { transform: scale(0.7); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 640px) {
+  body { padding: 12px 12px 90px; }
+  .hero { padding: 18px; }
+  .hero h1 { font-size: 19px; }
+  .card { padding: 16px; border-radius: var(--r-lg); }
+  .grid, .grid3 { grid-template-columns: 1fr; }
+  .actions { grid-template-columns: 1fr; }
+  .avatar { width: 44px; height: 44px; font-size: 18px; border-radius: 12px; }
+}
+.ls-row{border:1px solid var(--border);border-radius:var(--r);padding:12px;background:var(--surface-2);margin-bottom:10px;position:relative;}
+.ls-row .ls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.ls-row .ls-title{font-weight:600;color:var(--fg-soft);font-size:13.5px;}
+.ls-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;}
+.ls-badge.full{background:var(--success-soft);color:var(--success);}
+.ls-badge.half{background:var(--warning-soft);color:#92400e;}
+.ls-makeup-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.ls-makeup-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;}
+.ls-summary{margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--info-soft);color:var(--fg-soft);font-size:13px;line-height:1.6;}
+    </style>
+</head>
+<body>
+<div class="toast error" id="errorToast"></div>
+<div class="toast success" id="successToast"></div>
+<main class="wrap">
+    <div class="offline-bar" id="offlineBar">网络已断开，草稿会保存在本机，恢复网络后再提交。</div>
+    <div class="draft-bar" id="prefillBar" style="background:#fef3c7;color:#92400e;display:none;">
+      📌 检测到该教练上次提交，可一键带入重点学员延续观察 + 班级饱和度。
+      <button type="button" id="doPrefill" style="margin-left:8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;">恢复昨日延续项</button>
+      <button type="button" id="dismissPrefill" style="margin-left:6px;background:transparent;color:#92400e;border:none;cursor:pointer;">忽略</button>
+    </div>
+    <div class="draft-bar" id="draftBar">已恢复本地草稿。</div>
+    <section class="hero">
+        <div class="avatar" id="avatar">教</div>
+        <div><h1 id="greeting">教练训练日报</h1>
+        <p id="todayDate" style="display:flex;align-items:center;gap:8px;margin:4px 0;"><input type="date" id="reportDate" style="border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font-size:14px;color:#1e293b;background:#f8fafc;cursor:pointer;" /><span id="todayLabel" style="font-size:12px;color:#64748b;"></span></p>
+        <p>围绕上课、课消、学员状态、家长反馈和明日训练动作填写。核心字段兼容日报汇总。</p></div>
+    </section>
+    <div id="reportGoalMount"></div>
+
+    <section class="card">
+        <div class="section">
+            <div class="section-title"><h2>基础信息</h2><span>必填</span></div>
+            <div class="grid">
+                <div class="field"><label>校区 <span class="req">*</span></label><select id="campus"><option value="">请选择校区</option><option>一中校区</option><option>二中校区</option><option>吴忠校区</option><option>阅海校区</option><option>实验二小校区</option><option>湖畔校区</option><option>十二小校区</option><option>中海环宇校区</option></select></div>
+                <div class="field"><label>姓名 <span class="req">*</span></label><select id="name"><option value="">请先选择校区</option></select></div>
+            </div>
+            <div class="hint">课消金额、消课人数、消耗课时会进入经营看板；训练质量和学员问题用于校区复盘。</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title"><h2>训练与课消</h2><span>经营核心</span></div>
+            <div class="grid">
+                <div class="field"><label>今日上课节数 <span class="req">*</span></label><input type="number" id="lessons" value="0" inputmode="numeric"></div>
+                <div class="field"><label>消课人数</label><input type="number" id="consumeNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>消课金额（元）</label><input type="number" id="consumeAmt" value="0" inputmode="decimal"></div>
+                <div class="field"><label>消耗课时</label><input type="number" id="consumeHours" value="0" inputmode="decimal"></div>
+                <div class="field"><label>班课/私教人数说明</label><input id="students" placeholder="例：3节课，8/6/9人"></div>
+                <div class="field"><label>训练主题</label><input id="classTheme" placeholder="例：敏捷+核心力量"></div>
+            </div>
+            <div class="field"><label>训练质量复盘</label><textarea id="trainingQuality" data-required="true" placeholder="必填：哪些动作完成好，哪些需要纠正（不能填"无"）"></textarea></div>
+        </div>
+
+        <div class="section" id="lessonSessionsSection">
+            <div class="section-title"><h2>课节明细</h2><span>课时费依据</span></div>
+            <div class="hint">2026年6月起：每节课填写排班实际出勤与临时补充学员，系统自动判断半价/全价（结算人数 ≥8 为全价）。</div>
+            <div id="lessonSessionsList"></div>
+            <div class="ls-summary" id="lessonSessionsSummary">根据「今日上课节数」自动生成课节行，填写后显示结算人数与半价/全价。</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title"><h2>招生与服务</h2><span>体培转化</span></div>
+            <div class="grid">
+                <div class="field"><label>个人新签营收（元）</label><input type="number" id="newSign" value="0" inputmode="decimal"></div>
+                <div class="field"><label>续费营收（元）</label><input type="number" id="renewRevenue" value="0" inputmode="decimal"></div>
+                <div class="field"><label>续费人数</label><input type="number" id="renewNum" value="0" inputmode="numeric"></div>
+                <div class="field"><label>体验课人数</label><input type="number" id="trialCount" value="0" inputmode="numeric"></div>
+                <div class="field"><label>体验转化</label><input type="number" id="trialConvert" value="0" inputmode="numeric"></div>
+                <div class="field"><label>转介绍</label><input type="number" id="referral" value="0" inputmode="numeric"></div>
+                <div class="field"><label>地推留联</label><input type="number" id="leads" value="0" inputmode="numeric"></div>
+            </div>
+            <div class="field" id="focusStudentsBlock">
+                <label>今日有重点学员需关注？<span style="color:#b45309;font-size:12px;margin-left:6px;">必选</span></label>
+                <div style="display:flex;gap:16px;margin-bottom:10px;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400;"><input type="radio" name="hasFocusStudents" id="hasFocusYes" value="yes"> 有</label>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400;"><input type="radio" name="hasFocusStudents" id="hasFocusNo" value="no"> 没有</label>
+                </div>
+                <div id="focusStudentsDetail" style="display:none;">
+                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">姓名 / 类别 / 描述，月度堆叠看哪类问题最多</div>
+                    <div id="focusStudentsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                    <button type="button" id="addFocusStudent" class="btn" style="margin-top:8px;background:var(--surface);color:var(--brand);border:1px dashed var(--brand);font-weight:500;font-size:13px;width:100%;">+ 加一条</button>
+                </div>
+            </div>
+            <div class="field" id="classLoadsBlock">
+                <label>班级饱和度 <span style="color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px;">建议至少填 1 条今日重点关注的班</span></label>
+                <div id="classLoadsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <button type="button" id="addClassLoad" class="btn" style="margin-top:8px;background:var(--surface);color:var(--brand);border:1px dashed var(--brand);font-weight:500;font-size:13px;width:100%;">+ 加一条</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title"><h2>风险与明日动作</h2><span>管理必看</span></div>
+            <div class="grid">
+                <div class="field"><label>退款金额</label><input type="number" id="refundAmount" value="0" inputmode="decimal"></div>
+                <div class="field"><label>退款人数</label><input type="number" id="refundCount" value="0" inputmode="numeric"></div>
+            </div>
+            <div class="field"><label>家长反馈 / 投诉风险</label><textarea id="parentFeedback" placeholder="无异常可不填"></textarea></div>
+            <div class="field"><label>出勤异常说明（如有）</label><textarea id="attendanceIssue" placeholder="例：李某某连续 3 天请假未说明，已联系家长"></textarea></div>
+            <div class="field"><label>明日 3 件必做动作 <span style="color:#b45309;font-size:12px;margin-left:4px;">每条必填</span></label><input id="tomorrowAction1" data-required="true" placeholder="动作 1：例如跟进3名体验未成交家长" style="margin-bottom:8px;"><input id="tomorrowAction2" data-required="true" placeholder="动作 2：例如复盘今日课消异常" style="margin-bottom:8px;"><input id="tomorrowAction3" data-required="true" placeholder="动作 3：例如确认明日排班与场地"></div>
+            <div class="field"><label>备注</label><input id="remark" placeholder="其他说明"></div>
+        </div>
+
+        <div class="goal" id="goalCard" style="display:none;">加载个人目标中...</div>
+        <div id="earningsCard" style="display:none; margin-top:8px; padding:12px 16px;
+  background:#f0fdf4; border-radius:12px; font-size:13px; color:#166534; line-height:1.8;"></div>
+        <div class="actions">
+            <button class="btn btn-main" id="submitBtn">提交日报到企业微信</button>
+        </div>
+        <div class="log" id="logBox"></div>
+    </section>
+</main>
+<div class="modal" id="confirmModal"><div class="modal-card"><h3>确认提交日报</h3><div id="confirmSummary" style="margin-top:12px;line-height:1.7;color:#31533c;"></div><div class="modal-actions"><button class="btn" style="background:#6b776f" id="cancelConfirm">返回修改</button><button class="btn btn-main" id="confirmSubmit">确认提交</button></div></div></div>
+<div class="modal" id="warnModal"><div class="modal-card"><h3 style="color:#b45309;">⚠ 提交前请确认</h3><div id="warnList" style="margin-top:10px;"></div><div class="modal-actions"><button class="btn" style="background:#6b776f" id="cancelWarn">我去改改</button><button class="btn" style="background:#f59e0b;color:#fff;" id="confirmWarn">仍要提交</button></div></div></div>
+<div class="success-layer" id="successLayer"><div class="checkmark">✓</div></div>
+
+<script>
+const CANONICAL_ORIGIN = 'https://jrsport.cn';
+const API_SERVER = CANONICAL_ORIGIN;
+const PAGE_VERSION = '20260609_lesson_sessions';
+const API_TOKEN = 'jingrui2026@report';
+const FETCH_TIMEOUT = 15000;
+let personalGoals = {};
+let roster = {};
+
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value || 0);
+const val = id => ($(id).value || '').trim();
+function localDate(date=new Date()){if(!date||date===new Date()){}const el=document.getElementById('reportDate');if(el&&el.value)return el.value;const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+(function(){const today=new Date();const fmt=d=>d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const inp=document.getElementById('reportDate');inp.value=iso(today);inp.max=iso(today);const yesterday=new Date(today);const firstDay=new Date(today.getFullYear(),today.getMonth(),1);inp.min=iso(firstDay);const lbl=document.getElementById('todayLabel');lbl.textContent=fmt(today);inp.addEventListener('change',()=>{const d=new Date(inp.value+'T00:00:00');lbl.textContent=d.toDateString()===today.toDateString()?fmt(today):`补填：${fmt(d)}`;lbl.style.color=d.toDateString()===today.toDateString()?'#64748b':'#b45309';});})();
+
+async function fetchWithTimeout(url, options = {}) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+    try {
+        const response = await fetch(url, {...options, signal: controller.signal});
+        clearTimeout(timeoutId);
+        return response;
+    } catch (error) {
+        clearTimeout(timeoutId);
+        if (error.name === 'AbortError') throw new Error('请求超时，请检查网络后重试');
+        throw error;
+    }
+}
+
+function toast(id, msg, duration = 2200) {
+    const el = $(id);
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function log(msg) {
+    const box = $('logBox');
+    box.classList.add('show');
+    box.textContent += `${new Date().toLocaleTimeString()} ${msg}\n`;
+    box.scrollTop = box.scrollHeight;
+}
+
+async function loadPersonalGoals() {
+    try {
+        const resp = await fetchWithTimeout(`${API_SERVER}/api/goals?token=${encodeURIComponent(API_TOKEN)}`);
+        if (resp.ok) personalGoals = (await resp.json()).personal_goals || {};
+    } catch (e) {}
+}
+
+async function loadRoster() {
+    try {
+        const resp = await fetchWithTimeout(`${API_SERVER}/api/roster?token=${encodeURIComponent(API_TOKEN)}`);
+        if (resp.ok) roster = await resp.json();
+    } catch (e) {}
+}
+
+function isCoach(person) {
+    return /教练|实习生/.test(person.position || '');
+}
+
+function populateNames() {
+    const campus = val('campus');
+    const nameEl = $('name');
+    const people = (roster[campus] || []).filter(isCoach);
+    nameEl.innerHTML = '<option value="">请选择姓名</option>' + people.map(p => `<option value="${p.name}">${p.name}（${p.position}）</option>`).join('');
+    updateGoal();
+    updateEarnings();
+}
+
+async function updateEarnings() {
+    const name = val('name'), campus = val('campus');
+    const card = $('earningsCard');
+    if (!name || !campus) { card.style.display = 'none'; return; }
+    const month = localDate().slice(0, 7);
+    try {
+        const r = await fetch(`${API_SERVER}/api/salary/preview?name=${encodeURIComponent(name)}&campus=${encodeURIComponent(campus)}&month=${month}&token=${API_TOKEN}`);
+        const d = await r.json();
+        if (!d.base_salary) { card.style.display = 'none'; return; }
+        card.style.display = 'block';
+        card.innerHTML = `💰 本月截止今日预估收益<br>
+      底薪 ${d.base_salary} ｜课时费 ${Math.round(d.session_fee ?? 0)} ｜提成 ${Math.round(d.total_commission ?? 0)}<br>
+      <strong>预估应发：${Math.round(d.total_payable ?? d.base_salary)} 元</strong>
+      <span style="font-size:11px;opacity:0.7;">月底结算为准</span>`;
+    } catch (e) { card.style.display = 'none'; }
+}
+
+function updateGoal() {
+    const campus = val('campus');
+    const name = val('name');
+    const card = $('goalCard');
+    if (!campus || !name) { card.style.display = 'none'; return; }
+    const goal = personalGoals[campus]?.[name];
+    card.style.display = 'block';
+    if (!goal) { card.textContent = '暂无个人目标配置，不影响日报提交。'; return; }
+    const consumeRate = goal.consume ? Math.round(num('consumeAmt') / goal.consume * 100) : 0;
+    const signRate = goal.newRevenue ? Math.round(num('newSign') / goal.newRevenue * 100) : 0;
+    card.innerHTML = `个人目标：消课 ${consumeRate}%（${num('consumeAmt')}/${goal.consume || 0}）｜新签 ${num('newSign')} 元｜续费 ${num('renewRevenue')} 元`;
+}
+
+$('campus').addEventListener('change', populateNames);
+$('name').addEventListener('change', updateEarnings);
+$('campus').addEventListener('change', updateEarnings);
+$('name').addEventListener('change', updateGoal);
+$('name').addEventListener('focus', () => { if ($('name').options.length <= 1 && val('campus')) populateNames(); });
+['consumeAmt','newSign','renewRevenue'].forEach(id => $(id).addEventListener('input', updateGoal));
+
+const ENTRY_IDENTITY_KEY = 'jingrui_entry_identity_v1';
+function skipWecomPushFromUrl(){const v=new URLSearchParams(location.search).get("skip_wecom_push");return v==="1"||v==="true"||v==="yes";}
+function readEntryIdentity() {
+    const p = new URLSearchParams(location.search);
+    let campus = (p.get('campus') || '').trim();
+    let name = (p.get('name') || '').trim();
+    if (!campus || !name) {
+        try {
+            const id = JSON.parse(localStorage.getItem(ENTRY_IDENTITY_KEY) || 'null');
+            if (id && id.campus && id.name) {
+                if (!campus) campus = id.campus;
+                if (!name) name = id.name;
+            }
+        } catch (e) {}
+    }
+    return { campus, name, fromEntry: !!(campus && name) };
+}
+function applyEntryIdentityUI(campus, name) {
+    const grid = $('campus') && $('campus').closest('.grid');
+    if (!grid) return;
+    let bar = document.getElementById('entryIdentityBar');
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'entryIdentityBar';
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;background:#eef2f7;border:1px solid #e4e8ee;border-radius:8px;font-size:14px;color:#2a3447;';
+        grid.parentNode.insertBefore(bar, grid);
+        grid.style.display = 'none';
+    }
+    const escHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    bar.innerHTML = `<span>填报人：<strong>${escHtml(campus)}</strong> · ${escHtml(name)}</span><a href="/entry.html?token=${encodeURIComponent(API_TOKEN)}" style="font-size:12px;color:#276b8f;text-decoration:none;white-space:nowrap;">更换</a>`;
+}
+function ensureNameOption(name, position) {
+    const nameEl = $('name');
+    if (!nameEl || !name) return;
+    if (!Array.from(nameEl.options).some(o => o.value === name)) {
+        nameEl.insertAdjacentHTML('beforeend', `<option value="${name.replace(/"/g,'&quot;')}">${name}${position ? '（' + position + '）' : ''}</option>`);
+    }
+    nameEl.value = name;
+}
+async function initReportContext(draftKey, afterInit) {
+    const entry = readEntryIdentity();
+    if (entry.fromEntry) applyEntryIdentityUI(entry.campus, entry.name);
+    await loadRoster().catch(() => {});
+    await loadPersonalGoals().catch(() => {});
+    let draft = {};
+    try { draft = JSON.parse(localStorage.getItem(draftKey) || '{}'); } catch (e) {}
+    const campus = entry.campus || draft.campus || '';
+    const name = entry.name || draft.name || '';
+    if (campus && $('campus')) $('campus').value = campus;
+    populateNames();
+    if (name) {
+        const person = (roster[campus] || []).find(p => p.name === name);
+        ensureNameOption(name, person && person.position);
+    }
+    Object.entries(draft).forEach(([id, v]) => {
+        if (id === 'campus' || id === 'name') return;
+        if ($(id)) $(id).value = v;
+    });
+    if (Object.keys(draft).length && $('draftBar')) $('draftBar').classList.add('show');
+    if (typeof afterInit === 'function') afterInit();
+    if (window.ReportGoalWidget) ReportGoalWidget.refresh();
+}
+
+function resolvedIdentity() {
+    const entry = readEntryIdentity();
+    return { campus: val('campus') || entry.campus, name: val('name') || entry.name };
+}
+function buildPayload(force = false) {
+    const id = resolvedIdentity();
+    const tomorrow_actions = [val('tomorrowAction1'), val('tomorrowAction2'), val('tomorrowAction3')].map(s => s.trim()).filter(Boolean);
+    return {
+        type: 'coach',
+        date: localDate(),
+        campus: id.campus,
+        name: id.name,
+        role: '教练',
+        lessons: num('lessons'),
+        students: val('students'),
+        consume_amt: num('consumeAmt'),
+        consume_hours: num('consumeHours'),
+        consume_num: num('consumeNum'),
+        new_sign: num('newSign'),
+        renew_revenue: num('renewRevenue'),
+        renew_num: num('renewNum'),
+        trial_count: num('trialCount'),
+        trial_convert: num('trialConvert'),
+        referral: num('referral'),
+        leads: num('leads'),
+        class_theme: val('classTheme'),
+        training_quality: val('trainingQuality'),
+        parent_feedback: val('parentFeedback'),
+        attendance_issue: val('attendanceIssue'),
+        focus_students: (()=>{const c=document.querySelector('input[name="hasFocusStudents"]:checked');return c&&c.value==='yes'?collectFocusStudents():[];})(),
+        class_loads: collectClassLoads(),
+        lesson_sessions: collectLessonSessions(),
+        tomorrow_actions,
+        tomorrow_plan: tomorrow_actions.join('；'),
+        refund_amount: num('refundAmount'),
+        refund_count: num('refundCount'),
+        remark: val('remark'),
+        force,
+        ...(skipWecomPushFromUrl() ? { skip_wecom_push: true } : {})
+    };
+}
+
+function validate(payload) {
+    if (!payload.campus) return '请选择校区';
+    if (!payload.name) return '请填写姓名';
+    if (payload.lessons < 0 || payload.consume_amt < 0 || payload.consume_num < 0 || payload.consume_hours < 0 || payload.refund_amount < 0) return '课时、课消、退款等数字不能为负数';
+    if (payload.lessons > 0 && payload.consume_amt === 0 && !payload.attendance_issue) return '今日有上课但课消金额为 0，请填写出勤异常说明';
+    if (payload.refund_amount > 0 && payload.refund_count === 0) return '有退款金额时，请填写退款人数';
+    if (payload.refund_count > 0 && !payload.attendance_issue) return '有退款人数时，请填写出勤异常说明';
+    if (!payload.training_quality || /^(无|暂无|没有|\/|-+|none|null|na|n\/a)$/i.test(payload.training_quality.trim())) return '请填写有效的训练质量复盘';
+    if (!payload.tomorrow_actions || payload.tomorrow_actions.length < 3) return '明日 3 件动作必须全部填写';
+    if (payload.date >= '2026-06-01' && payload.lessons > 0) {
+        const sessions = payload.lesson_sessions || [];
+        if (!sessions.length) return '2026年6月起，有上课节数时必须填写课节明细';
+        for (let i = 0; i < sessions.length; i++) {
+            if (!sessions[i].class_name) return `课节明细第 ${i + 1} 节：请填写班级/课程名`;
+        }
+    }
+    return '';
+}
+
+function buildText(p) {
+    return `【教练日报】${p.date} ${p.campus} ${p.name}
+训练：${p.lessons}节｜${p.students || '人数未备注'}｜主题：${p.class_theme || '未填'}
+课节明细：${formatLessonSessionsForWecom(p.lesson_sessions)}
+课消：${p.consume_num}人次｜${p.consume_hours}课时｜${p.consume_amt}元
+招生：新签${p.new_sign}元｜续费${p.renew_revenue}元/${p.renew_num}人｜体验${p.trial_count}人｜转化${p.trial_convert}人｜转介绍${p.referral}人
+训练复盘：${p.training_quality || '无'}
+重点学员：${formatFocusForWecom(p.focus_students)}
+班级饱和度：${formatClassLoadsForWecom(p.class_loads)}
+明日动作：${(p.tomorrow_actions&&p.tomorrow_actions.length)?p.tomorrow_actions.map((a,i)=>`${i+1}. ${a}`).join('\n'):''}
+备注：${p.remark || '无'}`;
+}
+
+async function submitData(payload) {
+    const resp = await fetchWithTimeout(`${API_SERVER}/api/submit`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data.already_submitted && confirm(`${data.message}\n是否覆盖更新？`)) {
+        return submitData({...payload, force: true});
+    }
+    if (!data.success) throw new Error(data.error || data.message || '提交失败');
+    return data;
+}
+
+async function sendWecom(text) {
+    const resp = await fetchWithTimeout(`${API_SERVER}/api/send-wecom?token=${encodeURIComponent(API_TOKEN)}`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({text})
+    });
+    const data = await resp.json();
+    if (!data.success) throw new Error(data.error || '企业微信推送失败');
+}
+
+async function performSubmit() {
+    const btn = $('submitBtn');
+    const p = buildPayload();
+    const err = validate(p);
+    if (err) { toast('errorToast', err); return; }
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+    try {
+        log('提交日报数据...');
+        const result = await submitData(p);
+        if (p.skip_wecom_push) {
+            toast('successToast', '已提交（测试模式，未推送企微）');
+            log('完成：已入库（skip_wecom_push）');
+        } else if (result.wecom_pushed) {
+            toast('successToast', '已提交并推送企业微信');
+            log('完成：已入库并推送企微');
+        } else {
+            log('推送企业微信...');
+            await sendWecom(buildText(p));
+            toast('successToast', '已提交并推送企业微信');
+            log('完成');
+        }
+    } catch (e) {
+        toast('errorToast', e.message || '提交失败');
+        log('失败：' + (e.message || ''));
+        const text = buildText(p);
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '提交日报到企业微信';
+    }
+}
+
+
+/* V3 草稿、实时校验、键盘提交、确认弹窗与成功动画 */
+(function enhanceCoachForm(){
+    const dateKey = localDate();
+    const draftKey = `coach_draft_${dateKey}`;
+    const fields = Array.from(document.querySelectorAll('input,select,textarea')).filter(el => el.id);
+    let confirmedSubmit = false;
+    let draftTimer = 0;
+    const oldSubmitData = submitData;
+    submitData = async function(payload) {
+        const result = await oldSubmitData(payload);
+        localStorage.removeItem(draftKey);
+        try{localStorage.setItem(`coach_last_${payload.campus}_${payload.name}`,JSON.stringify(payload));}catch(e){}
+        $('successLayer').classList.add('show');
+        setTimeout(() => $('successLayer').classList.remove('show'), 1500);
+        updateEarnings();
+        return result;
+    };
+    function saveDraftSoon(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); }
+    function saveDraft(){ const data={}; fields.forEach(el => data[el.id]=el.value); localStorage.setItem(draftKey, JSON.stringify(data)); }
+    function restoreDraft(){ try{ const data=JSON.parse(localStorage.getItem(draftKey)||'{}'); Object.entries(data).forEach(([id,v])=>{ if($(id)) $(id).value=v; }); if(Object.keys(data).length) $('draftBar').classList.add('show'); }catch(e){} }
+    function validateField(el) {
+    const box = el.closest('.field');
+    if (!box) return true;
+    box.classList.remove('invalid');
+    const old = box.querySelector('.field-error');
+    if (old) old.remove();
+    let msg = '';
+    if (el.dataset.required === 'true' && !String(el.value || '').trim()) msg = '这是必填项';
+    if (el.type === 'number' && el.value !== '' && Number(el.value) < 0) msg = '不能为负数';
+    if (msg) {
+        box.classList.add('invalid');
+        box.insertAdjacentHTML('beforeend', `<div class="field-error">${msg}</div>`);
+        return false;
+    }
+    return true;
+}
+    function runFieldValidation() {
+    let ok = true;
+    const seen = new Set();
+    function check(el) {
+        if (!el || seen.has(el)) return;
+        if (el.id === "remark" || el.id === "leave" || el.id === "absent") return;
+        seen.add(el);
+        if (!validateField(el)) ok = false;
+    }
+    fields.forEach(check);
+    document.querySelectorAll('[data-required="true"]').forEach(check);
+    return ok;
+}
+function softCheck(p){
+        const w=[];
+        const tq=(p.training_quality||'').trim();
+        const emptyTq = /^(无|暂无|没有|\/|-+|none|null|na|n\/a)$/i;
+        if(!tq || emptyTq.test(tq)){
+            w.push('训练质量复盘不能为空或填"无"，请写实际情况');
+        }
+        if(!document.querySelector('input[name="hasFocusStudents"]:checked')){
+            w.push('请选择今日是否有重点学员需关注');
+        }
+        if(!p.class_loads||p.class_loads.length===0){
+            w.push('班级饱和度至少填 1 条（班级名 + 饱和度状态）');
+        }
+        if(p.trial_convert>p.trial_count){
+            w.push(`体验转化 ${p.trial_convert} 人 大于 体验人数 ${p.trial_count} 人`);
+        }
+        if(p.lessons===0 && p.consume_amt>0){
+            w.push(`上课 0 节但消课 ${p.consume_amt} 元`);
+        }
+        if(p.lessons>0 && p.consume_amt===0 && p.consume_num===0){
+            w.push(`上课 ${p.lessons} 节但消课金额和人次均为 0`);
+        }
+        if(p.refund_count>0 && !p.attendance_issue){
+            w.push(`退款 ${p.refund_count} 人但出勤异常说明为空`);
+        }
+        if(p.renew_num>0 && p.renew_revenue===0){
+            w.push(`续费 ${p.renew_num} 人但续费金额 0 元`);
+        }
+        if(p.new_sign>0 && p.new_cards===0){
+            // 新签有金额但月卡数为0，已移除月卡字段，跳过
+        }
+                const acts=[val('tomorrowAction1'),val('tomorrowAction2'),val('tomorrowAction3')];
+        const emptyActs=acts.filter(a=>!a.trim()).length;
+        if(emptyActs>0){w.push('明日 3 件动作必须全部填写，还有 '+emptyActs+' 条为空');}
+        if((p.date||'')>='2026-06-01' && p.lessons>0 && (p.lesson_sessions||[]).length!==p.lessons){
+            w.push(`课节明细 ${(p.lesson_sessions||[]).length} 条与上课节数 ${p.lessons} 不一致，请确认`);
+        }
+        return w;
+    }
+    function showWarn(warnings, onConfirm){
+        $('warnList').innerHTML=warnings.map(w=>`<div style="border-left:3px solid #f59e0b;background:#fffbeb;padding:8px 12px;margin-bottom:6px;border-radius:4px;font-size:13.5px;">• ${w}</div>`).join('');
+        $('warnModal').classList.add('show');
+        $('cancelWarn').onclick=()=>{$('warnModal').classList.remove('show')};
+        $('confirmWarn').onclick=()=>{$('warnModal').classList.remove('show');onConfirm()};
+    }
+    function flashField(id){const el=$(id);if(!el)return;const box=el.closest('.field')||el;box.classList.add('prefilled-flash');setTimeout(()=>box.classList.remove('prefilled-flash'),2000);}
+    function loadLastSnapshot(campus,name){
+        if(!campus||!name) return null;
+        try{const s=JSON.parse(localStorage.getItem(`coach_last_${campus}_${name}`)||'null');return s&&s.date?s:null;}catch(e){return null;}
+    }
+    function showPrefillBar(snap){
+        if(!snap||!snap.date) return;
+        $('doPrefill').dataset.snap=JSON.stringify(snap);
+        const dt=snap.date.slice(5).replace('-','/');
+        $('prefillBar').firstChild.textContent=`📌 检测到 ${dt} 该教练上次提交，可一键带入重点学员延续观察 + 班级饱和度。`;
+        $('prefillBar').classList.add('show');
+    }
+    function hidePrefillBar(){$('prefillBar').classList.remove('show');}
+    function applyPrefill(snap){
+        const KIND_KEEP={action:1,parent:1,safety:1};
+        const carryFocus=(Array.isArray(snap.focus_students)?snap.focus_students:[])
+            .filter(s=>KIND_KEEP[s.kind])
+            .map(s=>({...s,detail:`[继续观察] ${String(s.detail||'').replace(/^(\[继续观察\]\s*)+/,'')}`}));
+        if(carryFocus.length && typeof window._addFocusStudent==='function'){
+            carryFocus.forEach(s=>window._addFocusStudent(s));
+        }
+        const carryLoads=(Array.isArray(snap.class_loads)?snap.class_loads:[])
+            .map(c=>({...c,remark:`[昨日:${c.saturation}] ${String(c.remark||'').replace(/^(\[昨日:[^\]]*\]\s*)+/,'')}`.trim()}));
+        if(carryLoads.length && typeof window._addClassLoad==='function'){
+            const list=document.getElementById('classLoadsList');
+            if(list && list.children.length===1){
+                const onlyRow=list.firstElementChild;
+                const cn=onlyRow && onlyRow.querySelector('[data-k="class_name"]');
+                if(cn && !cn.value) list.innerHTML='';
+            }
+            carryLoads.forEach(d=>window._addClassLoad(d));
+        }
+        hidePrefillBar();
+    }
+    function checkPrefill(){
+        const c=val('campus'),n=val('name');
+        const snap=loadLastSnapshot(c,n);
+        if(snap) showPrefillBar(snap); else hidePrefillBar();
+    }
+    function updateGreeting(){ const h=new Date().getHours(); const n=val('name'); const hello=h<11?'早上好':h<18?'下午好':'晚上好'; $('greeting').textContent=n?`${hello}，${n}教练`:'教练训练日报'; $('avatar').textContent=(n||'教').slice(0,1); }
+    function autoHours(){ if(num('consumeHours')===0 && num('lessons')>0) $('consumeHours').value=(num('lessons')*1.5).toFixed(1); updateGoal(); }
+    fields.forEach((el,idx)=>{ el.addEventListener('input',()=>{ saveDraftSoon(); validateField(el); if(el.tagName==='TEXTAREA'){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,150)+'px'; } }); el.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') $('submitBtn').click(); else if(e.key==='Enter'&&el.tagName!=='TEXTAREA'){ e.preventDefault(); (fields[idx+1]||$('submitBtn')).focus(); } }); });
+    $('name').addEventListener('change', updateGreeting);
+    $('lessons').addEventListener('input', ()=>{ autoHours(); if(typeof window.syncLessonSessionRows==='function') window.syncLessonSessionRows(); });
+    $('confirmSubmit').addEventListener('click',()=>{ $('confirmModal').classList.remove('show'); performSubmit(); });
+    $('cancelConfirm').addEventListener('click',()=>$('confirmModal').classList.remove('show'));
+    $('campus').addEventListener('change',checkPrefill);
+    $('name').addEventListener('change',checkPrefill);
+    $('doPrefill').addEventListener('click',()=>{
+        try{const snap=JSON.parse($('doPrefill').dataset.snap||'{}');applyPrefill(snap);}catch(e){hidePrefillBar();}
+    });
+    $('dismissPrefill').addEventListener('click',hidePrefillBar);
+    $('submitBtn').addEventListener('click',e=>{
+        e.preventDefault();
+        const payload=buildPayload();
+        const err=validate(payload);
+        if (err || !runFieldValidation()) { if (err) toast('errorToast', err); return; }
+        const _showConfirm=()=>{
+            const riskCount=(payload.refund_count||0)+(payload.focus_students||[]).filter(x=>x.kind==='attendance'||x.kind==='safety').length;
+            const lsSummary=formatLessonSessionsSummary(payload.lesson_sessions);
+            $('confirmSummary').innerHTML=`${payload.campus}｜${payload.name}<br>上课 ${payload.lessons} 节，课消 ${payload.consume_amt} 元 / ${payload.consume_hours} 课时 / ${payload.consume_num} 人次<br>课节明细：${lsSummary}<br>新签 ${payload.new_sign} 元，续费 ${payload.renew_revenue} 元 / ${payload.renew_num} 人<br>重点学员 ${payload.focus_students.length} 条，风险/出勤 ${riskCount} 项<br>明日动作 ${payload.tomorrow_actions.length} 条，班级饱和度 ${(payload.class_loads||[]).length} 条`;
+            $('confirmModal').classList.add('show');
+        };
+        const _warns=softCheck(payload);
+        if(_warns.length){showWarn(_warns,_showConfirm);return;}
+        _showConfirm();
+    });
+    window.addEventListener('online',()=>$('offlineBar').classList.remove('show'));
+    window.addEventListener('offline',()=>$('offlineBar').classList.add('show'));
+    setInterval(saveDraft,30000);
+    initReportContext(draftKey, () => { updateGreeting(); checkPrefill(); updateGoal(); updateEarnings(); });
+})();
+/* 重点学员是/否切换 */
+(function(){
+    function toggle(){
+        const c=document.querySelector('input[name="hasFocusStudents"]:checked');
+        const d=document.getElementById('focusStudentsDetail');
+        if(d) d.style.display=(c&&c.value==='yes')?'block':'none';
+    }
+    document.querySelectorAll('input[name="hasFocusStudents"]').forEach(r=>r.addEventListener('change',toggle));
+})();
+/* 重点学员标记 row-group：动态字段，独立草稿合并 */
+const FOCUS_KIND={action:'动作待纠正',attendance:'出勤异常',parent:'家长沟通',safety:'安全风险'};
+function collectFocusStudents(){
+    const rows=document.querySelectorAll('#focusStudentsList .fs-row');
+    const out=[];
+    rows.forEach(r=>{
+        const o={
+            student:(r.querySelector('[data-k="student"]')?.value||'').trim(),
+            kind:(r.querySelector('[data-k="kind"]')?.value||'').trim(),
+            detail:(r.querySelector('[data-k="detail"]')?.value||'').trim(),
+        };
+        if(o.student||o.detail) out.push(o);
+    });
+    return out;
+}
+function formatFocusForWecom(arr){
+    if(!arr||!arr.length) return '无';
+    return '\n'+arr.map((a,i)=>{
+        const tag=FOCUS_KIND[a.kind]||a.kind||'';
+        return `  ${i+1}. ${a.student||'(未填姓名)'}${tag?` [${tag}]`:''}${a.detail?`：${a.detail}`:''}`;
+    }).join('\n');
+}
+(function focusStudentsRowGroup(){
+    const list=document.getElementById('focusStudentsList');
+    const addBtn=document.getElementById('addFocusStudent');
+    if(!list||!addBtn) return;
+    const dateKey=localDate();
+    const draftKey=`coach_focus_students_${dateKey}`;
+    function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
+    function template(data){
+        data=data||{};
+        const wrap=document.createElement('div');
+        wrap.className='fs-row';
+        wrap.style.cssText='border:1px solid var(--border);border-radius:var(--r);padding:12px;background:var(--surface-2);position:relative;';
+        wrap.innerHTML=`
+            <div style="display:grid;grid-template-columns:1fr 150px;gap:10px;margin-bottom:10px;">
+                <input type="text" data-k="student" placeholder="学员姓名（例：张同学）" value="${escAttr(data.student)}" style="font-size:14px;padding:9px 11px;">
+                <select data-k="kind" style="font-size:13.5px;padding:9px 10px;">
+                    <option value="">类别</option>
+                    <option value="action"${data.kind==='action'?' selected':''}>动作待纠正</option>
+                    <option value="attendance"${data.kind==='attendance'?' selected':''}>出勤异常</option>
+                    <option value="parent"${data.kind==='parent'?' selected':''}>家长沟通</option>
+                    <option value="safety"${data.kind==='safety'?' selected':''}>安全风险</option>
+                </select>
+            </div>
+            <input type="text" data-k="detail" placeholder="简短描述（例：投篮姿势不稳，已沟通家长加练）" value="${escAttr(data.detail)}" style="font-size:13.5px;padding:9px 11px;width:100%;box-sizing:border-box;">
+            <button type="button" class="fs-remove" aria-label="删除" style="position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px;">×</button>
+        `;
+        wrap.querySelector('.fs-remove').addEventListener('click',()=>{wrap.remove();saveFocusDraft();});
+        wrap.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',saveFocusDraft));
+        return wrap;
+    }
+    function add(data){list.appendChild(template(data));saveFocusDraft();}
+    function saveFocusDraft(){try{localStorage.setItem(draftKey,JSON.stringify(collectFocusStudents()));}catch(e){}}
+    function restoreFocusDraft(){
+        try{
+            const raw=localStorage.getItem(draftKey);
+            if(raw){
+                const arr=JSON.parse(raw)||[];
+                if(arr.length){arr.forEach(d=>list.appendChild(template(d)));return;}
+            }
+        }catch(e){}
+    }
+    addBtn.addEventListener('click',()=>add({}));
+    const oldSubmitFS=submitData;
+    submitData=async function(payload){
+        const r=await oldSubmitFS(payload);
+        try{localStorage.removeItem(draftKey);}catch(e){}
+        list.innerHTML='';
+        return r;
+    };
+    restoreFocusDraft();
+    window._addFocusStudent=add;
+})();
+const SATURATION=['满班','正常','偏空','需调班','超员需分班'];
+const ADVICE=['扩班','拼班','补教练','暂不动','其他'];
+function calcLessonSessionMetrics(scheduled, makeupStudents){
+    const scheduledCount=Math.max(0,Math.min(80,Number(scheduled||0)));
+    const makeup=(Array.isArray(makeupStudents)?makeupStudents:[]).filter(s=>s&&String(s.name||'').trim());
+    const settlement=scheduledCount+makeup.length;
+    return {scheduledCount,makeup,settlement,type:settlement>=8?'full':'half'};
+}
+function normalizeLessonSessionRow(raw,sessionNo){
+    const scheduled=Number(raw&&raw.scheduled_attendance_count||0);
+    const makeup=(raw&&raw.makeup_students)||[];
+    const m=calcLessonSessionMetrics(scheduled,makeup);
+    return {
+        session_no:sessionNo,
+        class_name:String((raw&&raw.class_name)||'').trim(),
+        scheduled_attendance_count:m.scheduledCount,
+        makeup_students:m.makeup.map(s=>({name:String(s.name||'').trim(),from_class:String(s.from_class||'').trim()})),
+        makeup_count:m.makeup.length,
+        settlement_count:m.settlement,
+        settlement_type:m.type,
+        note:String((raw&&raw.note)||'').trim(),
+    };
+}
+function collectLessonSessions(){
+    const rows=document.querySelectorAll('#lessonSessionsList .ls-row');
+    const out=[];
+    rows.forEach((row,idx)=>{
+        const className=(row.querySelector('[data-k="class_name"]')?.value||'').trim();
+        const scheduled=Number(row.querySelector('[data-k="scheduled_attendance_count"]')?.value||0);
+        const note=(row.querySelector('[data-k="note"]')?.value||'').trim();
+        const makeup=[];
+        row.querySelectorAll('.ls-makeup-row').forEach(mr=>{
+            const name=(mr.querySelector('[data-k="makeup_name"]')?.value||'').trim();
+            const fromClass=(mr.querySelector('[data-k="makeup_from"]')?.value||'').trim();
+            if(name) makeup.push({name,from_class:fromClass});
+        });
+        const item=normalizeLessonSessionRow({class_name:className,scheduled_attendance_count:scheduled,makeup_students:makeup,note},idx+1);
+        if(className||scheduled>0||makeup.length||note) out.push(item);
+    });
+    return out;
+}
+function formatLessonSessionsSummary(sessions){
+    const arr=Array.isArray(sessions)?sessions:[];
+    if(!arr.length) return '未填写';
+    const full=arr.filter(s=>s.settlement_type==='full').length;
+    const half=arr.filter(s=>s.settlement_type==='half').length;
+    return `${arr.length}节（全价${full}/半价${half}）`;
+}
+function formatLessonSessionsForWecom(sessions){
+    const arr=Array.isArray(sessions)?sessions:[];
+    if(!arr.length) return '无';
+    return '\n'+arr.map((s,i)=>{
+        const tag=s.settlement_type==='full'?'全价':'半价';
+        const makeup=s.makeup_count>0?`，补充${s.makeup_count}人`:'';
+        return `  ${i+1}. ${s.class_name||'(未填班名)'}｜排班${s.scheduled_attendance_count}人${makeup}｜结算${s.settlement_count}人[${tag}]`;
+    }).join('\n');
+}
+function updateLessonSessionsSummary(){
+    const el=document.getElementById('lessonSessionsSummary');
+    if(!el) return;
+    const sessions=collectLessonSessions();
+    const lessons=Number(document.getElementById('lessons')?.value||0);
+    if(lessons<=0){el.textContent='今日无上课节数，可不填课节明细。';return;}
+    const full=sessions.filter(s=>s.settlement_type==='full').length;
+    const half=sessions.filter(s=>s.settlement_type==='half').length;
+    let text=`已填 ${sessions.length}/${lessons} 节｜全价 ${full} 节｜半价 ${half} 节`;
+    if(sessions.length!==lessons) text+='（与上课节数不一致，提交前请确认）';
+    el.textContent=text;
+}
+(function lessonSessionsRowGroup(){
+    const list=document.getElementById('lessonSessionsList');
+    if(!list) return;
+    const dateKey=localDate();
+    const draftKey=`coach_lesson_sessions_${dateKey}`;
+    function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
+    function makeupRowHTML(data){
+        data=data||{};
+        return `<div class="ls-makeup-row">
+            <input type="text" data-k="makeup_name" placeholder="补充学员姓名" value="${escAttr(data.name)}" style="font-size:13.5px;padding:8px 10px;">
+            <input type="text" data-k="makeup_from" placeholder="来源班级（可选）" value="${escAttr(data.from_class)}" style="font-size:13.5px;padding:8px 10px;">
+            <button type="button" class="ls-makeup-del" style="background:transparent;border:none;color:#b91c1c;cursor:pointer;font-size:12.5px;">删</button>
+        </div>`;
+    }
+    function bindRow(row){
+        const rerenderBadge=()=>{
+            const scheduled=Number(row.querySelector('[data-k="scheduled_attendance_count"]')?.value||0);
+            const makeup=[];
+            row.querySelectorAll('.ls-makeup-row').forEach(mr=>{
+                const name=(mr.querySelector('[data-k="makeup_name"]')?.value||'').trim();
+                if(name) makeup.push({name});
+            });
+            const m=calcLessonSessionMetrics(scheduled,makeup);
+            const badge=row.querySelector('.ls-badge');
+            if(badge){
+                badge.textContent=`结算 ${m.settlement} 人 · ${m.type==='full'?'全价':'半价'}`;
+                badge.className='ls-badge '+(m.type==='full'?'full':'half');
+            }
+            updateLessonSessionsSummary();
+            saveDraft();
+        };
+        row.querySelectorAll('input').forEach(el=>el.addEventListener('input',rerenderBadge));
+        row.querySelector('.ls-del')?.addEventListener('click',()=>{row.remove();updateLessonSessionsSummary();saveDraft();});
+        row.querySelector('.ls-add-makeup')?.addEventListener('click',()=>{
+            const wrap=row.querySelector('.ls-makeup-list');
+            wrap.insertAdjacentHTML('beforeend',makeupRowHTML({}));
+            const mr=wrap.lastElementChild;
+            mr.querySelector('.ls-makeup-del').addEventListener('click',()=>{mr.remove();rerenderBadge();});
+            mr.querySelectorAll('input').forEach(el=>el.addEventListener('input',rerenderBadge));
+            rerenderBadge();
+        });
+        row.querySelectorAll('.ls-makeup-del').forEach(btn=>btn.addEventListener('click',e=>{
+            e.target.closest('.ls-makeup-row')?.remove();rerenderBadge();
+        }));
+        rerenderBadge();
+    }
+    function rowHTML(data,sessionNo){
+        data=data||{};
+        const norm=normalizeLessonSessionRow(data,sessionNo);
+        const makeupRows=(norm.makeup_students||[]).map(s=>makeupRowHTML(s)).join('')||
+            '<div class="hint" style="margin:0;">无临时补充学员时可留空</div>';
+        return `<div class="ls-row" data-session-no="${sessionNo}">
+            <div class="ls-head"><span class="ls-title">第 ${sessionNo} 节</span><span class="ls-badge ${norm.settlement_type}">结算 ${norm.settlement_count} 人 · ${norm.settlement_type==='full'?'全价':'半价'}</span></div>
+            <div style="display:grid;gap:8px;grid-template-columns:1fr 120px;">
+                <input type="text" data-k="class_name" placeholder="班级/课程名（例：U8 周二班）" value="${escAttr(norm.class_name)}" style="font-size:13.5px;padding:9px 11px;">
+                <input type="number" min="0" max="80" data-k="scheduled_attendance_count" placeholder="排班出勤" value="${norm.scheduled_attendance_count}" inputmode="numeric" style="font-size:13.5px;padding:9px 11px;">
+            </div>
+            <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">临时补充学员 <button type="button" class="ls-add-makeup" style="margin-left:6px;background:var(--surface);border:1px dashed var(--brand);color:var(--brand);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px;">+ 添加</button></div>
+            <div class="ls-makeup-list">${makeupRows}</div>
+            <input type="text" data-k="note" placeholder="备注（合班/异常说明，可选）" value="${escAttr(norm.note)}" style="font-size:13.5px;padding:9px 11px;width:100%;margin-top:8px;box-sizing:border-box;">
+            <div style="margin-top:8px;text-align:right;"><button type="button" class="ls-del" style="background:transparent;border:none;color:#b91c1c;cursor:pointer;font-size:12.5px;">删除本节</button></div>
+        </div>`;
+    }
+    function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify(collectLessonSessions()));}catch(e){}}
+    function add(data,sessionNo){list.insertAdjacentHTML('beforeend',rowHTML(data,sessionNo||list.children.length+1));bindRow(list.lastElementChild);}
+    function syncRows(){
+        const lessons=Math.max(0,Number(document.getElementById('lessons')?.value||0));
+        const existing=collectLessonSessions();
+        while(list.children.length<lessons) add(existing[list.children.length]||{},list.children.length+1);
+        while(list.children.length>lessons) list.lastElementChild.remove();
+        list.querySelectorAll('.ls-row').forEach((row,idx)=>{
+            row.dataset.sessionNo=String(idx+1);
+            const title=row.querySelector('.ls-title');
+            if(title) title.textContent=`第 ${idx+1} 节`;
+        });
+        updateLessonSessionsSummary();
+        saveDraft();
+    }
+    window.syncLessonSessionRows=syncRows;
+    let restored=[];try{restored=JSON.parse(localStorage.getItem(draftKey)||'[]');}catch(e){}
+    if(Array.isArray(restored)&&restored.length) restored.forEach((d,i)=>add(d,i+1));
+    syncRows();
+    const oldSubmitLS=submitData;
+    submitData=async function(payload){
+        const r=await oldSubmitLS(payload);
+        try{localStorage.removeItem(draftKey);}catch(e){}
+        list.innerHTML='';
+        syncRows();
+        return r;
+    };
+})();
+function collectClassLoads(){
+  return Array.from(document.querySelectorAll('#classLoadsList .cls-row')).map(r=>({
+    class_name:(r.querySelector('[data-k="class_name"]')?.value||'').trim(),
+    saturation:(r.querySelector('[data-k="saturation"]')?.value||'').trim(),
+    advice:(r.querySelector('[data-k="advice"]')?.value||'').trim(),
+    remark:(r.querySelector('[data-k="remark"]')?.value||'').trim(),
+  })).filter(x=>x.class_name);
+}
+function formatClassLoadsForWecom(arr){
+  if(!arr||!arr.length) return '无';
+  return arr.map(c=>`${c.class_name}[${c.saturation}${c.advice?`→${c.advice}`:''}]`).join('｜');
+}
+(function renderClassLoads(){
+  const list=document.getElementById('classLoadsList');if(!list)return;
+  const dateKey=localDate();
+  const draftKey=`coach_class_loads_${dateKey}`;
+  function rowHTML(data){
+    data=data||{};
+    const satOpts=['<option value="">饱和度</option>'].concat(SATURATION.map(s=>`<option value="${s}"${data.saturation===s?' selected':''}>${s}</option>`)).join('');
+    const advOpts=['<option value="">建议（可选）</option>'].concat(ADVICE.map(a=>`<option value="${a}"${data.advice===a?' selected':''}>${a}</option>`)).join('');
+    const escAttr=s=>String(s||'').replace(/"/g,'&quot;');
+    return `<div class="cls-row" style="border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:10px;background:var(--surface,#fafafa);">
+      <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;">
+        <input type="text" data-k="class_name" placeholder="班级名（例：吴忠 U8 周二班）" value="${escAttr(data.class_name)}" style="font-size:13.5px;padding:9px 11px;grid-column:1/-1;border:1px solid var(--line,#d1d5db);border-radius:6px;">
+        <select data-k="saturation" style="font-size:13.5px;padding:9px 10px;border:1px solid var(--line,#d1d5db);border-radius:6px;">${satOpts}</select>
+        <select data-k="advice" style="font-size:13.5px;padding:9px 10px;border:1px solid var(--line,#d1d5db);border-radius:6px;">${advOpts}</select>
+        <input type="text" data-k="remark" placeholder="备注（可选）" value="${escAttr(data.remark)}" style="font-size:13.5px;padding:9px 11px;grid-column:1/-1;border:1px solid var(--line,#d1d5db);border-radius:6px;">
+      </div>
+      <div style="margin-top:6px;text-align:right;"><button type="button" class="cls-del" style="background:transparent;border:none;color:#b91c1c;cursor:pointer;font-size:12.5px;">删除</button></div>
+    </div>`;
+  }
+  function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify(collectClassLoads()));}catch(e){}}
+  function add(data){
+    list.insertAdjacentHTML('beforeend',rowHTML(data));
+    const row=list.lastElementChild;
+    row.querySelector('.cls-del').addEventListener('click',()=>{row.remove();saveDraft();});
+    row.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',saveDraft));
+    row.querySelectorAll('select').forEach(el=>el.addEventListener('change',saveDraft));
+  }
+  let restored=[];try{restored=JSON.parse(localStorage.getItem(draftKey)||'[]');}catch(e){}
+  if(Array.isArray(restored)&&restored.length) restored.forEach(d=>add(d)); else add({});
+  window._addClassLoad=add;
+  document.getElementById('addClassLoad').addEventListener('click',()=>add({}));
+  const oldSubmitCL=submitData;
+  submitData=async function(payload){
+    const r=await oldSubmitCL(payload);
+    try{localStorage.removeItem(draftKey);}catch(e){}
+    list.innerHTML='';
+    add({});
+    return r;
+  };
+})();
+</script>
+<script>
+(function () {
+  const s = document.createElement('script');
+  s.src = '/report_goal_widget.js?v=20260604_g1&token=' + encodeURIComponent(API_TOKEN);
+  s.onload = function () {
+    ReportGoalWidget.init({
+      apiServer: API_SERVER,
+      token: API_TOKEN,
+      storageKey: 'jingrui_goal_panel_coach',
+      getIdentity: resolvedIdentity,
+      getReportDate: () => localDate(),
+      toast: (msg, ok) => toast(ok ? 'successToast' : 'errorToast', msg),
+      watchIds: ['campus', 'name'],
+    });
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

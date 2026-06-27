@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>视频生成工作台 Cursor 实现任务包</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">视频生成工作台 Cursor 实现任务包</h1>
+</header>
+<h1 id="视频生成工作台-cursor-实现任务包">视频生成工作台 Cursor
+实现任务包</h1>
+<p>更新时间：2026-06-10</p>
+<h2 id="目标">目标</h2>
+<p>做一个真正可实操的本地 Web App，不是宣讲页面：</p>
+<p>用户输入一段文字、文章、推文、活动主题或上传视频素材，点击「生成视频」，系统自动完成：</p>
+<ol type="1">
+<li>创意定位</li>
+<li>文案脚本</li>
+<li>分镜表</li>
+<li>AI 视频/图片提示词</li>
+<li>素材生成或素材清单</li>
+<li>HyperFrames/Remotion 工程生成</li>
+<li>字幕与包装</li>
+<li>MP4 渲染</li>
+<li>产物归档</li>
+</ol>
+<p>最终输出目录必须包含：</p>
+<pre class="text"><code>job_id/
+├── input.json
+├── creative.json
+├── script.md
+├── storyboard.json
+├── prompts/
+├── assets/
+├── hyperframes/
+├── subtitles/
+├── renders/
+│   ├── preview.mp4
+│   └── final.mp4
+└── report.html</code></pre>
+<h2 id="重要事实">重要事实</h2>
+<p>Codex/Cursor 的 skills 不是网页里能直接调用的 API。实际工程要把
+skills 拆成两类 adapter：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>类型</th>
+<th>处理方式</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI / 脚本型</td>
+<td>后端 <code>child_process.spawn()</code> 直接调用</td>
+<td>HyperFrames CLI、FFmpeg、yt-dlp、video-use helpers、Generative Media
+scripts</td>
+</tr>
+<tr>
+<td>方法论 / Prompt 型</td>
+<td>固化成系统 prompt、JSON schema、模板生成器</td>
+<td>video-spec-builder、seedance2-skill、Remotion best practices</td>
+</tr>
+</tbody>
+</table>
+<p>所以本项目不是「网页调用 skill 名字」，而是「网页调用后端
+pipeline，pipeline 按 skill 方法和 CLI 工具执行」。</p>
+<h2 id="技术栈">技术栈</h2>
+<p>推荐 Cursor 直接实现：</p>
+<pre class="text"><code>video-workbench/
+├── package.json
+├── .env.example
+├── src/
+│   ├── server/
+│   │   ├── index.ts
+│   │   ├── jobs.ts
+│   │   ├── pipeline.ts
+│   │   ├── adapters/
+│   │   │   ├── llm.ts
+│   │   │   ├── hyperframes.ts
+│   │   │   ├── remotion.ts
+│   │   │   ├── muapi.ts
+│   │   │   ├── seedance.ts
+│   │   │   ├── videoUse.ts
+│   │   │   ├── videocut.ts
+│   │   │   └── ffmpeg.ts
+│   │   └── schemas.ts
+│   ├── web/
+│   │   ├── main.tsx
+│   │   ├── App.tsx
+│   │   ├── components/
+│   │   └── styles.css
+│   └── shared/
+│       └── types.ts
+├── templates/
+│   ├── prompts/
+│   ├── hyperframes/
+│   └── report.html
+├── jobs/
+└── scripts/</code></pre>
+<p>栈选择：</p>
+<ul>
+<li>前端：Vite + React + TypeScript</li>
+<li>后端：Express + TypeScript</li>
+<li>任务状态：本地 JSON 文件即可，后续可换 SQLite</li>
+<li>渲染：HyperFrames CLI 优先，Remotion 作为批量栏目模板</li>
+<li>转码：FFmpeg / FFprobe</li>
+<li>运行方式：<code>npm run dev</code></li>
+</ul>
+<h2 id="环境变量">环境变量</h2>
+<p><code>.env.example</code>：</p>
+<pre class="env"><code># 必填：用于创意、脚本、分镜、提示词生成
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1
+
+# 可选：用于 AI 视频/图片/音乐生成
+MUAPI_KEY=
+
+# 可选：用于 video-use 高精度转录
+ELEVENLABS_API_KEY=
+
+# 可选：用于中文口播转录与剪映草稿
+VOLCENGINE_API_KEY=
+
+# 本机路径
+CODEX_SKILLS_DIR=/Users/sardguo/.codex/skills
+OUTPUT_ROOT=/Volumes/Lexar2T/AI协作/暂存/视频生成工作台/jobs</code></pre>
+<p>安全要求：</p>
+<ul>
+<li>不把 key 写进前端、日志、报告、Obsidian、work_log。</li>
+<li>后端只从环境变量读取。</li>
+<li>页面只显示「已配置 / 未配置」。</li>
+</ul>
+<h2 id="产品界面">产品界面</h2>
+<p>首页必须是实操界面，不是介绍页。</p>
+<h3 id="输入区">输入区</h3>
+<p>字段：</p>
+<ul>
+<li>输入类型：<code>文章/推文</code>、<code>主题想法</code>、<code>真人口播素材</code>、<code>固定栏目</code>、<code>AI广告短剧</code></li>
+<li>文本内容：textarea</li>
+<li>上传素材：视频/图片/音频/字幕，可多选</li>
+<li>平台：抖音 9:16、视频号 9:16、B站 16:9、小红书 3:4、方形 1:1</li>
+<li>时长：15 秒、30 秒、60 秒、3 分钟</li>
+<li>风格：热血励志、温情亲子、专业权威、纪录片真实、轻松活泼</li>
+<li>生成模式：
+<ul>
+<li><code>本地动效 MP4</code>：只用 HyperFrames/FFmpeg，最稳</li>
+<li><code>AI 素材增强</code>：启用 MUAPI/Seedance</li>
+<li><code>真人剪辑</code>：启用 video-use/videocut</li>
+<li><code>批量栏目</code>：启用 Remotion</li>
+</ul></li>
+</ul>
+<p>按钮：</p>
+<ul>
+<li><code>生成视频</code></li>
+<li><code>只生成脚本分镜</code></li>
+<li><code>继续上次任务</code></li>
+<li><code>打开输出目录</code></li>
+</ul>
+<h3 id="进度区">进度区</h3>
+<p>必须实时展示每个 stage：</p>
+<pre class="text"><code>queued → creative → script → storyboard → prompts → assets → composition → render → package → done</code></pre>
+<p>每个 stage 显示：</p>
+<ul>
+<li>状态：等待 / 运行中 / 完成 / 失败</li>
+<li>本阶段产物链接</li>
+<li>日志摘要</li>
+<li>失败时重试按钮</li>
+</ul>
+<h3 id="产物区">产物区</h3>
+<p>完成后展示：</p>
+<ul>
+<li>预览视频 <code>preview.mp4</code></li>
+<li>最终视频 <code>final.mp4</code></li>
+<li>脚本 <code>script.md</code></li>
+<li>分镜 <code>storyboard.json</code></li>
+<li>Seedance/MuAPI 提示词</li>
+<li>HyperFrames 工程目录</li>
+<li>验证报告 <code>report.html</code></li>
+</ul>
+<h2 id="后端接口">后端接口</h2>
+<h3 id="创建任务">创建任务</h3>
+<p><code>POST /api/jobs</code></p>
+<p>Request:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;inputType&quot;</span><span class="fu">:</span> <span class="st">&quot;article&quot;</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;text&quot;</span><span class="fu">:</span> <span class="st">&quot;用户输入内容&quot;</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;platform&quot;</span><span class="fu">:</span> <span class="st">&quot;douyin&quot;</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;aspectRatio&quot;</span><span class="fu">:</span> <span class="st">&quot;9:16&quot;</span><span class="fu">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;durationSec&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;style&quot;</span><span class="fu">:</span> <span class="st">&quot;professional&quot;</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;local_motion&quot;</span><span class="fu">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;assets&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Response:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;jobId&quot;</span><span class="fu">:</span> <span class="st">&quot;20260610_001&quot;</span><span class="fu">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;queued&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="查询任务">查询任务</h3>
+<p><code>GET /api/jobs/:jobId</code></p>
+<p>Response:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;jobId&quot;</span><span class="fu">:</span> <span class="st">&quot;20260610_001&quot;</span><span class="fu">,</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;render&quot;</span><span class="fu">,</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;stages&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;creative&quot;</span><span class="fu">,</span> <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;done&quot;</span><span class="fu">,</span> <span class="dt">&quot;artifact&quot;</span><span class="fu">:</span> <span class="st">&quot;creative.json&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;render&quot;</span><span class="fu">,</span> <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;running&quot;</span><span class="fu">,</span> <span class="dt">&quot;log&quot;</span><span class="fu">:</span> <span class="st">&quot;npx hyperframes render ...&quot;</span><span class="fu">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;artifacts&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;script&quot;</span><span class="fu">:</span> <span class="st">&quot;/jobs/20260610_001/script.md&quot;</span><span class="fu">,</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;preview&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;final&quot;</span><span class="fu">:</span> <span class="kw">null</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="取消任务">取消任务</h3>
+<p><code>POST /api/jobs/:jobId/cancel</code></p>
+<h2 id="pipeline-真实执行逻辑">Pipeline 真实执行逻辑</h2>
+<h3 id="stage-1creative">Stage 1：Creative</h3>
+<p>Adapter：<code>llm.ts</code></p>
+<p>使用 <code>video-spec-builder</code> 方法论，调用 OpenAI API，输出
+<code>creative.json</code>。</p>
+<p>System prompt：</p>
+<pre class="text"><code>你是视频生产策划。把用户输入拆成可执行视频 brief。
+必须输出 JSON，不要输出解释。
+字段：objective, audience, promise, hook, tone, visual_direction, audio_direction, cta, risks。</code></pre>
+<h3 id="stage-2script">Stage 2：Script</h3>
+<p>Adapter：<code>llm.ts</code></p>
+<p>输入 <code>creative.json</code>，输出 <code>script.md</code>。</p>
+<p>要求：</p>
+<ul>
+<li>按时长控制字数</li>
+<li>每 3-5 秒一个段落</li>
+<li>同时给 <code>voiceover</code> 和 <code>on_screen_text</code></li>
+<li>手机屏幕上每行不超过 14 个中文字符</li>
+</ul>
+<h3 id="stage-3storyboard">Stage 3：Storyboard</h3>
+<p>Adapter：<code>llm.ts</code></p>
+<p>输出 <code>storyboard.json</code>：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;meta&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;durationSec&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">,</span> <span class="dt">&quot;aspectRatio&quot;</span><span class="fu">:</span> <span class="st">&quot;9:16&quot;</span><span class="fu">,</span> <span class="dt">&quot;fps&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">},</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;scenes&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;s1&quot;</span><span class="fu">,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;start&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;duration&quot;</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;visual&quot;</span><span class="fu">:</span> <span class="st">&quot;画面描述&quot;</span><span class="fu">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;voiceover&quot;</span><span class="fu">:</span> <span class="st">&quot;旁白&quot;</span><span class="fu">,</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;caption&quot;</span><span class="fu">:</span> <span class="st">&quot;屏幕字幕&quot;</span><span class="fu">,</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;motion&quot;</span><span class="fu">:</span> <span class="st">&quot;动效/镜头运动&quot;</span><span class="fu">,</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;assetNeed&quot;</span><span class="fu">:</span> <span class="st">&quot;text|image|video|generated&quot;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="stage-4prompts">Stage 4：Prompts</h3>
+<p>Adapter：<code>seedance.ts</code></p>
+<p>使用 <code>seedance2-skill</code> / <code>seedance-2</code>
+方法生成提示词，输出到：</p>
+<pre class="text"><code>prompts/
+├── seedance_s1.txt
+├── seedance_s2.txt
+└── hyperframes_notes.md</code></pre>
+<p>Seedance prompt 必须包含：</p>
+<ul>
+<li>Scene</li>
+<li>Subject</li>
+<li>Action</li>
+<li>Camera</li>
+<li>Audio</li>
+<li>Pacing / Style</li>
+<li>Avoid</li>
+</ul>
+<h3 id="stage-5assets">Stage 5：Assets</h3>
+<p>按 mode 分流。</p>
+<h4 id="本地动效-mp4">本地动效 MP4</h4>
+<p>不调用外部生成，所有 scene 用文字、色块、图表、用户上传图片和
+CSS/GSAP 动效完成。</p>
+<h4 id="ai-素材增强">AI 素材增强</h4>
+<p>需要 <code>MUAPI_KEY</code>：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/.codex/skills/media/generate-video.sh <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--prompt</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span> prompts/seedance_s1.txt<span class="va">)</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--model</span> minimax-pro <span class="dt">\</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--json</span></span></code></pre></div>
+<p>或：</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/.codex/skills/seedance-2/scripts/generate-seedance.sh <span class="dt">\</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> t2v <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--tier</span> chinese <span class="dt">\</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--duration</span> 5 <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--ratio</span> 9:16 <span class="dt">\</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--prompt</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span> prompts/seedance_s1.txt<span class="va">)</span><span class="st">&quot;</span></span></code></pre></div>
+<h4 id="真人剪辑">真人剪辑</h4>
+<p>需要用户上传视频。若需要转录：</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/.codex/skills/video-use</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python helpers/transcribe_batch.py <span class="st">&quot;&lt;videos_dir&gt;&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python helpers/pack_transcripts.py <span class="at">--edit-dir</span> <span class="st">&quot;&lt;videos_dir&gt;/edit&quot;</span></span></code></pre></div>
+<p>再生成 EDL 并调用：</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python helpers/render.py <span class="st">&quot;&lt;videos_dir&gt;/edit/edl.json&quot;</span> <span class="at">-o</span> <span class="st">&quot;&lt;job&gt;/renders/preview.mp4&quot;</span> <span class="at">--preview</span></span></code></pre></div>
+<h4 id="中文口播字幕">中文口播字幕</h4>
+<p>需要 <code>VOLCENGINE_API_KEY</code>：</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/.codex/skills/videocut-speaking/scripts/volcengine_transcribe.sh input.mp4</span></code></pre></div>
+<h3 id="stage-6composition">Stage 6：Composition</h3>
+<p>Adapter：<code>hyperframes.ts</code></p>
+<p>生成 HyperFrames 工程：</p>
+<pre class="text"><code>hyperframes/
+├── DESIGN.md
+├── index.html
+├── compositions/
+├── assets/
+└── package.json</code></pre>
+<p>命令：</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">--yes</span> hyperframes init <span class="st">&quot;&lt;job&gt;/hyperframes&quot;</span> <span class="at">--non-interactive</span></span></code></pre></div>
+<p>然后由代码写入 <code>index.html</code> 和必要的
+<code>compositions/*.html</code>。</p>
+<p>必须遵守：</p>
+<ul>
+<li>竖版默认 <code>1080x1920</code></li>
+<li>横版默认 <code>1920x1080</code></li>
+<li>每个 clip 有
+<code>data-start</code>、<code>data-duration</code>、<code>data-track-index</code></li>
+<li>timeline 必须注册到 <code>window.__timelines</code></li>
+<li>不使用 <code>repeat: -1</code></li>
+<li>音频单独 <code>&lt;audio&gt;</code>，视频
+<code>muted playsinline</code></li>
+</ul>
+<h3 id="stage-7validate">Stage 7：Validate</h3>
+<p>命令：</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;&lt;job&gt;/hyperframes&quot;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">--yes</span> hyperframes lint <span class="at">--json</span> <span class="op">&gt;</span> ../lint.json</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">--yes</span> hyperframes inspect <span class="at">--json</span> <span class="op">&gt;</span> ../inspect.json</span></code></pre></div>
+<p>失败就停止，并把错误显示在前端。</p>
+<h3 id="stage-8render">Stage 8：Render</h3>
+<p>命令：</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;&lt;job&gt;/hyperframes&quot;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">--yes</span> hyperframes render <span class="at">--quality</span> draft <span class="at">--output</span> <span class="st">&quot;../renders/preview.mp4&quot;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">--yes</span> hyperframes render <span class="at">--quality</span> high <span class="at">--output</span> <span class="st">&quot;../renders/final.mp4&quot;</span></span></code></pre></div>
+<p>最后用 FFprobe 验证：</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-show_entries</span> format=duration <span class="at">-of</span> json <span class="st">&quot;&lt;job&gt;/renders/final.mp4&quot;</span></span></code></pre></div>
+<h3 id="stage-9package">Stage 9：Package</h3>
+<p>生成 <code>report.html</code>，包含：</p>
+<ul>
+<li>输入摘要</li>
+<li>创意 brief</li>
+<li>脚本</li>
+<li>分镜</li>
+<li>生成提示词</li>
+<li>渲染参数</li>
+<li>文件路径</li>
+<li>密钥使用情况，只显示变量名，不显示值</li>
+</ul>
+<h2 id="一键生成的-mvp-范围">一键生成的 MVP 范围</h2>
+<p>第一版必须先实现这个最稳链路：</p>
+<pre class="text"><code>输入文字 → OpenAI 生成 creative/script/storyboard
+→ 本地生成 HyperFrames 工程
+→ HyperFrames lint/inspect
+→ HyperFrames render
+→ 输出 preview.mp4/final.mp4/report.html</code></pre>
+<p>这条链路只依赖：</p>
+<ul>
+<li><code>OPENAI_API_KEY</code></li>
+<li>Node 22+</li>
+<li>FFmpeg</li>
+<li>HyperFrames CLI</li>
+</ul>
+<p>第二版再接：</p>
+<ul>
+<li><code>MUAPI_KEY</code>：真实 AI 视频/图片素材生成</li>
+<li><code>ELEVENLABS_API_KEY</code>：高精度转录</li>
+<li><code>VOLCENGINE_API_KEY</code>：中文口播和剪映草稿</li>
+<li>Remotion：固定栏目批量模板</li>
+</ul>
+<h2 id="cursor-执行-prompt">Cursor 执行 Prompt</h2>
+<p>把下面整段交给 Cursor：</p>
+<pre class="text"><code>你现在要实现一个本地可运行的「AI 视频生成工作台」，不是展示页。
+
+目标：用户输入文字/文章/推文/主题，点击生成，系统自动生成 creative.json、script.md、storyboard.json、HyperFrames 工程、preview.mp4、final.mp4、report.html。
+
+技术栈：
+- Vite + React + TypeScript 前端
+- Express + TypeScript 后端
+- 后端用 child_process.spawn 调用 npx hyperframes、ffmpeg、ffprobe
+- 所有任务输出到 OUTPUT_ROOT/job_id/
+- API key 只从环境变量读取，不进前端、不进日志、不进报告
+
+请按以下步骤开发：
+
+1. 创建项目结构：
+   src/server/index.ts
+   src/server/jobs.ts
+   src/server/pipeline.ts
+   src/server/adapters/llm.ts
+   src/server/adapters/hyperframes.ts
+   src/server/adapters/ffmpeg.ts
+   src/server/schemas.ts
+   src/web/App.tsx
+   src/web/styles.css
+   templates/hyperframes/
+   jobs/
+
+2. 实现后端接口：
+   POST /api/jobs
+   GET /api/jobs/:jobId
+   GET /api/jobs/:jobId/artifacts/:name
+   POST /api/jobs/:jobId/cancel
+
+3. 实现 pipeline 状态机：
+   queued → creative → script → storyboard → prompts → composition → validate → render → package → done
+   每一步写入 stage.json，并在前端轮询显示。
+
+4. llm.ts：
+   调 OpenAI Responses API 或 Chat Completions API。
+   若 OPENAI_API_KEY 缺失，返回明确错误：缺少 OPENAI_API_KEY，不能生成脚本分镜。
+   输出必须严格 JSON 或 Markdown 文件。
+
+5. hyperframes.ts：
+   根据 storyboard.json 生成一个可渲染的 HyperFrames 项目。
+   先做最小可用模板：纯文字、色块、标题条、字幕、简单 GSAP 动效，不依赖外部图片。
+   竖版 1080x1920，横版 1920x1080。
+   自动写 DESIGN.md 和 index.html。
+   执行：
+   npx --yes hyperframes lint
+   npx --yes hyperframes inspect
+   npx --yes hyperframes render --quality draft --output ../renders/preview.mp4
+   npx --yes hyperframes render --quality high --output ../renders/final.mp4
+
+6. 前端：
+   首页就是操作台，不要做营销页。
+   必须有输入框、平台/比例/时长/风格选择、生成按钮、实时进度、日志、产物下载区、视频预览区。
+   UI 要像生产工具，干净、专业、信息密度高，不要 emoji 风格。
+
+7. 验收：
+   npm run dev 后，在页面输入一段 200 字中文文章，点击生成，最终 jobs/&lt;jobId&gt;/renders/final.mp4 存在。
+   页面能预览 preview.mp4/final.mp4。
+   jobs/&lt;jobId&gt;/script.md、storyboard.json、report.html 存在。
+   没有 key 时给明确错误，不崩溃。
+   render 失败时前端显示失败 stage 和日志。
+
+8. 不要实现登录、云端、多租户、数据库、支付。
+   第一版只做本机单用户可用。</code></pre>
+<h2 id="验收标准">验收标准</h2>
+<p>Cursor 写完后必须跑：</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run dev</span></code></pre></div>
+<p>再用浏览器实际测试：</p>
+<ol type="1">
+<li>输入 200 字中文活动说明。</li>
+<li>选择抖音竖版 9:16，30 秒，专业权威。</li>
+<li>点击生成。</li>
+<li>等待任务完成。</li>
+<li>确认：</li>
+</ol>
+<pre class="text"><code>jobs/&lt;jobId&gt;/creative.json
+jobs/&lt;jobId&gt;/script.md
+jobs/&lt;jobId&gt;/storyboard.json
+jobs/&lt;jobId&gt;/hyperframes/index.html
+jobs/&lt;jobId&gt;/renders/preview.mp4
+jobs/&lt;jobId&gt;/renders/final.mp4
+jobs/&lt;jobId&gt;/report.html</code></pre>
+<ol start="6" type="1">
+<li>用 <code>ffprobe</code> 确认 final.mp4 有时长。</li>
+<li>页面可直接播放 final.mp4。</li>
+</ol>
+<h2 id="版本路线">版本路线</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>版本</th>
+<th>能力</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V0.1</td>
+<td>文字输入 → 脚本/分镜/HyperFrames → MP4</td>
+<td>OPENAI_API_KEY + HyperFrames</td>
+</tr>
+<tr>
+<td>V0.2</td>
+<td>AI 视频/图片素材生成</td>
+<td>MUAPI_KEY / Seedance</td>
+</tr>
+<tr>
+<td>V0.3</td>
+<td>口播/采访自动剪辑</td>
+<td>ELEVENLABS_API_KEY + video-use</td>
+</tr>
+<tr>
+<td>V0.4</td>
+<td>中文口播字幕/剪映草稿</td>
+<td>VOLCENGINE_API_KEY + videocut</td>
+</tr>
+<tr>
+<td>V0.5</td>
+<td>固定栏目批量模板</td>
+<td>Remotion</td>
+</tr>
+</tbody>
+</table>
+<h2 id="不做的事">不做的事</h2>
+<ul>
+<li>不在前端保存密钥。</li>
+<li>不做纯展示页。</li>
+<li>不假装 skills 能被网页直接调用。</li>
+<li>不把未配置 key 的外部生成流程写成已可用。</li>
+<li>不把 MP4 渲染替换成只生成 Prompt。</li>
+</ul>
+</body>
+</html>

@@ -1,4 +1,11 @@
-# karpathy-mindset skill · LLM/AI 不确定性任务方法论
+---
+title: karpathy-mindset skill
+type: note
+tags:
+  - 工作日志与提示词
+---
+
+# karpathy-mindset skill
 
 **创建日期：** 2026-05-27
 **Codex 同步日期：** 2026-05-28

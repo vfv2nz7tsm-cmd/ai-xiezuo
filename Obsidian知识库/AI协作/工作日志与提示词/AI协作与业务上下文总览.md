@@ -1,3 +1,10 @@
+---
+title: AI 协作与业务上下文总览
+type: note
+tags:
+  - 工作日志与提示词
+---
+
 # AI 协作与业务上下文总览
 
 更新时间：2026-05-26
@@ -17,8 +24,8 @@
 
 | 根目录 | 用途 |
 |---|---|
-| `/Volumes/Lexar2T/鲸锐体育/` | 业务唯一根目录 |
-| `/Volumes/Lexar2T/AI协作/` | AI 协作唯一工作区 |
+| `~/Desktop/鲸锐工作台/` | 业务唯一根目录 |
+| `~/Desktop/AI工作台/` | AI 协作唯一工作区 |
 | `/Volumes/Lexar2T/光耀集团/` | 其他集团资料，非鲸锐任务不动 |
 | `/Volumes/Lexar2T/安康通资料/` | 其他业务资料，不主动整理 |
 | `/Volumes/Lexar2T/德佑门店资料/` | 其他业务资料，不主动整理 |
@@ -26,22 +33,22 @@
 
 已废弃并禁止重建：
 
-- `/Volumes/Lexar2T/workbuddy/`
+- `~/Desktop/AI工作台/`
 - `/Volumes/Lexar2T/vs code/`
 
 ## 文件归位规则
 
 | 类型 | 默认位置 |
 |---|---|
-| 业务数据 | `/Volumes/Lexar2T/鲸锐体育/数据/` |
-| 营销资料 | `/Volumes/Lexar2T/鲸锐体育/营销/` |
-| 文档报告 | `/Volumes/Lexar2T/鲸锐体育/文档/` |
-| 学习资料 | `/Volumes/Lexar2T/鲸锐体育/学习资料/` |
-| 技术系统说明 | `/Volumes/Lexar2T/鲸锐体育/技术系统/` |
-| AI 草稿 / 暂存 | `/Volumes/Lexar2T/AI协作/暂存/` |
-| 一次性脚本 | `/Volumes/Lexar2T/AI协作/脚本/` |
-| AI 记忆备份 | `/Volumes/Lexar2T/AI协作/记忆备份/` |
-| 跨 AI 能力建设 | `/Volumes/Lexar2T/AI协作/Codex能力建设/` |
+| 业务数据 | `~/Desktop/鲸锐工作台/数据/` |
+| 营销资料 | `~/Desktop/鲸锐工作台/营销/` |
+| 文档报告 | `~/Desktop/鲸锐工作台/文档/` |
+| 学习资料 | `~/Desktop/鲸锐工作台/学习资料/` |
+| 技术系统说明 | `~/Desktop/鲸锐工作台/技术系统/` |
+| AI 草稿 / 暂存 | `~/Desktop/AI工作台/暂存/` |
+| 一次性脚本 | `~/Desktop/AI工作台/脚本/` |
+| AI 记忆备份 | `~/Desktop/AI工作台/记忆备份/` |
+| 跨 AI 能力建设 | `~/Desktop/AI工作台/Codex能力建设/` |
 
 ## 已沉淀到 Obsidian 的业务记忆
 
@@ -78,10 +85,10 @@
 
 ## 记忆来源
 
-- `/Volumes/Lexar2T/AI协作/AGENTS.md`
-- `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/`
-- `/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/`
-- `/Volumes/Lexar2T/AI协作/agent_memory/`
+- `~/Desktop/AI工作台/AGENTS.md`
+- `~/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/`
+- `~/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/`
+- `~/Desktop/AI工作台/agent_memory/`
 
 ## 新增长期规则
 
