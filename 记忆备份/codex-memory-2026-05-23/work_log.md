@@ -22,3 +22,10 @@
 - **改了哪些文件 / 路径**：全局 npm 包 `/Users/sardguo/.npm-global/lib/node_modules/@openai/codex` 升级到 `0.142.3`；`/Users/sardguo/.npmrc` registry 改为 `https://registry.npmjs.org/`。
 - **验证方式**：`codex --version` 返回 `codex-cli 0.142.3`；`npm list -g --depth=0 @openai/codex` 返回 `@openai/codex@0.142.3`；`npm config get registry` 返回官方源；重启后 CC Switch 进程 PATH 包含 `/usr/local/bin` 和 `/Users/sardguo/.npm-global/bin`。
 - **可回滚锚点**：`/Users/sardguo/.npmrc.bak.ccswitch_registry_20260627_113952`；如需回退 Codex 版本可执行 `/usr/local/bin/npm --registry=https://registry.npmjs.org/ i -g @openai/codex@0.142.2`。
+
+## 2026-06-29 · 文档维护定时任务（最近 7 天变更）
+
+- **做了什么**：按最近 7 天 git 变更核对 `脚本/`、`02-AI上下文包/`、`agent_memory/progress.md` 与技术/日报 OB 笔记，补齐脚本用途、路径、操作步骤和常见踩坑；明确桌面 `~/Desktop/AI工作台/` 为真源，Lexar2T 只作备份；把 `monthly_archive.sh` 的 `?token=` 与本地拉取默认 Lexar 路径标为待核实。
+- **改了哪些文件 / 路径**：`脚本/README.md`、`脚本/browser_tools/README.md`、`脚本/日报归档/README.md`、`Obsidian知识库/鲸锐体育/日报系统/日报月度留档.md`、`Obsidian知识库/鲸锐体育/技术系统/技术系统索引.md`、`agent_memory/progress.md`、`记忆备份/codex-memory-2026-05-23/work_log.md`。
+- **验证方式**：`git diff --check`；人工核对业务口径来自 `02-AI上下文包/cursor-business-context.md`（10 校区、`jr_session` Cookie/企微 session、日报为真值）。
+- **可回滚锚点**：本次 git 提交；如需撤回，使用 `git revert <commit>`。

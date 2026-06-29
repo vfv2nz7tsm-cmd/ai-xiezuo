@@ -1,8 +1,17 @@
 # 当前任务进度
 
-更新时间：2026-06-27
+更新时间：2026-06-29
 
 > 历史进度 → `agent_memory/archive/progress-through-20260622.md` · work_log → `记忆备份/codex-memory-2026-05-23/work_log.md`
+
+## 最近完成（2026-06-29 · 文档维护定时任务）
+
+- [x] 按最近 7 天 git 变更核对脚本、AI 上下文包、`agent_memory/progress.md` 与技术/日报 OB 笔记
+- [x] 补齐 `脚本/README.md`：同步脚本、ICP、Git remote、生产部署脚本边界、日报归档入口
+- [x] 修正 `脚本/browser_tools/README.md`：桌面 AI 工作台为真源，Lexar2T 仅作历史备份
+- [x] 新增 `脚本/日报归档/README.md`：用途、路径、操作步骤、验证方式、常见踩坑
+- [x] 更新 OB：`日报月度留档` 与 `技术系统索引`
+- 待核实：`monthly_archive.sh` 的 `/api/goals?token=`、`pull_monthly_archive.sh`/launchd 默认 Lexar 路径是否需要迁回桌面业务真源
 
 ## 最近完成（2026-06-27 · 桌面双工作台整理）
 
