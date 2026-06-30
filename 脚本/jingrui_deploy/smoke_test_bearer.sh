@@ -12,6 +12,7 @@ START_DATE=$(date -d '7 days ago' +%Y-%m-%d)
 declare -a ENDPOINTS=(
   "/health"
   "/health/deep"
+  "/api/my-reports?month=${DATE:0:7}&campus=12小校区&name=测试"
   "/api/check-submitted?date=${DATE}&campus=12小校区&name=测试"
   "/api/reports?date=${DATE}"
   "/api/reports?date=${YESTERDAY}"
@@ -32,7 +33,7 @@ declare -a ENDPOINTS=(
 for ep in "${ENDPOINTS[@]}"; do
   url="${BASE}${ep}"
   fname=$(echo "$ep" | tr '/?&=' '____' | tr -d ' ' | head -c 100)
-  if [[ "$ep" == "/health" || "$ep" == "/health/deep" || "$ep" == "/api/roster" || "$ep" == "/api/check-submitted"* ]]; then
+  if [[ "$ep" == "/health" || "$ep" == "/health/deep" || "$ep" == "/api/roster" || "$ep" == "/api/check-submitted"* || "$ep" == "/api/my-reports"* ]]; then
     curl -s "$url" > "${OUT_DIR}/${fname}.json" 2>&1
   else
     curl -s -H "Authorization: Bearer ${TOKEN}" "$url" > "${OUT_DIR}/${fname}.json" 2>&1
