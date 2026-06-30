@@ -1,0 +1,17 @@
+【日报系统 · 紧急修复】worker=MacBook-MacBook-Pro
+（Safari 打开：https://cursor.com/agents#workerId=da9cb8b9-692a-47c6-8797-ce747f44a3a3）
+
+现象：【例：某页面报错 / 接口 500】
+页面/接口：【例：https://jrsport.cn/principal.html】
+发生时间：【例：今天 14:30】
+影响范围：【例：仅阅海校区 / 全站】
+
+请严格按鲸锐日报规约执行：
+1. 生产只读先查：ssh root@81.70.174.77 → systemctl status daily-report；curl http://127.0.0.1:8898/health
+2. 源码真源：/opt/jingrui-daily-v2；日报库 data/reports.sqlite3
+3. 新接口走 routes/<feature>.py + register_route，尽量不动 app.py
+4. 若必须改 app.py：先 cp 备份；部署后跑 tools/smoke_test.sh
+5. 每步汇报：改了什么、验证结果、回滚命令
+
+禁止：删库、force push、凭证写进输出。
+未明确批准前不做破坏性操作。修完给出 jrsport.cn 实测路径。

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>日报紧急修复 · 手机 Prompt 模板</title>
+  <style>
+    :root { --bg:#0f1419; --card:#1a2332; --text:#e7ecf3; --muted:#9aa7b8; --accent:#3b82f6; --ok:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:720px; margin:0 auto; padding:20px 16px 48px; }
+    h1 { font-size:1.4rem; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid #2a3548; border-radius:12px; padding:16px; margin-bottom:14px; }
+    h2 { font-size:1rem; margin:0 0 10px; }
+    .link { word-break:break-all; font-size:13px; color:#93c5fd; }
+    textarea { width:100%; min-height:200px; background:#0b1020; color:var(--text); border:1px solid #2a3548; border-radius:8px; padding:12px; font:13px/1.5 ui-monospace,Menlo,monospace; resize:vertical; }
+    button { margin-top:8px; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; width:100%; }
+    button:active { opacity:.85; }
+    .ok { color:var(--ok); font-size:13px; min-height:18px; margin-top:6px; }
+    .tip { font-size:13px; color:var(--muted); }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .tab { background:#243044; border:0; color:var(--text); padding:8px 12px; border-radius:8px; font-size:13px; width:auto; margin:0; }
+    .tab.active { background:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>日报紧急修复 · 手机 Prompt</h1>
+    <p class="sub">Safari 打开 Worker → 点「复制」→ 粘贴到输入框 → 改【】内内容后发送</p>
+
+    <div class="card">
+      <h2>① 手机入口（先收藏）</h2>
+      <p class="link">https://cursor.com/agents#workerId=da9cb8b9-692a-47c6-8797-ce747f44a3a3</p>
+      <p class="tip">必须用 Safari 打开此链接，选 MacBook-MacBook-Pro；iOS App 里 ☁️ Cloud 修不了生产 SSH。</p>
+    </div>
+
+    <div class="card">
+      <h2>② 选模板 → 复制</h2>
+      <div class="tabs">
+        <button class="tab active" type="button" data-t="general">通用 bug</button>
+        <button class="tab" type="button" data-t="principal">校长页</button>
+        <button class="tab" type="button" data-t="smoke">smoke 失败</button>
+        <button class="tab" type="button" data-t="data">数据口径</button>
+      </div>
+      <textarea id="prompt" readonly></textarea>
+      <button type="button" id="copy">复制到剪贴板</button>
+      <div class="ok" id="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>③ 发送前检查</h2>
+      <ul class="tip">
+        <li>Mac 已开机、Worker 在跑（开机自启已装则登录后自动起）</li>
+        <li>手机上批准 SSH / 写文件 / 重启服务 的弹窗</li>
+        <li>修完用手机打开 jrsport.cn 对应页面验证</li>
+      </ul>
+    </div>
+  </div>
+  <script>
+    const T = {
+      general: `【日报系统 · 紧急修复】worker=MacBook-MacBook-Pro
+
+现象：【例：某页面报错 / 接口 500 / 功能不可用】
+页面/接口：【例：https://jrsport.cn/xxx 或 /api/xxx】
+发生时间：【例：今天 14:30】
+影响范围：【例：仅阅海校区 / 全站】
+
+请严格按鲸锐日报规约执行：
+1. 生产只读先查：ssh root@81.70.174.77 → systemctl status daily-report；curl http://127.0.0.1:8898/health
+2. 源码真源：/opt/jingrui-daily-v2；日报库 data/reports.sqlite3（根目录 reports.sqlite3 为空壳）
+3. 新接口走 routes/<feature>.py + register_route，尽量不动 app.py
+4. 若必须改 app.py：先 cp 备份；部署后跑 tools/smoke_test.sh
+5. 每步汇报：改了什么、验证结果、回滚命令
+
+禁止：删库、force push、凭证写进输出。
+未明确批准前不做破坏性操作。修完给出 jrsport.cn 实测路径。`,
+
+      principal: `【日报 · 校长页异常】worker=MacBook-MacBook-Pro
+
+现象：【例：principal.html 提交失败 / 红条异常关不掉 / 补填无效】
+页面：https://jrsport.cn/principal.html
+校区/日期：【例：阅海 / 2026-06-28】
+发生时间：【】
+
+请先只读排查再修：
+1. ssh 查 daily-report 日志与 /health
+2. 相关代码：routes/principal_backfill.py、html/principal.html
+3. auto_resolve 规则：revenue>0 或 零营收+经营复盘≥4字 应关 official_revenue_missing
+4. 走 routes 扩展；改前备份；smoke_test.sh 通过后汇报
+
+禁止删库。修完我在手机打开校长页验证。`,
+
+      smoke: `【日报 · smoke 失败】worker=MacBook-MacBook-Pro
+
+现象：部署后 tools/smoke_test.sh 失败
+失败接口/快照：【粘贴报错摘要】
+最近改动：【例：改了 routes/xxx.py】
+
+请：
+1. ssh 只读复现 smoke 失败项
+2. 定位 /opt/jingrui-daily-v2 对应路由或 HTML
+3. 修复后重跑 smoke_test.sh 直到 17 个 GET 全过
+4. 给出回滚：哪个 .bak 文件
+
+未批准不重启 service。`,
+
+      data: `【日报 · 数据口径异常】worker=MacBook-MacBook-Pro
+
+现象：【例：某校区消课/营收与预期不符】
+校区：【】  日期：【】
+预期：【】  实际：【】
+
+请：
+1. 只读查 data/reports.sqlite3 对应记录（勿删改）
+2. 对照日报口径：消课 consume；新签看顾问 new_num；小麦只读核对不作真值
+3. 若代码逻辑问题再改 routes；若填报问题说明字段与补填路径
+4. 不要读小麦表算薪酬
+
+汇报：根因 + 是否需代码修 + 验证方式。`
+    };
+    const ta = document.getElementById('prompt');
+    const msg = document.getElementById('msg');
+    ta.value = T.general;
+    document.querySelectorAll('.tab').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        ta.value = T[b.dataset.t];
+        msg.textContent = '';
+      };
+    });
+    document.getElementById('copy').onclick = async () => {
+      await navigator.clipboard.writeText(ta.value);
+      msg.textContent = '✓ 已复制，去 Safari Worker 页面粘贴发送';
+    };
+  </script>
+</body>
+</html>

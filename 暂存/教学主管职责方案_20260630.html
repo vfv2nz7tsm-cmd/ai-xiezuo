@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教学主管职责方案 · 鲸锐体育 2026.06</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8;
+    color: #1a2333;
+    padding: 32px 16px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* 顶部标题 */
+  .header {
+    background: linear-gradient(135deg, #0d2137 0%, #1a4a7a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: "🏀";
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.15;
+  }
+  .header .tag {
+    display: inline-block;
+    background: #FF6B35;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+  .header p { font-size: 14px; opacity: 0.7; }
+
+  /* 卡片通用 */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0d2137;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .num {
+    background: #FF6B35;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-subtitle {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 20px;
+    padding-left: 36px;
+  }
+
+  /* 定位语 */
+  .position-box {
+    background: linear-gradient(90deg, #fff8f5, #fff);
+    border-left: 4px solid #FF6B35;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a2333;
+    line-height: 1.7;
+  }
+
+  /* KPI 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: #f0f4f8; }
+  th { padding: 10px 14px; text-align: left; font-weight: 700; color: #555; font-size: 13px; }
+  td { padding: 11px 14px; border-bottom: 1px solid #f0f4f8; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-main { background: #fff0e8; color: #FF6B35; }
+  .badge-sub  { background: #e8f4ff; color: #1a6ab1; }
+  .badge-ok   { background: #e6f9ed; color: #2a9a55; }
+  .badge-no   { background: #f9e6e6; color: #c0392b; }
+  .badge-both { background: #f0e8ff; color: #7b3fa0; }
+
+  /* 频次标签 */
+  .freq { display: inline-block; background: #0d2137; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 4px; margin-bottom: 10px; letter-spacing: 1px; }
+  .work-list { list-style: none; padding: 0; }
+  .work-list li {
+    padding: 8px 0 8px 18px;
+    border-bottom: 1px dashed #f0f4f8;
+    font-size: 14px;
+    color: #333;
+    position: relative;
+    line-height: 1.6;
+  }
+  .work-list li:last-child { border-bottom: none; }
+  .work-list li::before {
+    content: "▸";
+    color: #FF6B35;
+    position: absolute;
+    left: 0;
+  }
+
+  /* 分工边界 */
+  .boundary-table th:first-child { width: 24%; }
+  .boundary-table th:nth-child(2),
+  .boundary-table th:nth-child(3) { width: 22%; text-align: center; }
+  .boundary-table th:last-child { width: 32%; }
+  .boundary-table td:nth-child(2),
+  .boundary-table td:nth-child(3) { text-align: center; }
+  .icon-yes { font-size: 18px; }
+  .rule-box {
+    background: #fff8f5;
+    border: 1px solid #ffdbc8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #c0392b;
+  }
+
+  /* 巡课检查表 */
+  .check-section { margin-bottom: 20px; }
+  .check-section-title {
+    background: #0d2137;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    letter-spacing: 1px;
+  }
+  .check-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .check-table th {
+    background: #f7f9fc;
+    padding: 9px 14px;
+    text-align: left;
+    font-weight: 700;
+    color: #555;
+    border-bottom: 1px solid #e8edf3;
+  }
+  .check-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f4f8;
+    vertical-align: middle;
+  }
+  .check-table tr:last-child td { border-bottom: none; }
+  .check-score {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .score-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+    display: inline-block;
+  }
+  .score-ok   { border-color: #2a9a55; background: #e6f9ed; }
+  .score-warn { border-color: #e8a800; background: #fffbe6; }
+  .score-bad  { border-color: #c0392b; background: #f9e6e6; }
+  .score-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #888;
+    margin-top: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* 底部备注 */
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #bbb;
+    margin-top: 32px;
+    padding-bottom: 20px;
+  }
+
+  /* 打印优化 */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #e8edf3; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 顶部 -->
+  <div class="header">
+    <div class="tag">2026.06 · 月度总结会</div>
+    <h1>教学主管职责方案</h1>
+    <p>鲸锐体育 · 教学主管 × 校长 协同机制 · 宣讲版</p>
+  </div>
+
+  <!-- PART 1：职责定位 -->
+  <div class="card">
+    <div class="card-title"><span class="num">1</span>职责定位与核心KPI</div>
+    <div class="card-subtitle">从"高级教练"升级为"片区教学管理者"</div>
+
+    <div class="position-box">
+      核心职责：教学主管对<strong>片区消课金额</strong>负责，通过<strong>管教练、管质量、管留存</strong>驱动结果。<br>
+      不再是自己带课挣钱，而是让片区内每个教练带好课、留住学员。
+    </div>
+
+    <div style="margin-bottom:6px; font-weight:700; font-size:14px; color:#555;">薪酬绑定KPI</div>
+    <table>
+      <thead>
+        <tr>
+          <th>指标</th>
+          <th>性质</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>片区月消课金额</strong></td>
+          <td><span class="badge badge-main">主KPI · 2%提成</span></td>
+          <td>核心结算基数，直接影响薪酬</td>
+        </tr>
+        <tr>
+          <td>片区续课率</td>
+          <td><span class="badge badge-sub">质量指标</span></td>
+          <td>反映教学留存，预警流失风险</td>
+        </tr>
+        <tr>
+          <td>教练执行达标率</td>
+          <td><span class="badge badge-sub">过程指标</span></td>
+          <td>巡课/督导月度平均得分</td>
+        </tr>
+        <tr>
+          <td>家长投诉率</td>
+          <td><span class="badge badge-no">反向指标</span></td>
+          <td>超阈值扣提成系数</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PART 2：日常工作 -->
+  <div class="card">
+    <div class="card-title"><span class="num">2</span>日常工作细化</div>
+    <div class="card-subtitle">按频次落地，清单化执行</div>
+
+    <div style="margin-bottom:14px;">
+      <div class="freq">每日必做</div>
+      <ul class="work-list">
+        <li>查片区当日消课数据，对比计划，异常校区当天与校长沟通</li>
+        <li>处理教练请假/调课，确保排课不空</li>
+        <li>跟进家长投诉或教学异常反馈（当日响应，不过夜）</li>
+      </ul>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="freq">每周必做</div>
+      <ul class="work-list">
+        <li>巡课 1-2 次（不提前通知），填写标准化教学检查表</li>
+        <li>片区教练周会（15-30 分钟）：讲本周教学问题、下周注意点</li>
+        <li>向总部提交片区周报：消课完成率、续课动态、问题教练跟进情况</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="freq">每月必做</div>
+      <ul class="work-list">
+        <li>教练考核评分（教学质量维度），出评分表报总部</li>
+        <li>参与续费攻坚：配合顾问对即将到期学员做家长沟通，提供教学背书</li>
+        <li>参与月度总结会，汇报片区教学数据</li>
+        <li>新教练带教计划制定与上月带教效果复盘</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PART 3：分工边界 -->
+  <div class="card">
+    <div class="card-title"><span class="num">3</span>教学主管 × 校长 分工边界</div>
+    <div class="card-subtitle">校长管校区结果，教学主管管教学过程；减少扯皮，明确责任</div>
+
+    <table class="boundary-table">
+      <thead>
+        <tr>
+          <th>事项</th>
+          <th>教学主管</th>
+          <th>校长</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>教练日常管理</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td><span class="badge badge-sub">协同</span></td>
+          <td>考勤、排课、执行标准</td>
+        </tr>
+        <tr>
+          <td>教练考核评分</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td>知会</td>
+          <td>每月出分，报总部</td>
+        </tr>
+        <tr>
+          <td>教练招聘</td>
+          <td>专业面试 / 初审</td>
+          <td><span class="badge badge-main">终审录用</span></td>
+          <td>主管把关专业，校长确认录用</td>
+        </tr>
+        <tr>
+          <td>巡课督导</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td>不干预</td>
+          <td>主管有权当场提出整改要求</td>
+        </tr>
+        <tr>
+          <td>消课数据跟踪</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td><span class="badge badge-sub">配合</span></td>
+          <td>主管发现异常，校长配合查因</td>
+        </tr>
+        <tr>
+          <td>续费家长沟通</td>
+          <td>教学背书 / 支持</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td>校长主导谈续费，主管提供"孩子进步"素材</td>
+        </tr>
+        <tr>
+          <td>家长投诉处理</td>
+          <td>教学内容类</td>
+          <td>运营 / 服务类</td>
+          <td>首接在校长，教学内容类转主管</td>
+        </tr>
+        <tr>
+          <td>排课安排</td>
+          <td>制定标准</td>
+          <td><span class="badge badge-sub">落地执行</span></td>
+          <td>主管定原则，校长处理具体调课</td>
+        </tr>
+        <tr>
+          <td>场地 / 物资 / 安全</td>
+          <td>——</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td>明确不交叉</td>
+        </tr>
+        <tr>
+          <td>招生 / 新签</td>
+          <td>——</td>
+          <td><span class="badge badge-main">主责</span></td>
+          <td>主管不背新签指标</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rule-box">
+      📌 记住这条边界：教练的事找教学主管，校区的事找校长。
+    </div>
+  </div>
+
+  <!-- PART 4：巡课检查表 -->
+  <div class="card">
+    <div class="card-title"><span class="num">4</span>巡课标准化检查表</div>
+    <div class="card-subtitle">每次巡课填一份，留档备查 · 月度汇总折算教练执行得分</div>
+
+    <div class="score-legend" style="margin-bottom:18px;">
+      <span style="font-size:13px; font-weight:700; color:#333;">评分说明：</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e6f9ed; border:2px solid #2a9a55;"></span>达标</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#fffbe6; border:2px solid #e8a800;"></span>待改进</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#f9e6e6; border:2px solid #c0392b;"></span>不合格</span>
+    </div>
+
+    <!-- 课前 -->
+    <div class="check-section">
+      <div class="check-section-title">▸ 课前准备</div>
+      <table class="check-table">
+        <thead>
+          <tr><th style="width:40%">检查项</th><th>标准</th><th style="width:20%">评分</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>场地器材就位</td>
+            <td>开课前 10 分钟布置完毕，无安全隐患</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>教练着装仪表</td>
+            <td>统一工服、整洁，无拖鞋/私服上课</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>课程计划准备</td>
+            <td>有当日课次教案或明确训练内容安排</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>准时开课</td>
+            <td>在约定时间内开课，不迟到超 5 分钟</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 课中 -->
+    <div class="check-section">
+      <div class="check-section-title">▸ 上课过程</div>
+      <table class="check-table">
+        <thead>
+          <tr><th style="width:40%">检查项</th><th>标准</th><th style="width:20%">评分</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>安全管控</td>
+            <td>全程关注学员安全，无危险动作放任</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>课程内容规范</td>
+            <td>按课程体系内容推进，不随意乱改</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>时间节奏控制</td>
+            <td>热身/正课/收尾比例合理，不虎头蛇尾</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>学员参与度</td>
+            <td>≥80% 学员积极跟随，无长时间站桩</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>教练状态与互动</td>
+            <td>有激励话术、叫名字、正向反馈；不玩手机</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>纪律管控</td>
+            <td>对违纪行为有效介入，不纵容影响课堂</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 课后 -->
+    <div class="check-section">
+      <div class="check-section-title">▸ 课后动作</div>
+      <table class="check-table">
+        <thead>
+          <tr><th style="width:40%">检查项</th><th>标准</th><th style="width:20%">评分</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>家长沟通</td>
+            <td>每节课至少主动与 1 名家长反馈孩子情况</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>场地收整</td>
+            <td>器材归位，场地无安全遗留物</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+          <tr>
+            <td>课次记录</td>
+            <td>在系统完成消课记录，当日完结</td>
+            <td><div class="check-score"><span class="score-dot score-ok"></span><span class="score-dot score-warn"></span><span class="score-dot score-bad"></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 总评 -->
+    <div style="background:#f7f9fc; border-radius:10px; padding:18px 20px; margin-top:4px;">
+      <div style="font-weight:700; font-size:14px; color:#0d2137; margin-bottom:12px;">巡课总评</div>
+      <table style="width:100%; font-size:13px;">
+        <tr>
+          <td style="padding:6px 0; width:30%;">巡课日期</td>
+          <td style="border-bottom:1px solid #ddd; padding:6px 8px;"></td>
+          <td style="padding:6px 12px; width:30%;">被巡校区</td>
+          <td style="border-bottom:1px solid #ddd; padding:6px 8px;"></td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;">被巡教练</td>
+          <td style="border-bottom:1px solid #ddd; padding:6px 8px;"></td>
+          <td style="padding:10px 12px;">综合评定</td>
+          <td>
+            <span class="badge badge-ok" style="margin-right:6px;">优秀</span>
+            <span class="badge badge-sub" style="margin-right:6px;">合格</span>
+            <span class="badge badge-no">待改进</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0; vertical-align:top;">整改要求</td>
+          <td colspan="3" style="border-bottom:1px solid #ddd; padding:6px 8px; min-height:40px;"></td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0; vertical-align:top;">复查时间</td>
+          <td colspan="3" style="border-bottom:1px solid #ddd; padding:6px 8px;"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    鲸锐体育 · 教学主管职责方案 · 2026年6月 · 月度总结会宣讲版<br>
+    如需打印请使用 Ctrl/⌘+P，建议横向 A4
+  </div>
+
+</div>
+</body>
+</html>
+EOF

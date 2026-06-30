@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cursor 远程控制双通道配置指南</title>
+  <style>
+    :root { --bg:#0f1419; --card:#1a2332; --text:#e7ecf3; --muted:#9aa7b8; --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .sub { color: var(--muted); margin-bottom: 28px; }
+    .card { background: var(--card); border: 1px solid #2a3548; border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background:#243044; color:#93c5fd; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    ol, ul { padding-left: 1.25rem; }
+    li { margin: 6px 0; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    pre { background:#0b1020; border:1px solid #2a3548; border-radius:8px; padding:12px 14px; overflow:auto; }
+    a { color: #93c5fd; }
+    table { width:100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border:1px solid #2a3548; padding:8px 10px; text-align:left; }
+    th { background:#121a27; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:700px){ .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cursor 远程控制 · 双通道配置指南</h1>
+    <p class="sub">日期 2026-06-30 · 本机已预装 CLI 与 CursorRemote 扩展，剩余 3 步需你亲手完成（登录 / 重启 Cursor / 手机连网）</p>
+
+    <div class="card">
+      <h2>已自动完成 <span class="badge">AI 已做</span></h2>
+      <ul>
+        <li class="ok">✓ 安装 Cursor CLI：<code>agent</code> → <code>~/.local/bin/agent</code></li>
+        <li class="ok">✓ 安装 CursorRemote 扩展 v0.1.46</li>
+        <li class="ok">✓ 脚本：<code>脚本/launch_cursor_with_cdp.sh</code>、<code>脚本/start_cursor_remote_worker.sh</code></li>
+      </ul>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>通道 A · 官方 Worker</h2>
+        <p>手机/网页打开 <a href="https://cursor.com/agents">cursor.com/agents</a>，在本机跑 Agent、审批工具。</p>
+        <ol>
+          <li>终端执行：<pre>bash 脚本/start_cursor_remote_worker.sh</pre>（首次会浏览器登录）</li>
+          <li>复制终端里的 <strong>agents URL</strong>，手机收藏</li>
+          <li>保持该终端窗口不关（Worker 常驻）</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>通道 B · CursorRemote</h2>
+        <p>实时镜像本机 Cursor Agent 对话，审批工具、发新 prompt。</p>
+        <ol>
+          <li><strong>Cmd+Q</strong> 完全退出 Cursor</li>
+          <li>执行：<pre>bash 脚本/launch_cursor_with_cdp.sh</pre></li>
+          <li>侧栏 <strong>CursorRemote</strong> → 输入 License → Start Server</li>
+          <li>Setup Panel → Networking 选 <strong>LAN</strong> → 手机连 <code>http://本机IP:3000</code></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>两通道怎么选？</h2>
+      <table>
+        <tr><th>场景</th><th>推荐</th></tr>
+        <tr><td>外出发任务、让 Agent 在后台跑</td><td>官方 Worker（A）</td></tr>
+        <tr><td>盯着当前对话、审批每个 tool call</td><td>CursorRemote（B）</td></tr>
+        <tr><td>两个都要</td><td>可同时开；A 管任务派发，B 管实时盯盘</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>验证清单</h2>
+      <ul>
+        <li>CDP：<a href="http://127.0.0.1:9222/json">http://127.0.0.1:9222/json</a> 返回 JSON 数组</li>
+        <li>Worker：<code>agent status</code> 显示已登录；终端 Worker 无报错</li>
+        <li>CursorRemote 侧栏：Server Running + CDP Connected</li>
+        <li>手机与 Mac 同一 Wi‑Fi，或装 <strong>Tailscale</strong> 更安全</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="warn">注意</h2>
+      <ul>
+        <li>CursorRemote 需一次性 License（约 $7.99），在扩展侧栏购买/填入</li>
+        <li>改 CDP 启动参数后必须 <strong>Cmd+Q 全退</strong> 再开，关窗口不够</li>
+        <li>LAN 模式务必设 Web Client 密码（Setup Panel 自动生成）</li>
+        <li>官方 Worker 与 CursorRemote 互不冲突，可并行使用</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

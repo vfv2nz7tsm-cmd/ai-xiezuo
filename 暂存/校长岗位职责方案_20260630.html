@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校长岗位职责方案 · 鲸锐体育 2026.06</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8;
+    color: #1a2333;
+    padding: 32px 16px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #0d2137 0%, #1a4a7a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: "🏫";
+    position: absolute;
+    right: 36px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.12;
+  }
+  .header .tag {
+    display: inline-block;
+    background: #FF6B35;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .header h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .header p  { font-size: 13px; opacity: 0.7; }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 18px; font-weight: 800; color: #0d2137;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title .num {
+    background: #FF6B35; color: #fff;
+    font-size: 13px; font-weight: 700;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-subtitle {
+    font-size: 13px; color: #888;
+    margin-bottom: 20px; padding-left: 36px;
+  }
+
+  .position-box {
+    background: linear-gradient(90deg, #fff8f5, #fff);
+    border-left: 4px solid #FF6B35;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 15px; font-weight: 600; color: #1a2333; line-height: 1.8;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: #f0f4f8; }
+  th { padding: 10px 14px; text-align: left; font-weight: 700; color: #555; font-size: 13px; }
+  td { padding: 11px 14px; border-bottom: 1px solid #f0f4f8; vertical-align: top; line-height: 1.6; }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block; padding: 2px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .badge-green  { background: #e6f9ed; color: #2a9a55; }
+  .badge-orange { background: #fff0e8; color: #FF6B35; }
+  .badge-red    { background: #f9e6e6; color: #c0392b; }
+  .badge-blue   { background: #e8f4ff; color: #1a6ab1; }
+
+  .freq {
+    display: inline-block;
+    background: #0d2137; color: #fff;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 10px; border-radius: 4px;
+    margin-bottom: 10px; letter-spacing: 1px;
+  }
+  .work-list { list-style: none; padding: 0; }
+  .work-list li {
+    padding: 8px 0 8px 18px;
+    border-bottom: 1px dashed #f0f4f8;
+    font-size: 14px; color: #333;
+    position: relative; line-height: 1.6;
+  }
+  .work-list li:last-child { border-bottom: none; }
+  .work-list li::before { content: "▸"; color: #FF6B35; position: absolute; left: 0; }
+
+  .rule-box {
+    background: #fff8f5;
+    border: 1px solid #ffdbc8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 14px; font-weight: 700; color: #c0392b;
+  }
+
+  /* 权限三层 */
+  .perm-section { margin-bottom: 16px; }
+  .perm-header {
+    border-radius: 8px 8px 0 0;
+    padding: 10px 18px;
+    font-size: 13px; font-weight: 800; letter-spacing: 1px;
+  }
+  .perm-green  { background: #2a9a55; color: #fff; }
+  .perm-orange { background: #FF6B35; color: #fff; }
+  .perm-red    { background: #c0392b; color: #fff; }
+
+  .perm-body {
+    border: 1px solid #e8edf3;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .perm-body table { font-size: 13px; }
+  .perm-body td { padding: 9px 16px; }
+
+  /* KPI */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .kpi-card {
+    background: #f7f9fc;
+    border-radius: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid #FF6B35;
+  }
+  .kpi-card .kpi-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .kpi-card .kpi-value { font-size: 15px; font-weight: 800; color: #0d2137; }
+  .kpi-card .kpi-note  { font-size: 12px; color: #aaa; margin-top: 2px; }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: #bbb;
+    margin-top: 32px; padding-bottom: 20px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #e8edf3; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 顶部 -->
+  <div class="header">
+    <div class="tag">2026.06 · 月度总结会</div>
+    <h1>校长岗位职责方案</h1>
+    <p>鲸锐体育 · 双校区分管模式 · 含教务权限边界 · 宣讲版</p>
+  </div>
+
+  <!-- PART 1：校长定位 -->
+  <div class="card">
+    <div class="card-title"><span class="num">1</span>校长职责定位</div>
+    <div class="card-subtitle">小校区保成本，一位校长分管两个相近校区</div>
+
+    <div class="position-box">
+      核心职责：校长对<strong>分管两校区营收结果</strong>负责，<br>
+      通过教务承接日常执行、教学主管管教学质量，校长聚焦<strong>拿结果、管家长、带团队</strong>。
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">主KPI</div>
+        <div class="kpi-value">两校区月营收</div>
+        <div class="kpi-note">新签 + 续费合计</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">过程指标</div>
+        <div class="kpi-value">到访邀约 · 续课率</div>
+        <div class="kpi-note">两校区合并考核</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">反向指标</div>
+        <div class="kpi-value">家长投诉率</div>
+        <div class="kpi-note">超阈值影响系数</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">团队管理</div>
+        <div class="kpi-value">教务执行达标率</div>
+        <div class="kpi-note">教务工作质量由校长负责</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 2：校长日常工作 -->
+  <div class="card">
+    <div class="card-title"><span class="num">2</span>校长日常工作细化</div>
+    <div class="card-subtitle">校长不做教务做的事，聚焦决策与结果</div>
+
+    <div style="margin-bottom: 16px;">
+      <div class="freq">每日必做</div>
+      <ul class="work-list">
+        <li>查两个校区当日消课、到访、成单数据，出现异常当天处理</li>
+        <li>接收教务上报事项并拍板（当日响应，不过夜积压）</li>
+        <li>跟进重点续费家长或大单家长（顾问无法独立搞定的）</li>
+        <li>通过日报系统查两校实时状态，无需天天到场</li>
+      </ul>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <div class="freq">每周必做</div>
+      <ul class="work-list">
+        <li>两个校区各到访 1 次，重点查家长动态 + 教务执行状态</li>
+        <li>与顾问对焦本周跟单进度，推动卡单家长转化</li>
+        <li>向总部提交两校区周报（营收进度 + 风险预警 + 下周计划）</li>
+        <li>与教学主管同步教学质量情况，配合续费攻坚</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="freq">每月必做</div>
+      <ul class="work-list">
+        <li>参与月度总结会，汇报两校区营收数据与复盘</li>
+        <li>主导续费攻坚：月底前集中跟进即将到期学员</li>
+        <li>对教务进行月度考核，填写评分表报总部</li>
+        <li>评估两校区运营效率，提出人员/排课/资源调整建议</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PART 3：校长 vs 教务分工 -->
+  <div class="card">
+    <div class="card-title"><span class="num">3</span>校长 × 教务 分工边界</div>
+    <div class="card-subtitle">校长管决策和结果，教务管执行和日常；清单化，不扯皮</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%">事项</th>
+          <th style="width:22%">校长</th>
+          <th style="width:22%">教务</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>续费家长沟通</td>
+          <td><span class="badge badge-orange">主责</span></td>
+          <td>协助约访</td>
+          <td>大单/卡单由校长亲自谈</td>
+        </tr>
+        <tr>
+          <td>新签家长接待</td>
+          <td>关键节点把关</td>
+          <td><span class="badge badge-blue">日常接待</span></td>
+          <td>顾问首接，签单前校长背书</td>
+        </tr>
+        <tr>
+          <td>退费/退课处理</td>
+          <td><span class="badge badge-orange">审批拍板</span></td>
+          <td>接单上报</td>
+          <td>教务不得自行退费，必须报校长</td>
+        </tr>
+        <tr>
+          <td>排课日常调整</td>
+          <td>知会即可</td>
+          <td><span class="badge badge-green">自决执行</span></td>
+          <td>当日小调整教务自决，跨周大调整报校长</td>
+        </tr>
+        <tr>
+          <td>考勤记录管理</td>
+          <td>——</td>
+          <td><span class="badge badge-green">全权负责</span></td>
+          <td>学员到课、请假、补课全由教务维护</td>
+        </tr>
+        <tr>
+          <td>物资耗材管理</td>
+          <td>大额审批</td>
+          <td><span class="badge badge-green">日常领用</span></td>
+          <td>单次 200 元以内教务自决；超出报校长</td>
+        </tr>
+        <tr>
+          <td>家长普通咨询</td>
+          <td>——</td>
+          <td><span class="badge badge-green">全权处理</span></td>
+          <td>课程信息、时间安排、补课协调</td>
+        </tr>
+        <tr>
+          <td>家长投诉升级</td>
+          <td><span class="badge badge-orange">主责处理</span></td>
+          <td>首接 + 上报</td>
+          <td>教务首接，无法化解立即转校长，不过夜</td>
+        </tr>
+        <tr>
+          <td>活动/促销执行</td>
+          <td>方案决策</td>
+          <td><span class="badge badge-blue">落地执行</span></td>
+          <td>总部下发活动，校长确认方案，教务执行</td>
+        </tr>
+        <tr>
+          <td>场地安全检查</td>
+          <td>——</td>
+          <td><span class="badge badge-green">每日负责</span></td>
+          <td>开课前检查，发现安全隐患立即报校长</td>
+        </tr>
+        <tr>
+          <td>教练请假处理</td>
+          <td>超 1 天需知会</td>
+          <td><span class="badge badge-blue">当日协调</span></td>
+          <td>教务协调补课，超 1 天影响排课报校长+教学主管</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rule-box">
+      📌 记住这条边界：花钱、退钱、投诉升级、教练入离职 — 必须过校长。其余日常执行教务自决。
+    </div>
+  </div>
+
+  <!-- PART 4：教务权限三层表 -->
+  <div class="card">
+    <div class="card-title"><span class="num">4</span>教务权限三层边界</div>
+    <div class="card-subtitle">三层清单，教务对照执行，不猜、不越权、不漏报</div>
+
+    <!-- 绿：自决 -->
+    <div class="perm-section">
+      <div class="perm-header perm-green">✅ 第一层：教务可自决（执行后知会校长即可）</div>
+      <div class="perm-body">
+        <table>
+          <tbody>
+            <tr><td style="width:35%">当日排课小调整</td><td>同一教练、同一时段内的换课/补课安排</td></tr>
+            <tr><td>学员考勤记录</td><td>到课、请假、迟到的日常记录维护</td></tr>
+            <tr><td>日常物资领用</td><td>单次金额 200 元以内的耗材领用</td></tr>
+            <tr><td>家长普通咨询</td><td>课程介绍、时间安排、补课协调等常规问题</td></tr>
+            <tr><td>场地日常清洁安排</td><td>日常开关门、场地布置、清洁卫生</td></tr>
+            <tr><td>补课安排</td><td>学员因故请假后的补课时间协调</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 橙：报校长 -->
+    <div class="perm-section">
+      <div class="perm-header perm-orange">⚠️ 第二层：必须当日报校长拍板</div>
+      <div class="perm-body">
+        <table>
+          <tbody>
+            <tr><td style="width:35%">退费 / 退课申请</td><td>任何金额的退费，教务不得自行处理</td></tr>
+            <tr><td>家长投诉升级</td><td>家长情绪激动或当场无法化解，立即转校长</td></tr>
+            <tr><td>物资采购超额</td><td>单次超 200 元的采购需求，列清单报校长审批</td></tr>
+            <tr><td>跨周大规模调课</td><td>影响超过 3 个学员 / 持续超 1 周的排课变动</td></tr>
+            <tr><td>教练请假超 1 天</td><td>影响多节课的排课，需校长+教学主管共同协调</td></tr>
+            <tr><td>活动物料需求</td><td>需要采购或制作宣传物料，报校长确认后执行</td></tr>
+            <tr><td>家长特殊要求</td><td>要求换教练、要求特殊时段、超出标准服务的请求</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 红：报总部 -->
+    <div class="perm-section">
+      <div class="perm-header perm-red">🚫 第三层：必须上报总部（校长不得独立处理）</div>
+      <div class="perm-body">
+        <table>
+          <tbody>
+            <tr><td style="width:35%">教练入职 / 离职</td><td>任何教练人员变动必须总部知会审批</td></tr>
+            <tr><td>大额退费</td><td>单笔超 3000 元的退费申请须报总部</td></tr>
+            <tr><td>重大家长纠纷</td><td>涉及投诉升级至家长群体事件、舆情风险</td></tr>
+            <tr><td>校区安全事故</td><td>学员受伤、设施损坏等安全事件立即上报</td></tr>
+            <tr><td>跨校区资源调配</td><td>教练、器材跨校区借调须总部协调</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    鲸锐体育 · 校长岗位职责方案 · 2026年6月 · 月度总结会宣讲版<br>
+    如需打印请使用 Ctrl/⌘+P，建议 A4 横向
+  </div>
+
+</div>
+</body>
+</html>

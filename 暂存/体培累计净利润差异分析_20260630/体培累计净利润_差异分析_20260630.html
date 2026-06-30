@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>体培累计净利润表差异分析 2026-06-30</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5b6773;
+  --line: #d8dee6;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --blue: #1f4e79;
+  --green: #1d7f45;
+  --red: #b42318;
+  --amber: #a15c07;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+header { background: #102a43; color: #fff; padding: 28px 40px 24px; }
+header h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 0; }
+header p { margin: 0; color: #dbe7f3; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 48px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 18px; padding: 20px; }
+h2 { margin: 0 0 14px; font-size: 19px; }
+h3 { margin: 18px 0 10px; font-size: 15px; color: var(--blue); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fbfcfd; }
+.kpi .label { color: var(--muted); font-size: 12px; }
+.kpi .value { margin-top: 6px; font-size: 23px; font-weight: 700; }
+.kpi .sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.callout { border-left: 4px solid var(--amber); background: #fff7ed; padding: 12px 14px; margin: 12px 0; }
+.ok { border-left-color: var(--green); background: #eefbf2; }
+.risk { border-left-color: var(--red); background: #fff1f0; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+th { background: #eef3f8; text-align: left; color: #1d3550; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pos { color: var(--green); font-weight: 650; }
+.neg { color: var(--red); font-weight: 650; }
+.muted { color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+code { background: #eef1f4; padding: 1px 4px; border-radius: 4px; }
+@media (max-width: 860px) { .grid, .two { grid-template-columns: 1fr; } main { padding: 16px; } header { padding: 22px 18px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>体培累计净利润表差异分析</h1>
+  <p>旧表：体培累计净利润.xlsx ｜ 最新表：体培累计净利润6.30.xlsx ｜ 单位：万元</p>
+</header>
+<main>
+<section>
+  <h2>结论</h2>
+  <div class="callout ok">两份工作簿的 sheet、行列规模和主体公式结构一致；差异只发生在 <code>2026</code> sheet。<code>汇总</code>、<code>2023</code>、<code>2024</code>、<code>2025</code> 均无数值或公式变化。</div>
+  <div class="callout risk"><code>汇总</code> 表仍然只汇总 2023-2025，标题也是“开业-2025.7”，没有纳入 2026。若 6.30 文件要作为“累计到 2026-06-30”的利润表，汇总页目前是滞后的。</div>
+  <div class="grid">
+    <div class="kpi"><div class="label">2026 净利润旧表</div><div class="value">-272.77</div><div class="sub">公司整体</div></div>
+    <div class="kpi"><div class="label">2026 净利润 6.30 表</div><div class="value">-124.24</div><div class="sub">公司整体</div></div>
+    <div class="kpi"><div class="label">净利润差异</div><div class="value pos">+148.53</div><div class="sub">亏损减少 148.53 万</div></div>
+    <div class="kpi"><div class="label">净利润率</div><div class="value">-15.91%</div><div class="sub">旧表 -33.37%</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>公司整体差异</h2>
+  <table><thead><tr><th>指标</th><th>旧表</th><th>6.30表</th><th>差异</th></tr></thead><tbody><tr><td class="">消课收入</td><td class="num pos">817.32</td><td class="num pos">781.07</td><td class="num neg">-36.25</td></tr><tr><td class="">经营成本</td><td class="num pos">704.18</td><td class="num pos">526.16</td><td class="num neg">-178.02</td></tr><tr><td class="">平台成本分摊</td><td class="num pos">80.29</td><td class="num pos">77.40</td><td class="num neg">-2.89</td></tr><tr><td class="">租金成本</td><td class="num pos">222.04</td><td class="num pos">222.65</td><td class="num pos">+0.61</td></tr><tr><td class="">运营毛利</td><td class="num neg">-189.19</td><td class="num neg">-45.14</td><td class="num pos">+144.05</td></tr><tr><td class="">长期待摊费用</td><td class="num pos">78.06</td><td class="num pos">74.92</td><td class="num neg">-3.15</td></tr><tr><td class="">税金</td><td class="num pos">5.51</td><td class="num pos">4.18</td><td class="num neg">-1.34</td></tr><tr><td class="">净利润</td><td class="num neg">-272.77</td><td class="num neg">-124.24</td><td class="num pos">+148.53</td></tr><tr><td class="">净利润率</td><td class="num neg">-0.33</td><td class="num neg">-0.16</td><td class="num pos">+0.17</td></tr></tbody></table>
+  <h3>净利润差异来源拆解</h3>
+  <table><thead><tr><th>来源</th><th>对净利润影响</th><th>说明</th></tr></thead><tbody><tr><td class="">消课收入减少</td><td class="num neg">-36.25</td><td class="">收入下降直接压低利润</td></tr><tr><td class="">经营成本减少</td><td class="num pos">+178.02</td><td class="">成本下降抬高利润，是最大来源</td></tr><tr><td class="">平台成本分摊减少</td><td class="num pos">+2.89</td><td class="">费用下降抬高利润</td></tr><tr><td class="">租金成本增加</td><td class="num neg">-0.61</td><td class="">租金增加压低利润</td></tr><tr><td class="">长期待摊减少</td><td class="num pos">+3.15</td><td class="">J列摊销公式从十七小口径改为中海口径</td></tr><tr><td class="">税金减少</td><td class="num pos">+1.34</td><td class="">税金随收入门槛和校区分布变化</td></tr></tbody></table>
+  <div class="callout">主要来源是经营成本从 704.18 万降到 526.16 万，单项让净利润改善 178.02 万；收入下降 36.25 万抵消了一部分改善。</div>
+</section>
+
+<section>
+  <h2>校区净利润变化</h2>
+  <table><thead><tr><th>校区</th><th>旧表净利润</th><th>6.30表净利润</th><th>差异</th><th>备注</th></tr></thead><tbody><tr><td class="">吴忠万达</td><td class="num neg">-15.63</td><td class="num neg">-11.72</td><td class="num pos">+3.91</td><td class=""></td></tr><tr><td class="">一中</td><td class="num neg">-46.47</td><td class="num neg">-20.25</td><td class="num pos">+26.22</td><td class=""></td></tr><tr><td class="">十二小</td><td class="num neg">-20.92</td><td class="num neg">-1.76</td><td class="num pos">+19.16</td><td class=""></td></tr><tr><td class="">二中</td><td class="num ">0.00</td><td class="num neg">-47.11</td><td class="num neg">-47.11</td><td class=""></td></tr><tr><td class="">实验二小</td><td class="num neg">-59.67</td><td class="num neg">-10.24</td><td class="num pos">+49.43</td><td class=""></td></tr><tr><td class="">极速游隼</td><td class="num pos">10.42</td><td class="num pos">12.03</td><td class="num pos">+1.61</td><td class=""></td></tr><tr><td class="">湖畔</td><td class="num neg">-68.50</td><td class="num neg">-45.25</td><td class="num pos">+23.25</td><td class=""></td></tr><tr><td class="">十七小/中海</td><td class="num neg">-27.64</td><td class="num neg">-10.51</td><td class="num pos">+17.13</td><td class="">列名已由十七小改为中海，不建议当作同一校区同比</td></tr><tr><td class="">阅海</td><td class="num neg">-44.36</td><td class="num pos">10.58</td><td class="num pos">+54.94</td><td class=""></td></tr></tbody></table>
+  <div class="callout risk">J 列从“十七小”改成“中海”，不是同一校区的简单差异；应视为校区口径替换或数据重分配。</div>
+</section>
+
+<section>
+  <h2>源头输入变化</h2>
+  <p class="muted">源头输入按 2026 sheet 的消课收入、经营成本、平台成本分摊、租金成本四行统计。运营毛利、税金、净利润、净利润率为公式传导结果。</p>
+  <table><thead><tr><th>校区</th><th>指标</th><th>旧表</th><th>6.30表</th><th>差异</th></tr></thead><tbody><tr><td class="">吴忠万达</td><td class="">消课收入</td><td class="num pos">73.15</td><td class="num pos">52.86</td><td class="num neg">-20.29</td></tr><tr><td class="">吴忠万达</td><td class="">经营成本</td><td class="num pos">70.34</td><td class="num pos">46.33</td><td class="num neg">-24.01</td></tr><tr><td class="">吴忠万达</td><td class="">平台成本分摊</td><td class="num pos">4.51</td><td class="num pos">4.32</td><td class="num neg">-0.19</td></tr><tr><td class="">吴忠万达</td><td class="">租金成本</td><td class="num pos">9.15</td><td class="num pos">9.15</td><td class="num ">0.00</td></tr><tr><td class="">一中</td><td class="">消课收入</td><td class="num pos">149.19</td><td class="num pos">188.20</td><td class="num pos">+39.01</td></tr><tr><td class="">一中</td><td class="">经营成本</td><td class="num pos">106.32</td><td class="num pos">119.35</td><td class="num pos">+13.03</td></tr><tr><td class="">一中</td><td class="">平台成本分摊</td><td class="num pos">14.17</td><td class="num pos">14.60</td><td class="num pos">+0.43</td></tr><tr><td class="">一中</td><td class="">租金成本</td><td class="num pos">61.10</td><td class="num pos">60.00</td><td class="num neg">-1.10</td></tr><tr><td class="">十二小</td><td class="">消课收入</td><td class="num pos">67.78</td><td class="num pos">82.99</td><td class="num pos">+15.21</td></tr><tr><td class="">十二小</td><td class="">经营成本</td><td class="num pos">62.41</td><td class="num pos">58.33</td><td class="num neg">-4.08</td></tr><tr><td class="">十二小</td><td class="">平台成本分摊</td><td class="num pos">5.74</td><td class="num pos">5.87</td><td class="num pos">+0.13</td></tr><tr><td class="">十二小</td><td class="">租金成本</td><td class="num pos">15.75</td><td class="num pos">15.75</td><td class="num ">0.00</td></tr><tr><td class="">二中</td><td class="">消课收入</td><td class="num ">0.00</td><td class="num pos">60.36</td><td class="num pos">+60.36</td></tr><tr><td class="">二中</td><td class="">经营成本</td><td class="num ">0.00</td><td class="num pos">73.58</td><td class="num pos">+73.58</td></tr><tr><td class="">二中</td><td class="">平台成本分摊</td><td class="num ">0.00</td><td class="num pos">16.89</td><td class="num pos">+16.89</td></tr><tr><td class="">二中</td><td class="">租金成本</td><td class="num ">0.00</td><td class="num pos">17.00</td><td class="num pos">+17.00</td></tr><tr><td class="">实验二小</td><td class="">消课收入</td><td class="num pos">49.25</td><td class="num pos">81.94</td><td class="num pos">+32.69</td></tr><tr><td class="">实验二小</td><td class="">经营成本</td><td class="num pos">61.70</td><td class="num pos">44.60</td><td class="num neg">-17.10</td></tr><tr><td class="">实验二小</td><td class="">平台成本分摊</td><td class="num pos">5.57</td><td class="num pos">5.93</td><td class="num pos">+0.36</td></tr><tr><td class="">实验二小</td><td class="">租金成本</td><td class="num pos">28.58</td><td class="num pos">28.58</td><td class="num ">0.00</td></tr><tr><td class="">极速游隼</td><td class="">消课收入</td><td class="num pos">200.58</td><td class="num pos">42.03</td><td class="num neg">-158.55</td></tr><tr><td class="">极速游隼</td><td class="">经营成本</td><td class="num pos">138.18</td><td class="num ">0.00</td><td class="num neg">-138.18</td></tr><tr><td class="">极速游隼</td><td class="">平台成本分摊</td><td class="num pos">19.76</td><td class="num ">0.00</td><td class="num neg">-19.76</td></tr><tr><td class="">极速游隼</td><td class="">租金成本</td><td class="num pos">30.00</td><td class="num pos">30.00</td><td class="num ">0.00</td></tr><tr><td class="">湖畔</td><td class="">消课收入</td><td class="num pos">66.36</td><td class="num pos">51.77</td><td class="num neg">-14.59</td></tr><tr><td class="">湖畔</td><td class="">经营成本</td><td class="num pos">84.42</td><td class="num pos">47.55</td><td class="num neg">-36.87</td></tr><tr><td class="">湖畔</td><td class="">平台成本分摊</td><td class="num pos">11.97</td><td class="num pos">11.00</td><td class="num neg">-0.97</td></tr><tr><td class="">湖畔</td><td class="">租金成本</td><td class="num pos">25.06</td><td class="num pos">25.06</td><td class="num ">0.00</td></tr><tr><td class="">十七小/中海</td><td class="">消课收入</td><td class="num pos">63.52</td><td class="num pos">32.48</td><td class="num neg">-31.04</td></tr><tr><td class="">十七小/中海</td><td class="">经营成本</td><td class="num pos">61.39</td><td class="num pos">32.00</td><td class="num neg">-29.39</td></tr><tr><td class="">十七小/中海</td><td class="">平台成本分摊</td><td class="num pos">4.42</td><td class="num pos">4.08</td><td class="num neg">-0.34</td></tr><tr><td class="">十七小/中海</td><td class="">租金成本</td><td class="num pos">21.40</td><td class="num pos">6.11</td><td class="num neg">-15.29</td></tr><tr><td class="">阅海</td><td class="">消课收入</td><td class="num pos">147.49</td><td class="num pos">188.44</td><td class="num pos">+40.95</td></tr><tr><td class="">阅海</td><td class="">经营成本</td><td class="num pos">119.42</td><td class="num pos">104.42</td><td class="num neg">-15.00</td></tr><tr><td class="">阅海</td><td class="">平台成本分摊</td><td class="num pos">14.15</td><td class="num pos">14.71</td><td class="num pos">+0.56</td></tr><tr><td class="">阅海</td><td class="">租金成本</td><td class="num pos">31.00</td><td class="num pos">31.00</td><td class="num ">0.00</td></tr></tbody></table>
+</section>
+
+<section>
+  <h2>文件内来源判断</h2>
+  <div class="two">
+    <div>
+      <h3>可确认</h3>
+      <ul>
+        <li>最新文件最后修改人为“阿寶”，修改时间为 2026-06-29 09:43:38；旧文件最后修改人为 a296003349@outlook.com，修改时间为 2026-01-04 02:00:09。</li>
+        <li>两份文件均无外部链接、无定义名称、无批注、无表格连接；差异来自工作簿内部单元格。</li>
+        <li>公式文本只有一处实质变化：<code>2026!J9</code> 从十七小摊销基数 <code>197260.3</code> 改为中海摊销基数 <code>40000</code>。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>需复核</h3>
+      <ul>
+        <li>6.30 表中 <code>极速游隼</code> 的经营成本和平台成本为 0，但仍有 42.03 万消课收入，建议确认是否漏录成本。</li>
+        <li><code>二中</code> 从旧表全 0 改为有收入、有成本、有租金，属于新增填数而不是公式变化。</li>
+        <li><code>汇总</code> 页未纳入 2026，若对外使用累计净利润，需要改汇总公式或新增 2026 累计汇总页。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>差异单元格摘要</h2>
+  <p class="muted">共发现 72 个显示值/公式差异；按类型统计：{&#x27;公式口径变化并影响结果&#x27;: 2, &#x27;源头输入值变化&#x27;: 34, &#x27;公式传导结果变化&#x27;: 36}</p>
+  <table><thead><tr><th>位置</th><th>类型</th><th>说明</th><th>旧表</th><th>6.30表</th><th>差异</th></tr></thead><tbody><tr><td class="">2026!B4</td><td class="">源头输入值变化</td><td class="">消课收入 / 公司整体</td><td class="num">817.32</td><td class="num">781.07</td><td class="num neg">-36.25</td></tr><tr><td class="">2026!C4</td><td class="">源头输入值变化</td><td class="">消课收入 / 吴忠万达</td><td class="num">73.15</td><td class="num">52.86</td><td class="num neg">-20.29</td></tr><tr><td class="">2026!D4</td><td class="">源头输入值变化</td><td class="">消课收入 / 一中</td><td class="num">149.19</td><td class="num">188.20</td><td class="num pos">+39.01</td></tr><tr><td class="">2026!E4</td><td class="">源头输入值变化</td><td class="">消课收入 / 十二小</td><td class="num">67.78</td><td class="num">82.99</td><td class="num pos">+15.21</td></tr><tr><td class="">2026!F4</td><td class="">源头输入值变化</td><td class="">消课收入 / 二中</td><td class="num">0.00</td><td class="num">60.36</td><td class="num pos">+60.36</td></tr><tr><td class="">2026!G4</td><td class="">源头输入值变化</td><td class="">消课收入 / 实验二小</td><td class="num">49.25</td><td class="num">81.94</td><td class="num pos">+32.69</td></tr><tr><td class="">2026!H4</td><td class="">源头输入值变化</td><td class="">消课收入 / 极速游隼</td><td class="num">200.58</td><td class="num">42.03</td><td class="num neg">-158.55</td></tr><tr><td class="">2026!I4</td><td class="">源头输入值变化</td><td class="">消课收入 / 湖畔</td><td class="num">66.36</td><td class="num">51.77</td><td class="num neg">-14.59</td></tr><tr><td class="">2026!J4</td><td class="">源头输入值变化</td><td class="">消课收入 / 中海</td><td class="num">63.52</td><td class="num">32.48</td><td class="num neg">-31.04</td></tr><tr><td class="">2026!K4</td><td class="">源头输入值变化</td><td class="">消课收入 / 阅海</td><td class="num">147.49</td><td class="num">188.44</td><td class="num pos">+40.95</td></tr><tr><td class="">2026!B5</td><td class="">源头输入值变化</td><td class="">经营成本 / 公司整体</td><td class="num">704.18</td><td class="num">526.16</td><td class="num neg">-178.02</td></tr><tr><td class="">2026!C5</td><td class="">源头输入值变化</td><td class="">经营成本 / 吴忠万达</td><td class="num">70.34</td><td class="num">46.33</td><td class="num neg">-24.01</td></tr><tr><td class="">2026!D5</td><td class="">源头输入值变化</td><td class="">经营成本 / 一中</td><td class="num">106.32</td><td class="num">119.35</td><td class="num pos">+13.03</td></tr><tr><td class="">2026!E5</td><td class="">源头输入值变化</td><td class="">经营成本 / 十二小</td><td class="num">62.41</td><td class="num">58.33</td><td class="num neg">-4.08</td></tr><tr><td class="">2026!F5</td><td class="">源头输入值变化</td><td class="">经营成本 / 二中</td><td class="num">0.00</td><td class="num">73.58</td><td class="num pos">+73.58</td></tr><tr><td class="">2026!G5</td><td class="">源头输入值变化</td><td class="">经营成本 / 实验二小</td><td class="num">61.70</td><td class="num">44.60</td><td class="num neg">-17.10</td></tr><tr><td class="">2026!H5</td><td class="">源头输入值变化</td><td class="">经营成本 / 极速游隼</td><td class="num">138.18</td><td class="num">0.00</td><td class="num neg">-138.18</td></tr><tr><td class="">2026!I5</td><td class="">源头输入值变化</td><td class="">经营成本 / 湖畔</td><td class="num">84.42</td><td class="num">47.55</td><td class="num neg">-36.87</td></tr><tr><td class="">2026!J5</td><td class="">源头输入值变化</td><td class="">经营成本 / 中海</td><td class="num">61.39</td><td class="num">32.00</td><td class="num neg">-29.39</td></tr><tr><td class="">2026!K5</td><td class="">源头输入值变化</td><td class="">经营成本 / 阅海</td><td class="num">119.42</td><td class="num">104.42</td><td class="num neg">-15.00</td></tr><tr><td class="">2026!B6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 公司整体</td><td class="num">80.29</td><td class="num">77.40</td><td class="num neg">-2.89</td></tr><tr><td class="">2026!C6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 吴忠万达</td><td class="num">4.51</td><td class="num">4.32</td><td class="num neg">-0.19</td></tr><tr><td class="">2026!D6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 一中</td><td class="num">14.17</td><td class="num">14.60</td><td class="num pos">+0.43</td></tr><tr><td class="">2026!E6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 十二小</td><td class="num">5.74</td><td class="num">5.87</td><td class="num pos">+0.13</td></tr><tr><td class="">2026!F6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 二中</td><td class="num">0.00</td><td class="num">16.89</td><td class="num pos">+16.89</td></tr><tr><td class="">2026!G6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 实验二小</td><td class="num">5.57</td><td class="num">5.93</td><td class="num pos">+0.36</td></tr><tr><td class="">2026!H6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 极速游隼</td><td class="num">19.76</td><td class="num">0.00</td><td class="num neg">-19.76</td></tr><tr><td class="">2026!I6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 湖畔</td><td class="num">11.97</td><td class="num">11.00</td><td class="num neg">-0.97</td></tr><tr><td class="">2026!J6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 中海</td><td class="num">4.42</td><td class="num">4.08</td><td class="num neg">-0.34</td></tr><tr><td class="">2026!K6</td><td class="">源头输入值变化</td><td class="">平台成本分摊 / 阅海</td><td class="num">14.15</td><td class="num">14.71</td><td class="num pos">+0.56</td></tr><tr><td class="">2026!B7</td><td class="">源头输入值变化</td><td class="">租金成本 / 公司整体</td><td class="num">222.04</td><td class="num">222.65</td><td class="num pos">+0.61</td></tr><tr><td class="">2026!D7</td><td class="">源头输入值变化</td><td class="">租金成本 / 一中</td><td class="num">61.10</td><td class="num">60.00</td><td class="num neg">-1.10</td></tr><tr><td class="">2026!F7</td><td class="">源头输入值变化</td><td class="">租金成本 / 二中</td><td class="num">0.00</td><td class="num">17.00</td><td class="num pos">+17.00</td></tr><tr><td class="">2026!J7</td><td class="">源头输入值变化</td><td class="">租金成本 / 中海</td><td class="num">21.40</td><td class="num">6.11</td><td class="num neg">-15.29</td></tr></tbody></table>
+</section>
+</main>
+</body>
+</html>
