@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校长 · 校区人员提佣核算表</title>
+<style>
+:root {
+  --brand: #1e2a3b;
+  --brand-2: #2f4866;
+  --accent: #c47b1f;
+  --success: #1f7a57;
+  --danger: #b9332f;
+  --ink: #0f1622;
+  --muted: #5a6678;
+  --line: #e4e8ee;
+  --bg: #f7f8fa;
+  --surface: #fff;
+  --radius: 12px;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 16px clamp(10px, 2vw, 28px) 48px;
+}
+h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 6px; max-width: 920px; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin: 18px 0 14px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500;
+  cursor: pointer; min-height: 36px;
+}
+.btn:hover { border-color: var(--brand-2); color: var(--brand); }
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.btn-primary:hover { background: var(--brand-2); }
+select, input[type="month"] {
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); font-size: 13px; min-height: 36px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+}
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.rules { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+.rules strong { color: var(--ink); }
+.rules code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1400px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 8px; vertical-align: middle; }
+th {
+  background: #f8fafc; font-weight: 500; color: var(--muted);
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em;
+  white-space: nowrap; position: sticky; top: 0; z-index: 1;
+}
+tbody tr:hover { background: #fafbfc; }
+.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+th.num { text-align: right; }
+td input, td select {
+  width: 100%; min-width: 64px; padding: 4px 6px;
+  border: 1px solid #d8dee9; border-radius: 6px; font-size: 12px;
+  font-family: var(--mono); text-align: right;
+}
+td input[name="name"], td input[name="position"] { text-align: left; font-family: inherit; }
+.calc { background: #f0fdf4; color: #14532d; font-weight: 600; }
+.calc-warn { background: #fff7ed; color: #9a3412; }
+.sum-row td { font-weight: 600; background: #f8fafc; border-top: 2px solid var(--line); }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+}
+.tag-coach { background: #e6f3ec; color: var(--success); }
+.tag-consult { background: #e8f1f6; color: #276b8f; }
+.tag-supervisor { background: #fbf2e3; color: #8b5a16; }
+.tag-principal { background: #f3e8ff; color: #6b21a8; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+footer { margin-top: 20px; font-size: 12px; color: var(--muted); }
+@media print {
+  .toolbar, .no-print { display: none !important; }
+  body { padding: 0; background: #fff; }
+  .table-wrap { border: none; }
+}
+</style>
+</head>
+<body>
+<h1>校长 · 校区人员提佣核算表</h1>
+<p class="sub">按鲸锐日报系统薪酬口径自动计算：<strong>顾问/教练个人营收阶梯提佣</strong>、<strong>教练课时费（消课系数）</strong>、<strong>教学主管片区消课 2%</strong>。黄色格填写，绿色格为公式结果。月底以系统「薪酬结算」为准，本表供校长核对与预填。</p>
+
+<div class="toolbar no-print">
+  <label>核算月份 <input type="month" id="month" value="2026-07"></label>
+  <select id="campusFilter"><option value="">全部校区</option></select>
+  <button class="btn btn-primary" type="button" id="loadRoster">从花名册加载人员</button>
+  <button class="btn" type="button" id="addRow">+ 加一行</button>
+  <button class="btn" type="button" id="recalc">重新计算</button>
+  <button class="btn" type="button" id="exportCsv">导出 CSV</button>
+  <button class="btn" type="button" onclick="window.print()">打印 / PDF</button>
+</div>
+
+<div class="grid-2 no-print">
+  <div class="card">
+    <h2>① 个人营收提佣（顾问 / 教练 / 主管个人部分）</h2>
+    <div class="rules">
+      <strong>全区统一阶梯 · 全额跳档</strong>（业绩整笔按所在档比例，非分段累进）<br>
+      <strong>新签</strong>（净额 = 新签 − 个人退费扣减）：<br>
+      <code>0～1.9999万 4%</code> · <code>2～3.9999万 6%</code> · <code>4～8.9999万 8%</code> · <code>9万+ 10%</code><br>
+      <strong>续费</strong>：<br>
+      <code>0～0.9999万 4%</code> · <code>1～1.9999万 5%</code> · <code>2万+ 6%</code>
+    </div>
+  </div>
+  <div class="card">
+    <h2>② 教练课时费（与消课目标挂钩）</h2>
+    <div class="rules">
+      职级单价 D：<code>初70 / 中80 / 高90 / 实习35</code>（全区统一）<br>
+      单节：结算人数 ≥8 全价，&lt;8 半价<br>
+      课时费基数 = 全价节×D + 半价节×D×50%<br>
+      <strong>消课率系数 E</strong>（月消课额÷消课目标）：<br>
+      ≥100%→1.2 · ≥80%→1.0 · ≥50%→0.8 · &lt;50%→0.5 · 无目标→1.0<br>
+      <strong>课时费实发</strong> = 基数 × (50% + 50%×E)
+    </div>
+  </div>
+  <div class="card">
+    <h2>③ 教学主管 · 片区消课提佣</h2>
+    <div class="rules">
+      片区月消课额 × <code>2%</code>（另加个人新签/续费阶梯，同上①）<br>
+      岗位选「教学主管」时填写「片区消课额」列。
+    </div>
+  </div>
+  <div class="card">
+    <h2>④ 字段来源（日报）</h2>
+    <div class="rules">
+      顾问：新签 <code>new_amt</code>、续费 <code>renew_amt</code><br>
+      教练：新签 <code>new_sign</code>、续费 <code>renew_revenue</code>、课节 <code>lesson_sessions</code>、消课 <code>consume_amt</code><br>
+      建议从日报汇总或薪酬预览抄数；退费按系统规则扣减个人业绩后填入「退费扣减」。
+    </div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table id="mainTable">
+    <thead>
+      <tr>
+        <th>校区</th>
+        <th>姓名</th>
+        <th>岗位类型</th>
+        <th>职级</th>
+        <th class="num">底薪</th>
+        <th class="num">新签(元)</th>
+        <th class="num">续费(元)</th>
+        <th class="num">退费扣减</th>
+        <th class="num">全价节</th>
+        <th class="num">半价节</th>
+        <th class="num">月消课额</th>
+        <th class="num">消课目标</th>
+        <th class="num">片区消课</th>
+        <th class="num calc">净新签</th>
+        <th class="num calc">新签提成</th>
+        <th class="num calc">续费提成</th>
+        <th class="num calc">课时费</th>
+        <th class="num calc">片区消课提成</th>
+        <th class="num calc">提佣合计</th>
+        <th class="num calc">预估应发</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+    <tfoot>
+      <tr class="sum-row" id="sumRow"></tr>
+    </tfoot>
+  </table>
+</div>
+<p class="hint no-print">提示：岗位选「教练」才计课时费；「教学主管」计片区 2%；「顾问」只计营收提佣。删除行点右侧 ×。</p>
+<footer>鲸锐体育 · 口径同步日报系统 2026-07 · 本表为校长核对工具，非最终发薪依据</footer>
+
+<script>
+(function () {
+  const NEW_SIGN_TIERS = [
+    { min: 90000, rate: 0.10 },
+    { min: 40000, rate: 0.08 },
+    { min: 20000, rate: 0.06 },
+    { min: 0, rate: 0.04 },
+  ];
+  const RENEW_TIERS = [
+    { min: 20000, rate: 0.06 },
+    { min: 10000, rate: 0.05 },
+    { min: 0, rate: 0.04 },
+  ];
+  const LEVEL_RATE = { '初级': 70, '中级': 80, '高级': 90, '实习': 35, '': 0 };
+  const ZONE_RATE = 0.02;
+  const ROLE_OPTS = [
+    ['consult', '顾问'],
+    ['coach', '教练'],
+    ['supervisor', '教学主管'],
+    ['principal', '校长'],
+  ];
+  const LEVEL_OPTS = ['', '初级', '中级', '高级', '实习'];
+
+  const tbody = document.getElementById('tbody');
+  const campusFilter = document.getElementById('campusFilter');
+  let roster = {};
+
+  function n(v) {
+    const x = parseFloat(String(v ?? '').replace(/,/g, ''));
+    return Number.isFinite(x) ? x : 0;
+  }
+  function money(v) {
+    return Math.round(n(v)).toLocaleString('zh-CN');
+  }
+  function tierCommission(amount, tiers) {
+    amount = Math.max(0, n(amount));
+    for (const t of tiers) {
+      if (amount >= t.min) return Math.round(amount * t.rate);
+    }
+    return 0;
+  }
+  function consumeCoef(actual, target) {
+    if (target <= 0) return 1.0;
+    const rate = actual / target;
+    if (rate >= 1) return 1.2;
+    if (rate >= 0.8) return 1.0;
+    if (rate >= 0.5) return 0.8;
+    return 0.5;
+  }
+  function sessionFee(role, level, full, half, consume, target) {
+    if (role !== 'coach') return 0;
+    const d = LEVEL_RATE[level] || 0;
+    if (d <= 0) return 0;
+    const base = full * d + half * d * 0.5;
+    const e = consumeCoef(consume, target);
+    return Math.round(base * (0.5 + 0.5 * e));
+  }
+
+  function calcRow(data) {
+    const netNew = Math.max(0, n(data.new_sign) - n(data.refund));
+    const newC = tierCommission(netNew, NEW_SIGN_TIERS);
+    const renewC = tierCommission(data.renew, RENEW_TIERS);
+    const sess = sessionFee(data.role, data.level, data.full, data.half, data.consume, data.target);
+    const zoneC = data.role === 'supervisor' ? Math.round(n(data.zone_consume) * ZONE_RATE) : 0;
+    const commTotal = newC + renewC + zoneC;
+    const payable = n(data.base) + sess + commTotal;
+    return { netNew, newC, renewC, sess, zoneC, commTotal, payable };
+  }
+
+  function rowHtml(data, idx) {
+    const c = calcRow(data);
+    const roleOpts = ROLE_OPTS.map(([v, l]) =>
+      `<option value="${v}"${data.role === v ? ' selected' : ''}>${l}</option>`).join('');
+    const lvlOpts = LEVEL_OPTS.map(l =>
+      `<option value="${l}"${data.level === l ? ' selected' : ''}>${l || '—'}</option>`).join('');
+    const tagCls = { coach: 'tag-coach', consult: 'tag-consult', supervisor: 'tag-supervisor', principal: 'tag-principal' }[data.role] || '';
+    return `<tr data-idx="${idx}">
+      <td><input name="campus" value="${esc(data.campus)}" list="campusList"></td>
+      <td><input name="name" value="${esc(data.name)}"></td>
+      <td><select name="role">${roleOpts}</select></td>
+      <td><select name="level">${lvlOpts}</select></td>
+      <td class="num"><input name="base" type="number" min="0" step="1" value="${data.base || ''}"></td>
+      <td class="num"><input name="new_sign" type="number" min="0" step="1" value="${data.new_sign || ''}"></td>
+      <td class="num"><input name="renew" type="number" min="0" step="1" value="${data.renew || ''}"></td>
+      <td class="num"><input name="refund" type="number" min="0" step="1" value="${data.refund || ''}"></td>
+      <td class="num"><input name="full" type="number" min="0" step="1" value="${data.full || ''}"></td>
+      <td class="num"><input name="half" type="number" min="0" step="1" value="${data.half || ''}"></td>
+      <td class="num"><input name="consume" type="number" min="0" step="1" value="${data.consume || ''}"></td>
+      <td class="num"><input name="target" type="number" min="0" step="1" value="${data.target || ''}"></td>
+      <td class="num"><input name="zone_consume" type="number" min="0" step="1" value="${data.zone_consume || ''}"></td>
+      <td class="num calc">${money(c.netNew)}</td>
+      <td class="num calc">${money(c.newC)}</td>
+      <td class="num calc">${money(c.renewC)}</td>
+      <td class="num calc">${c.sess ? money(c.sess) : '—'}</td>
+      <td class="num calc">${c.zoneC ? money(c.zoneC) : '—'}</td>
+      <td class="num calc">${money(c.commTotal)}</td>
+      <td class="num calc">${money(c.payable)}</td>
+      <td class="no-print"><button type="button" class="btn" data-del="${idx}" style="min-height:28px;padding:2px 8px">×</button></td>
+    </tr>`;
+  }
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  }
+
+  function readRow(tr) {
+    const g = n => tr.querySelector(`[name="${n}"]`);
+    return {
+      campus: g('campus').value.trim(),
+      name: g('name').value.trim(),
+      role: g('role').value,
+      level: g('level').value,
+      base: g('base').value,
+      new_sign: g('new_sign').value,
+      renew: g('renew').value,
+      refund: g('refund').value,
+      full: g('full').value,
+      half: g('half').value,
+      consume: g('consume').value,
+      target: g('target').value,
+      zone_consume: g('zone_consume').value,
+    };
+  }
+
+  let rows = [];
+
+  function render() {
+    const filter = campusFilter.value;
+    const visible = rows.map((r, i) => ({ r, i })).filter(x => !filter || x.r.campus === filter);
+    tbody.innerHTML = visible.map(({ r, i }) => rowHtml(r, i)).join('');
+    const sums = { newC: 0, renewC: 0, sess: 0, zoneC: 0, comm: 0, pay: 0 };
+    visible.forEach(({ r }) => {
+      const c = calcRow(r);
+      sums.newC += c.newC; sums.renewC += c.renewC; sums.sess += c.sess;
+      sums.zoneC += c.zoneC; sums.comm += c.commTotal; sums.pay += c.payable;
+    });
+    document.getElementById('sumRow').innerHTML = `
+      <td colspan="14">合计（${visible.length} 人）</td>
+      <td class="num">${money(sums.newC)}</td>
+      <td class="num">${money(sums.renewC)}</td>
+      <td class="num">${money(sums.sess)}</td>
+      <td class="num">${money(sums.zoneC)}</td>
+      <td class="num">${money(sums.comm)}</td>
+      <td class="num">${money(sums.pay)}</td>
+      <td></td>`;
+    bindEvents();
+    saveLocal();
+  }
+
+  function bindEvents() {
+    tbody.querySelectorAll('input,select').forEach(el => {
+      el.oninput = el.onchange = () => {
+        tbody.querySelectorAll('tr').forEach(tr => {
+          const idx = +tr.dataset.idx;
+          rows[idx] = readRow(tr);
+        });
+        render();
+      };
+    });
+    tbody.querySelectorAll('[data-del]').forEach(btn => {
+      btn.onclick = () => {
+        rows.splice(+btn.dataset.del, 1);
+        render();
+      };
+    });
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem('jr_commission_sheet', JSON.stringify({
+        month: document.getElementById('month').value,
+        rows,
+      }));
+    } catch (e) {}
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem('jr_commission_sheet');
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      if (o.month) document.getElementById('month').value = o.month;
+      if (Array.isArray(o.rows) && o.rows.length) rows = o.rows;
+    } catch (e) {}
+  }
+
+  function inferRole(position, role) {
+    const p = (position || '').trim();
+    const r = (role || '').trim().toLowerCase();
+    if (r === 'principal' || p.includes('校长')) return 'principal';
+    if (p.includes('主管') || p.includes('教学主管')) return 'supervisor';
+    if (r === 'consult' || p.includes('顾问') || p.includes('教务')) return 'consult';
+    return 'coach';
+  }
+
+  async function loadRoster() {
+    try {
+      const r = await fetch('https://jrsport.cn/api/roster');
+      roster = await r.json();
+      const campuses = Object.keys(roster).sort();
+      campusFilter.innerHTML = '<option value="">全部校区</option>' +
+        campuses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('campusList').innerHTML =
+        campuses.map(c => `<option value="${esc(c)}">`).join('');
+      const filter = campusFilter.value;
+      rows = [];
+      campuses.forEach(campus => {
+        if (filter && campus !== filter) return;
+        (roster[campus] || []).forEach(p => {
+          if (p.need_report === false) return;
+          const role = inferRole(p.position, p.role);
+          if (role === 'principal') return;
+          rows.push({
+            campus, name: p.name, role, level: '',
+            base: '', new_sign: '', renew: '', refund: '',
+            full: '', half: '', consume: '', target: '', zone_consume: '',
+          });
+        });
+      });
+      render();
+    } catch (e) {
+      alert('花名册加载失败，请检查网络');
+    }
+  }
+
+  document.getElementById('loadRoster').onclick = loadRoster;
+  document.getElementById('addRow').onclick = () => {
+    rows.push({
+      campus: campusFilter.value || '', name: '', role: 'coach', level: '初级',
+      base: '', new_sign: '', renew: '', refund: '',
+      full: '', half: '', consume: '', target: '', zone_consume: '',
+    });
+    render();
+  };
+  document.getElementById('recalc').onclick = render;
+  campusFilter.onchange = render;
+  document.getElementById('month').onchange = saveLocal;
+
+  document.getElementById('exportCsv').onclick = () => {
+    const header = ['校区','姓名','岗位','职级','底薪','新签','续费','退费扣减','全价节','半价节','月消课额','消课目标','片区消课','净新签','新签提成','续费提成','课时费','片区消课提成','提佣合计','预估应发'];
+    const lines = [header.join(',')];
+    rows.forEach(r => {
+      const c = calcRow(r);
+      const roleLabel = (ROLE_OPTS.find(x => x[0] === r.role) || ['', ''])[1];
+      lines.push([
+        r.campus, r.name, roleLabel, r.level, r.base, r.new_sign, r.renew, r.refund,
+        r.full, r.half, r.consume, r.target, r.zone_consume,
+        c.netNew, c.newC, c.renewC, c.sess, c.zoneC, c.commTotal, c.payable,
+      ].join(','));
+    });
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `校区人员提佣_${document.getElementById('month').value || 'month'}.csv`;
+    a.click();
+  };
+
+  loadLocal();
+  if (!rows.length) {
+    rows.push({
+      campus: '', name: '', role: 'coach', level: '初级',
+      base: '', new_sign: '', renew: '', refund: '',
+      full: '', half: '', consume: '', target: '', zone_consume: '',
+    });
+  }
+  fetch('https://jrsport.cn/api/roster').then(r => r.json()).then(d => {
+    roster = d;
+    const campuses = Object.keys(d).sort();
+    campusFilter.innerHTML = '<option value="">全部校区</option>' +
+      campuses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    const dl = document.createElement('datalist');
+    dl.id = 'campusList';
+    dl.innerHTML = campuses.map(c => `<option value="${esc(c)}">`).join('');
+    document.body.appendChild(dl);
+  }).catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>
