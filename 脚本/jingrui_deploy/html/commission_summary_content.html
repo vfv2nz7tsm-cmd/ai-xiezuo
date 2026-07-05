@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提佣提报汇总</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --brand: #1e2a3b; --success: #1f7a57; --danger: #b9332f;
+  --ink: #0f1622; --muted: #5a6678; --line: #e4e8ee; --bg: #f7f8fa; --surface: #fff;
+  --radius: 12px; --mono: "SF Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5;
+  padding: 16px clamp(10px, 2vw, 24px) 40px;
+}
+h1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.btn {
+  display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); font-size: 13px; cursor: pointer; min-height: 34px;
+}
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+input[type="month"] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; min-height: 34px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+.stat { padding: 8px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--line); }
+.stat strong { font-size: 18px; display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: middle; }
+th { background: #f8fafc; font-weight: 500; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+.pill.ok { background: #ecfdf5; color: var(--success); }
+.pill.no { background: #fef2f2; color: var(--danger); }
+.err { color: var(--danger); font-size: 13px; padding: 10px 12px; background: #fef2f2; border-radius: 8px; margin-bottom: 12px; display: none; }
+.err.show { display: block; }
+h2 { font-size: 14px; font-weight: 600; margin: 18px 0 8px; }
+.campus-block { margin-bottom: 20px; }
+.campus-head { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--brand); }
+</style>
+</head>
+<body>
+<h1>提佣提报汇总</h1>
+<p class="sub">8 校校长月度提佣提报状态 · 汇总查看 · 导出 Excel（需总部权限）</p>
+
+<div class="toolbar">
+  <label>月份 <input type="month" id="month"></label>
+  <button class="btn btn-primary" type="button" id="loadBtn">刷新汇总</button>
+  <button class="btn" type="button" id="exportBtn">导出 Excel</button>
+</div>
+
+<div id="errBox" class="err"></div>
+<div class="card" id="statusCard" style="display:none">
+  <div class="stats" id="stats"></div>
+</div>
+
+<h2>各校区提交状态</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>校区</th><th>应报校长</th><th>状态</th><th>提交人</th><th>提交时间</th></tr></thead>
+    <tbody id="statusBody"></tbody>
+  </table>
+</div>
+
+<div id="detailRoot"></div>
+
+<script>
+(function () {
+  let statusData = null;
+  let aggregateData = null;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const money = v => Math.round(Number(v) || 0).toLocaleString('zh-CN');
+  const monthVal = () => ($('month').value || '').slice(0, 7);
+
+  function showErr(msg) {
+    const el = $('errBox');
+    if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  async function loadStatus() {
+    const month = monthVal();
+    const r = await fetch('/api/commission-report/campus-status?month=' + encodeURIComponent(month), { credentials: 'include' });
+    return r.json();
+  }
+
+  async function loadAggregate() {
+    const month = monthVal();
+    const r = await fetch('/api/commission-report/aggregate?month=' + encodeURIComponent(month), { credentials: 'include' });
+    return r.json();
+  }
+
+  function renderStatus(d) {
+    statusData = d;
+    if (!d.success) { showErr(d.error || '状态加载失败'); return; }
+    showErr('');
+    $('statusCard').style.display = '';
+    $('stats').innerHTML = [
+      ['应报校区', d.total],
+      ['已提交', d.submitted],
+      ['未提交', d.missing],
+    ].map(([l, v]) => `<div class="stat">${l}<strong>${v}</strong></div>`).join('');
+    $('statusBody').innerHTML = (d.items || []).map(it => `<tr>
+      <td>${esc(it.campus)}</td>
+      <td>${esc(it.expected_principal)}</td>
+      <td><span class="pill ${it.submitted ? 'ok' : 'no'}">${it.submitted ? '已提交' : '未提交'}</span></td>
+      <td>${esc(it.principal_name || '—')}</td>
+      <td>${esc(it.submitted_at || '—')}</td>
+    </tr>`).join('');
+  }
+
+  function renderDetails(d) {
+    aggregateData = d;
+    const root = $('detailRoot');
+    if (!d.success) {
+      root.innerHTML = `<p class="sub">${esc(d.error || '明细需总部权限，请先在总控台企微登录。')}</p>`;
+      return;
+    }
+    if (!d.reports || !d.reports.length) {
+      root.innerHTML = '<p class="sub">本月暂无已提交明细。</p>';
+      return;
+    }
+    root.innerHTML = d.reports.map(rep => {
+      const staffRows = rep.staff_rows || [];
+      const pr = rep.principal_row || {};
+      const staffHtml = staffRows.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>姓名</th><th>岗位</th><th class="num">新签</th><th class="num">续费</th><th class="num">底薪</th><th class="num">退费扣</th></tr></thead>
+        <tbody>${staffRows.map(r => `<tr>
+          <td>${esc(r.name)}</td><td>${esc(r.role)}</td>
+          <td class="num">${money(r.new_sign)}</td><td class="num">${money(r.renew)}</td>
+          <td class="num">${money(r.base)}</td><td class="num">${money(r.refund)}</td>
+        </tr>`).join('')}</tbody></table></div>` : '<p class="sub">无员工明细</p>';
+      const totals = rep.totals || {};
+      return `<div class="campus-block">
+        <div class="campus-head">${esc(rep.campus)} · ${esc(rep.principal_name)} · ${esc(rep.submitted_at || '')}</div>
+        ${staffHtml}
+        <p class="sub">校长：${esc(pr.name || '')} · 校区实收 ${money(pr.campus_rev)} · 个人实收 ${money(pr.personal_rev)} · 团队提成 ${money(totals.team_commission)} · 员工应发合计 ${money(totals.staff_payable)}</p>
+      </div>`;
+    }).join('');
+  }
+
+  function exportXlsx() {
+    if (typeof XLSX === 'undefined') { alert('Excel 库未加载'); return; }
+    if (!aggregateData || !aggregateData.success || !aggregateData.reports?.length) {
+      alert('请先刷新并成功加载汇总明细'); return;
+    }
+    const wb = XLSX.utils.book_new();
+    const statusAoA = [['校区','应报校长','状态','提交人','提交时间']];
+    (statusData?.items || []).forEach(it => {
+      statusAoA.push([it.campus, it.expected_principal, it.submitted ? '已提交' : '未提交', it.principal_name || '', it.submitted_at || '']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(statusAoA), '提交状态');
+
+    aggregateData.reports.forEach(rep => {
+      const sheetName = (rep.campus || '校区').slice(0, 20);
+      const rows = [['姓名','岗位','职级','底薪','新签','续费','退费','预估应发']];
+      (rep.staff_rows || []).forEach(r => {
+        rows.push([r.name, r.role, r.level, r.base, r.new_sign, r.renew, r.refund, '']);
+      });
+      const pr = rep.principal_row || {};
+      rows.push([]);
+      rows.push(['校长团队', pr.name, '', '', pr.campus_rev, '', pr.campus_refund, (rep.totals || {}).team_commission || '']);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheetName);
+    });
+    XLSX.writeFile(wb, `提佣提报汇总_${monthVal()}.xlsx`);
+  }
+
+  async function loadAll() {
+    showErr('');
+    try {
+      const st = await loadStatus();
+      renderStatus(st);
+      const ag = await loadAggregate();
+      renderDetails(ag);
+      if (!ag.success && ag.error) showErr('状态已加载；明细：' + ag.error);
+    } catch (e) {
+      showErr('加载失败：' + (e.message || e));
+    }
+  }
+
+  $('loadBtn').onclick = loadAll;
+  $('exportBtn').onclick = exportXlsx;
+  $('month').onchange = loadAll;
+
+  const d = new Date();
+  d.setMonth(d.getMonth() - 1);
+  $('month').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  loadAll();
+})();
+</script>
+</body>
+</html>
