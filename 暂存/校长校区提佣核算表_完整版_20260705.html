@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校长 · 校区提佣核算表（完整版）</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --brand: #1e2a3b; --brand-2: #2f4866; --success: #1f7a57; --danger: #b9332f;
+  --ink: #0f1622; --muted: #5a6678; --line: #e4e8ee; --bg: #f7f8fa; --surface: #fff;
+  --radius: 12px; --mono: "SF Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5;
+  padding: 16px clamp(10px, 2vw, 28px) 48px;
+}
+h1 { font-size: 22px; font-weight: 600; }
+h2.sec { font-size: 16px; font-weight: 600; margin: 28px 0 10px; padding-left: 10px; border-left: 4px solid var(--brand); }
+.sub { color: var(--muted); font-size: 13px; margin-top: 6px; max-width: 960px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 14px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); font-size: 13px; font-weight: 500; cursor: pointer; min-height: 36px;
+}
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.btn-accent { background: #c47b1f; color: #fff; border-color: #c47b1f; }
+select, input[type="month"] {
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.card h3 { font-size: 14px; margin-bottom: 6px; }
+.rules { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+.rules strong { color: var(--ink); }
+.rules code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.staff { min-width: 1400px; }
+table.principal { min-width: 1200px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: middle; }
+th { background: #f8fafc; font-weight: 500; color: var(--muted); font-size: 11px; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td input, td select {
+  width: 100%; min-width: 56px; padding: 4px 6px; border: 1px solid #d8dee9;
+  border-radius: 6px; font-size: 12px; font-family: var(--mono); text-align: right;
+}
+td input.txt { text-align: left; font-family: inherit; }
+.calc { background: #f0fdf4; color: #14532d; font-weight: 600; }
+.calc-zero { background: #fef2f2; color: #991b1b; }
+.calc-warn { background: #fff7ed; color: #9a3412; font-size: 11px; }
+.sum-row td { font-weight: 600; background: #f8fafc; border-top: 2px solid var(--line); }
+.hint, footer { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.faq { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 14px 16px; margin-top: 24px; }
+.faq h3 { font-size: 14px; color: #1e40af; margin-bottom: 8px; }
+.faq p { font-size: 13px; color: #1e3a5f; line-height: 1.65; margin-bottom: 8px; }
+@media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
+</style>
+</head>
+<body>
+<h1>校长 · 校区提佣核算表（完整版）</h1>
+<p class="sub">合并 <strong>员工个人提佣/课时费</strong> + <strong>校长团队提成</strong>。绿色为公式结果。计提基数已修正：<strong>L = 校区净实收 − 校长个人净业绩</strong>。月底以系统「薪酬结算」为准。</p>
+
+<div class="toolbar no-print">
+  <label>核算月份 <input type="month" id="month" value="2026-06"></label>
+  <select id="campusFilter"><option value="">全部校区</option></select>
+  <button class="btn btn-primary" type="button" id="loadRoster">从花名册加载</button>
+  <button class="btn" type="button" id="addStaff">+ 员工行</button>
+  <button class="btn" type="button" id="addPrincipal">+ 校长行</button>
+  <button class="btn" type="button" id="recalc">重新计算</button>
+  <button class="btn btn-accent" type="button" id="exportXlsx">一键导出 Excel</button>
+  <button class="btn" type="button" id="exportCsv">导出 CSV</button>
+  <button class="btn" type="button" onclick="window.print()">打印</button>
+</div>
+
+<div class="grid-2 no-print">
+  <div class="card">
+    <h3>员工 · 个人营收阶梯（全额跳档）</h3>
+    <div class="rules">新签净额：4% / 6% / 8% / 10%（0～2～4～9万+）<br>续费：4% / 5% / 6%（0～1～2万+）</div>
+  </div>
+  <div class="card">
+    <h3>教练课时费</h3>
+    <div class="rules">D：初70/中80/高90/实习35 · ≥8人全价/&lt;8半价<br>实发 = 基数 × (50%+50%×消课系数E)</div>
+  </div>
+  <div class="card">
+    <h3>校长 · 团队提成（已修正基数）</h3>
+    <div class="rules">
+      校区完成率 G = (实收−退费)÷目标 ≥ <strong>60%</strong><br>
+      个人保底任务 H = 目标×20%；达成率 K = (个人实收−退费)÷H ≥ <strong>80%</strong><br>
+      <strong>计提基数 L = (校区实收−校区退费) − (校长个人实收−个人退费)</strong><br>
+      团队提成 = L × 4% × min(K, 100%)（双门槛同时满足才发）
+    </div>
+  </div>
+  <div class="card">
+    <h3>教学主管</h3>
+    <div class="rules">片区消课 × 2% + 个人阶梯提佣</div>
+  </div>
+</div>
+
+<h2 class="sec">一、员工提佣明细（顾问 / 教练 / 教学主管）</h2>
+<div class="table-wrap">
+  <table class="staff">
+    <thead>
+      <tr>
+        <th>校区</th><th>姓名</th><th>岗位</th><th>职级</th>
+        <th class="num">底薪</th><th class="num">新签</th><th class="num">续费</th><th class="num">退费扣</th>
+        <th class="num">全价节</th><th class="num">半价节</th><th class="num">消课额</th><th class="num">消课目标</th><th class="num">片区消课</th>
+        <th class="num calc">净新签</th><th class="num calc">新签提成</th><th class="num calc">续费提成</th>
+        <th class="num calc">课时费</th><th class="num calc">片区提成</th><th class="num calc">提佣合</th><th class="num calc">预估应发</th><th></th>
+      </tr>
+    </thead>
+    <tbody id="staffBody"></tbody>
+    <tfoot><tr class="sum-row" id="staffSum"></tr></tfoot>
+  </table>
+</div>
+
+<h2 class="sec">二、校长团队提成</h2>
+<div class="table-wrap">
+  <table class="principal">
+    <thead>
+      <tr>
+        <th>校区</th><th>校长</th>
+        <th class="num">月度目标</th><th class="num">校区实收</th><th class="num">校区退费</th>
+        <th class="num calc">校区完成率</th>
+        <th class="num calc">保底任务20%</th>
+        <th class="num">个人实收</th><th class="num">个人退费</th>
+        <th class="num calc">个人达成率</th>
+        <th class="num calc">计提基数L</th>
+        <th class="num calc">提点</th>
+        <th class="num calc">团队提成</th>
+        <th class="num">门槛说明</th><th></th>
+      </tr>
+    </thead>
+    <tbody id="principalBody"></tbody>
+    <tfoot><tr class="sum-row" id="principalSum"></tr></tfoot>
+  </table>
+</div>
+<p class="hint">校长若另有个人新签/续费阶梯提佣，可在上方员工表增加一行岗位选「校长」填写。</p>
+
+<div class="faq no-print">
+  <h3>能否像日报一样，8 个校长填完自动汇总到我这里？</h3>
+  <p><strong>仅发 HTML 文件：不能自动汇总。</strong>数据存在各校长浏览器本地，需手动导出 Excel 发回总部。</p>
+  <p><strong>轻量方案（本周可用）：</strong>把本 HTML 部署到 <code>jrsport.cn</code>，校长企微打开填写 → 点「导出 Excel」→ 企微发给 HR/您。仍是一步人工，但口径统一。</p>
+  <p><strong>完整方案（类似日报提报，中等工作量）：</strong>在日报系统加「月度提佣提报」入口（<code>entry.html</code> 或独立页）+ 后端 <code>POST /api/commission-report/submit</code> 存 SQLite + 总部 <code>summary</code> 汇总页只读查看 8 校。可复用企微登录、花名册、校区隔离；约 1～2 个开发迭代，不算大工程，但需要您批准上生产。</p>
+</div>
+
+<footer>鲸锐体育 · 口径同步日报系统 · 计提基数 L 已扣校长个人业绩 · 2026-07-05</footer>
+
+<script>
+(function () {
+  const NEW_SIGN_TIERS = [
+    { min: 90000, rate: 0.10 }, { min: 40000, rate: 0.08 },
+    { min: 20000, rate: 0.06 }, { min: 0, rate: 0.04 },
+  ];
+  const RENEW_TIERS = [
+    { min: 20000, rate: 0.06 }, { min: 10000, rate: 0.05 }, { min: 0, rate: 0.04 },
+  ];
+  const LEVEL_RATE = { '初级': 70, '中级': 80, '高级': 90, '实习': 35, '': 0 };
+  const ZONE_RATE = 0.02;
+  const TEAM_RATE = 0.04;
+  const CAMPUS_GATE = 0.60;
+  const PERSONAL_GATE = 0.80;
+  const ROLE_OPTS = [['consult','顾问'],['coach','教练'],['supervisor','教学主管'],['principal','校长']];
+  const LEVEL_OPTS = ['','初级','中级','高级','实习'];
+
+  let staffRows = [];
+  let principalRows = [];
+  let roster = {};
+
+  const $ = id => document.getElementById(id);
+  const n = v => { const x = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(x) ? x : 0; };
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const money = v => Math.round(n(v)).toLocaleString('zh-CN');
+  const pct = v => (n(v) * 100).toFixed(1) + '%';
+
+  function tierCommission(amount, tiers) {
+    amount = Math.max(0, n(amount));
+    for (const t of tiers) if (amount >= t.min) return Math.round(amount * t.rate);
+    return 0;
+  }
+  function consumeCoef(actual, target) {
+    if (target <= 0) return 1.0;
+    const rate = actual / target;
+    if (rate >= 1) return 1.2; if (rate >= 0.8) return 1.0; if (rate >= 0.5) return 0.8;
+    return 0.5;
+  }
+  function sessionFee(role, level, full, half, consume, target) {
+    if (role !== 'coach') return 0;
+    const d = LEVEL_RATE[level] || 0;
+    if (d <= 0) return 0;
+    return Math.round((full * d + half * d * 0.5) * (0.5 + 0.5 * consumeCoef(consume, target)));
+  }
+  function calcStaff(r) {
+    const netNew = Math.max(0, n(r.new_sign) - n(r.refund));
+    const newC = tierCommission(netNew, NEW_SIGN_TIERS);
+    const renewC = tierCommission(r.renew, RENEW_TIERS);
+    const sess = sessionFee(r.role, r.level, r.full, r.half, r.consume, r.target);
+    const zoneC = r.role === 'supervisor' ? Math.round(n(r.zone_consume) * ZONE_RATE) : 0;
+    const commTotal = newC + renewC + zoneC;
+    return { netNew, newC, renewC, sess, zoneC, commTotal, payable: n(r.base) + sess + commTotal };
+  }
+
+  /** 校长团队提成 — L 先扣校长个人净业绩 */
+  function calcPrincipal(r) {
+    const target = n(r.target);
+    const campusNet = Math.max(0, n(r.campus_rev) - n(r.campus_refund));
+    const personalNet = Math.max(0, n(r.personal_rev) - n(r.personal_refund));
+    const baseL = Math.max(0, campusNet - personalNet);
+    const campusRate = target > 0 ? campusNet / target : 0;
+    const minTask = target * 0.20;
+    const personalRate = minTask > 0 ? personalNet / minTask : 0;
+    const mult = Math.min(personalRate, 1);
+    const gatesOk = campusRate >= CAMPUS_GATE && personalRate >= PERSONAL_GATE;
+    const teamComm = gatesOk ? Math.round(baseL * TEAM_RATE * mult * 100) / 100 : 0;
+    let gateNote = '';
+    if (!gatesOk) {
+      const parts = [];
+      if (campusRate < CAMPUS_GATE) parts.push('校区完成率<' + (CAMPUS_GATE*100) + '%');
+      if (personalRate < PERSONAL_GATE) parts.push('个人达成<' + (PERSONAL_GATE*100) + '%');
+      gateNote = parts.join('；') || '未达标';
+    } else {
+      gateNote = '双门槛已满足';
+    }
+    return { campusNet, personalNet, baseL, campusRate, minTask, personalRate, mult, gatesOk, teamComm, gateNote };
+  }
+
+  function inferRole(p) {
+    const pos = (p.position || '').trim();
+    const role = (p.role || '').trim().toLowerCase();
+    if (role === 'principal' || pos.includes('校长')) return 'principal';
+    if (pos.includes('主管')) return 'supervisor';
+    if (role === 'consult' || pos.includes('顾问') || pos.includes('教务')) return 'consult';
+    return 'coach';
+  }
+
+  function staffRowHtml(r, idx) {
+    const c = calcStaff(r);
+    const roleOpts = ROLE_OPTS.map(([v,l]) => `<option value="${v}"${r.role===v?' selected':''}>${l}</option>`).join('');
+    const lvlOpts = LEVEL_OPTS.map(l => `<option value="${l}"${r.level===l?' selected':''}>${l||'—'}</option>`).join('');
+    return `<tr data-idx="${idx}" data-kind="staff">
+      <td><input class="txt" name="campus" value="${esc(r.campus)}" list="campusList"></td>
+      <td><input class="txt" name="name" value="${esc(r.name)}"></td>
+      <td><select name="role">${roleOpts}</select></td>
+      <td><select name="level">${lvlOpts}</select></td>
+      <td class="num"><input name="base" type="number" min="0" step="1" value="${r.base||''}"></td>
+      <td class="num"><input name="new_sign" type="number" min="0" step="1" value="${r.new_sign||''}"></td>
+      <td class="num"><input name="renew" type="number" min="0" step="1" value="${r.renew||''}"></td>
+      <td class="num"><input name="refund" type="number" min="0" step="1" value="${r.refund||''}"></td>
+      <td class="num"><input name="full" type="number" min="0" step="1" value="${r.full||''}"></td>
+      <td class="num"><input name="half" type="number" min="0" step="1" value="${r.half||''}"></td>
+      <td class="num"><input name="consume" type="number" min="0" step="1" value="${r.consume||''}"></td>
+      <td class="num"><input name="target" type="number" min="0" step="1" value="${r.target||''}"></td>
+      <td class="num"><input name="zone_consume" type="number" min="0" step="1" value="${r.zone_consume||''}"></td>
+      <td class="num calc">${money(c.netNew)}</td>
+      <td class="num calc">${money(c.newC)}</td>
+      <td class="num calc">${money(c.renewC)}</td>
+      <td class="num calc">${c.sess ? money(c.sess) : '—'}</td>
+      <td class="num calc">${c.zoneC ? money(c.zoneC) : '—'}</td>
+      <td class="num calc">${money(c.commTotal)}</td>
+      <td class="num calc">${money(c.payable)}</td>
+      <td class="no-print"><button type="button" class="btn" data-del-staff="${idx}" style="min-height:28px;padding:2px 8px">×</button></td>
+    </tr>`;
+  }
+
+  function principalRowHtml(r, idx) {
+    const c = calcPrincipal(r);
+    const cls = c.gatesOk ? 'calc' : 'calc-zero';
+    return `<tr data-idx="${idx}" data-kind="principal">
+      <td><input class="txt" name="campus" value="${esc(r.campus)}" list="campusList"></td>
+      <td><input class="txt" name="name" value="${esc(r.name)}"></td>
+      <td class="num"><input name="target" type="number" min="0" step="1" value="${r.target||''}"></td>
+      <td class="num"><input name="campus_rev" type="number" min="0" step="1" value="${r.campus_rev||''}"></td>
+      <td class="num"><input name="campus_refund" type="number" min="0" step="1" value="${r.campus_refund||''}"></td>
+      <td class="num calc">${targetOk(r.target) ? pct(c.campusRate) : '—'}</td>
+      <td class="num calc">${targetOk(r.target) ? money(c.minTask) : '—'}</td>
+      <td class="num"><input name="personal_rev" type="number" min="0" step="1" value="${r.personal_rev||''}"></td>
+      <td class="num"><input name="personal_refund" type="number" min="0" step="1" value="${r.personal_refund||''}"></td>
+      <td class="num calc">${c.minTask > 0 ? pct(c.personalRate) : '—'}</td>
+      <td class="num calc" title="校区净实收 ${money(c.campusNet)} − 个人净 ${money(c.personalNet)}">${money(c.baseL)}</td>
+      <td class="num calc">4%</td>
+      <td class="num ${cls}">${money(c.teamComm)}</td>
+      <td class="${c.gatesOk ? 'calc' : 'calc-warn'}">${esc(c.gateNote)}</td>
+      <td class="no-print"><button type="button" class="btn" data-del-principal="${idx}" style="min-height:28px;padding:2px 8px">×</button></td>
+    </tr>`;
+  }
+  function targetOk(t) { return n(t) > 0; }
+
+  function readStaff(tr) {
+    const g = n => tr.querySelector(`[name="${n}"]`);
+    return { campus: g('campus').value.trim(), name: g('name').value.trim(), role: g('role').value, level: g('level').value,
+      base: g('base').value, new_sign: g('new_sign').value, renew: g('renew').value, refund: g('refund').value,
+      full: g('full').value, half: g('half').value, consume: g('consume').value, target: g('target').value, zone_consume: g('zone_consume').value };
+  }
+  function readPrincipal(tr) {
+    const g = n => tr.querySelector(`[name="${n}"]`);
+    return { campus: g('campus').value.trim(), name: g('name').value.trim(), target: g('target').value,
+      campus_rev: g('campus_rev').value, campus_refund: g('campus_refund').value,
+      personal_rev: g('personal_rev').value, personal_refund: g('personal_refund').value };
+  }
+
+  function syncFromDom() {
+    $('staffBody').querySelectorAll('tr').forEach(tr => { staffRows[+tr.dataset.idx] = readStaff(tr); });
+    $('principalBody').querySelectorAll('tr').forEach(tr => { principalRows[+tr.dataset.idx] = readPrincipal(tr); });
+  }
+
+  function render() {
+    const filter = $('campusFilter').value;
+    const staffVis = staffRows.map((r,i)=>({r,i})).filter(x => !filter || x.r.campus === filter);
+    const prinVis = principalRows.map((r,i)=>({r,i})).filter(x => !filter || x.r.campus === filter);
+
+    $('staffBody').innerHTML = staffVis.map(({r,i}) => staffRowHtml(r,i)).join('');
+    $('principalBody').innerHTML = prinVis.map(({r,i}) => principalRowHtml(r,i)).join('');
+
+    const ss = { newC:0, renewC:0, sess:0, zoneC:0, comm:0, pay:0 };
+    staffVis.forEach(({r}) => { const c = calcStaff(r); ss.newC+=c.newC; ss.renewC+=c.renewC; ss.sess+=c.sess; ss.zoneC+=c.zoneC; ss.comm+=c.commTotal; ss.pay+=c.payable; });
+    $('staffSum').innerHTML = `<td colspan="13">员工合计 ${staffVis.length} 人</td>
+      <td class="num">${money(ss.newC)}</td><td class="num">${money(ss.renewC)}</td><td class="num">${money(ss.sess)}</td>
+      <td class="num">${money(ss.zoneC)}</td><td class="num">${money(ss.comm)}</td><td class="num">${money(ss.pay)}</td><td></td>`;
+
+    let teamSum = 0;
+    prinVis.forEach(({r}) => { teamSum += calcPrincipal(r).teamComm; });
+    $('principalSum').innerHTML = `<td colspan="12">校长合计 ${prinVis.length} 人</td>
+      <td class="num">${money(teamSum)}</td><td></td><td></td>`;
+
+    bindEvents();
+    saveLocal();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('#staffBody input, #staffBody select').forEach(el => {
+      el.oninput = el.onchange = () => { syncFromDom(); render(); };
+    });
+    document.querySelectorAll('#principalBody input').forEach(el => {
+      el.oninput = el.onchange = () => { syncFromDom(); render(); };
+    });
+    document.querySelectorAll('[data-del-staff]').forEach(btn => {
+      btn.onclick = () => { staffRows.splice(+btn.dataset.delStaff, 1); render(); };
+    });
+    document.querySelectorAll('[data-del-principal]').forEach(btn => {
+      btn.onclick = () => { principalRows.splice(+btn.dataset.delPrincipal, 1); render(); };
+    });
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem('jr_commission_full_v1', JSON.stringify({
+        month: $('month').value, staffRows, principalRows,
+      }));
+    } catch (e) {}
+  }
+  function loadLocal() {
+    try {
+      const o = JSON.parse(localStorage.getItem('jr_commission_full_v1') || 'null');
+      if (!o) return;
+      if (o.month) $('month').value = o.month;
+      if (o.staffRows?.length) staffRows = o.staffRows;
+      if (o.principalRows?.length) principalRows = o.principalRows;
+    } catch (e) {}
+  }
+
+  async function loadRoster() {
+    try {
+      roster = await (await fetch('https://jrsport.cn/api/roster')).json();
+      const campuses = Object.keys(roster).sort();
+      $('campusFilter').innerHTML = '<option value="">全部校区</option>' + campuses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      $('campusList').innerHTML = campuses.map(c => `<option value="${esc(c)}">`).join('');
+      const filter = $('campusFilter').value;
+      staffRows = []; principalRows = [];
+      campuses.forEach(campus => {
+        if (filter && campus !== filter) return;
+        (roster[campus] || []).forEach(p => {
+          if (p.need_report === false) return;
+          const role = inferRole(p);
+          if (role === 'principal') {
+            principalRows.push({ campus, name: p.name, target:'', campus_rev:'', campus_refund:'', personal_rev:'', personal_refund:'' });
+          } else {
+            staffRows.push({ campus, name: p.name, role, level:'', base:'', new_sign:'', renew:'', refund:'', full:'', half:'', consume:'', target:'', zone_consume:'' });
+          }
+        });
+      });
+      render();
+    } catch (e) { alert('花名册加载失败'); }
+  }
+
+  function buildExportData() {
+    syncFromDom();
+    const month = $('month').value;
+    const staffHeader = ['校区','姓名','岗位','职级','底薪','新签','续费','退费扣','全价节','半价节','消课额','消课目标','片区消课','净新签','新签提成','续费提成','课时费','片区提成','提佣合计','预估应发'];
+    const staffData = [staffHeader];
+    staffRows.forEach(r => {
+      const c = calcStaff(r);
+      const roleLabel = (ROLE_OPTS.find(x=>x[0]===r.role)||['',''])[1];
+      staffData.push([r.campus,r.name,roleLabel,r.level,r.base,r.new_sign,r.renew,r.refund,r.full,r.half,r.consume,r.target,r.zone_consume,c.netNew,c.newC,c.renewC,c.sess,c.zoneC,c.commTotal,c.payable]);
+    });
+    const prinHeader = ['校区','校长','月度目标','校区实收','校区退费','校区完成率','保底任务20%','个人实收','个人退费','个人达成率','计提基数L','提点','团队提成','门槛说明'];
+    const prinData = [prinHeader];
+    principalRows.forEach(r => {
+      const c = calcPrincipal(r);
+      prinData.push([r.campus,r.name,r.target,r.campus_rev,r.campus_refund,
+        c.campusRate, c.minTask, r.personal_rev, r.personal_refund,
+        c.personalRate, c.baseL, '4%', c.teamComm, c.gateNote]);
+    });
+    const rules = [
+      ['口径说明'],
+      ['核算月份', month],
+      [''],
+      ['员工新签阶梯','0-2万4%','2-4万6%','4-9万8%','9万+10%','全额跳档'],
+      ['员工续费阶梯','0-1万4%','1-2万5%','2万+6%'],
+      ['教练课时费','初70/中80/高90/实习35','≥8人全价/<8半价','×消课系数'],
+      ['校长团队提成','G≥60%且K≥80%','L=(校区净实收-校长个人净业绩)','团队提成=L×4%×min(K,100%)'],
+      ['HR旧表差异','计提基数需先扣校长个人部分','本表已修正'],
+    ];
+    return { month, staffData, prinData, rules };
+  }
+
+  function exportXlsx() {
+    if (typeof XLSX === 'undefined') { alert('Excel 库加载失败，请刷新页面或改用 CSV'); return; }
+    const d = buildExportData();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d.staffData), '员工提佣明细');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d.prinData), '校长团队提成');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d.rules), '口径说明');
+    XLSX.writeFile(wb, `校区提佣核算_${d.month}_${$('campusFilter').value || '全部'}.xlsx`);
+  }
+
+  function exportCsv() {
+    const d = buildExportData();
+    const lines = ['=== 员工提佣明细 ===', ...d.staffData.map(r => r.join(',')), '', '=== 校长团队提成 ===', ...d.prinData.map(r => r.join(','))];
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `校区提佣核算_${d.month}.csv`;
+    a.click();
+  }
+
+  $('loadRoster').onclick = loadRoster;
+  $('addStaff').onclick = () => { staffRows.push({ campus: $('campusFilter').value||'', name:'', role:'coach', level:'初级', base:'', new_sign:'', renew:'', refund:'', full:'', half:'', consume:'', target:'', zone_consume:'' }); render(); };
+  $('addPrincipal').onclick = () => { principalRows.push({ campus: $('campusFilter').value||'', name:'', target:'', campus_rev:'', campus_refund:'', personal_rev:'', personal_refund:'' }); render(); };
+  $('recalc').onclick = render;
+  $('campusFilter').onchange = render;
+  $('month').onchange = saveLocal;
+  $('exportXlsx').onclick = exportXlsx;
+  $('exportCsv').onclick = exportCsv;
+
+  loadLocal();
+  if (!staffRows.length && !principalRows.length) {
+    principalRows.push({ campus:'', name:'', target:'', campus_rev:'', campus_refund:'', personal_rev:'', personal_refund:'' });
+  }
+  fetch('https://jrsport.cn/api/roster').then(r => r.json()).then(d => {
+    roster = d;
+    const campuses = Object.keys(d).sort();
+    $('campusFilter').innerHTML = '<option value="">全部校区</option>' + campuses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    const dl = document.createElement('datalist'); dl.id = 'campusList';
+    dl.innerHTML = campuses.map(c => `<option value="${esc(c)}">`).join('');
+    document.body.appendChild(dl);
+  }).catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>
