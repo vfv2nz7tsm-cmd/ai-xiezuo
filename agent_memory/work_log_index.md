@@ -1,6 +1,6 @@
 # work_log 索引（自动生成）
 
-生成时间：2026-07-07 14:42:11
+生成时间：2026-07-07 14:51:07
 
 > 由 `bash 脚本/sync_agent_context.sh` 生成。详文仍在各 tool 自己的 work_log。
 
@@ -22,4 +22,4 @@
 | `agent_memory/SYNC.md` | 0 | ≤7 | OK |
 | `agent_memory/context.md` | 0 | ≤14 | OK |
 | `02-AI上下文包/cursor-business-context.md` | 0 | ≤14 | OK |
-| git 未提交项 | 173 | ≤50 | **需整理 commit** |
+| git 未提交项 | 3 | ≤50 | OK |

@@ -1,10 +1,10 @@
 # Claude Code 项目记忆 · AI工作台
 
-更新时间：2026-06-27
+更新时间：2026-07-07
 
 ## 先说结论
 
-桌面 AI 工作台是 Cursor / Claude / Codex 的**唯一 AI 真源**；业务定稿在 `~/Desktop/鲸锐工作台/`。项目记忆桶：`~/.claude/projects/-Users-sardguo-Desktop-AI---/memory/MEMORY.md`
+桌面 AI 工作台是 Cursor / Claude / Codex 的**唯一 AI 真源**；业务定稿在 `~/Desktop/鲸锐工作台/`。**开任务先读** `agent_memory/SYNC.md`；生产审计链 `agent_memory/production_deployments.md`。项目记忆桶：`~/.claude/projects/-Users-sardguo-Desktop-AI---/memory/MEMORY.md`
 
 ## 用户与业务
 
@@ -46,7 +46,8 @@
 | 端口 | `8898` |
 | 域名 | `https://jrsport.cn` |
 | 源码 | `/opt/jingrui-daily-v2/` |
-| service | `daily-report.service` |
+| **现役 Web** | **`daily-report-container.service`**（Podman `jingrui-daily-prod`） |
+| 重启 | `systemctl restart daily-report-container`（勿 `restart daily-report`） |
 | 数据库 | `jingrui.db` 配置/目标/考勤；`data/reports.sqlite3` 或 `data/reports.db` 日报数据 |
 | 鉴权 | **`jr_session` Cookie** + 企微 session；URL `?token=` 已拒（2026-06-23） |
 
@@ -71,14 +72,14 @@
 1. 写 `routes/<feature>.py`
 2. 用 `@register_route("GET", "/api/x")` 或对应方法装饰
 3. 在 `routes/__init__.py` 加 `from . import <feature>`
-4. 重启 `daily-report.service`
+4. 重启 `daily-report-container`
 
 历史坑：`register_route` 必须来自独立 `route_table.py`，不要让 `__main__` 和 `app` 两套路由表分裂。
 
 ### 生产操作纪律
 
 - 只读检查可直接做：
-  - `systemctl status daily-report --no-pager -l`
+  - `systemctl status daily-report-container --no-pager -l`
   - `curl -sS http://127.0.0.1:8898/health`
   - `find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort`
 - 写生产、重启服务、部署、回滚必须先得到用户明确批准。

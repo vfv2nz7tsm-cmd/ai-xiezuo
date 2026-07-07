@@ -19,3 +19,8 @@ tmp/
 
 # 含真实薪酬明细的导出（勿提交）
 暂存/salary_*_重算后_*.csv
+
+# 一次性扫描/ mock 测试目录
+暂存/sensitive_scan_test/
+暂存/sensitive_scan_test2/
+暂存/video-workbench-mock/
