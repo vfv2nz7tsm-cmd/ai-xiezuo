@@ -20,15 +20,15 @@ Backup 共享盘中的高价值鲸锐资料已精选复制回 Lexar2T，并按�
 ## 来源文件 / 输入
 
 - 源盘：`/Volumes/Backup`
-- 复制计划：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/lists/copy_plan.tsv`
-- 执行日志：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/logs/rsync_all.log`
-- 校验清单：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/lists/copy_verify.tsv`
+- 复制计划：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545/lists/copy_plan.tsv`
+- 执行日志：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545/logs/rsync_all.log`
+- 校验清单：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545/lists/copy_verify.tsv`
 
 ## 成品路径
 
-- HTML 报告：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.html`
-- Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.md`
-- 工作区：`/Volumes/Lexar2T/AI协作/暂存/backup_to_lexar_20260606_1545`
+- HTML 报告：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.html`
+- Markdown 报告：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545/reports/Backup回拷Lexar精选报告_20260606.md`
+- 工作区：`/Users/sardguo/Desktop/AI工作台/暂存/backup_to_lexar_20260606_1545`
 
 ## 回拷目标
 
@@ -72,4 +72,4 @@ Backup 共享盘中的高价值鲸锐资料已精选复制回 Lexar2T，并按�
 
 ## 2026-06-06 目录治理后路径更新
 
-本笔记中的回拷目标已随 [[鲸锐体育/文档/鲸锐体育目录治理|鲸锐体育目录治理]] 更新为新二级目录结构。目录迁移执行记录见：`/Volumes/Lexar2T/AI协作/暂存/jingrui_folder_governance_20260606_1700/lists/directory_move_executed.tsv`。
+本笔记中的回拷目标已随 [[鲸锐体育/文档/鲸锐体育目录治理|鲸锐体育目录治理]] 更新为新二级目录结构。目录迁移执行记录见：`/Users/sardguo/Desktop/AI工作台/暂存/jingrui_folder_governance_20260606_1700/lists/directory_move_executed.tsv`。

@@ -42,7 +42,7 @@ Asia/Shanghai（宁夏主业）
 ### AI 协作约定（2026-06-02）
 
 - **Cursor 为唯一 Agent**：不再分 Codex / Claude Code / WorkBuddy 多轨；统一读 `AGENTS.md`，任务状态写 `agent_memory/`，实质工作写 `记忆备份/claude-memory-2026-05-23/work_log.md`（跨工具共用流水账）
-- **Obsidian 规约长期记忆：** `/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/obsidian_vault_rules.md`（Codex 镜像 `~/.codex/memories/obsidian_vault_rules.md`）— 文件名禁日期后缀、索引表格化、卡片显示规则
+- **Obsidian 规约长期记忆：** `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/obsidian_vault_rules.md`（Codex 镜像 `~/.codex/memories/obsidian_vault_rules.md`）— 文件名禁日期后缀、索引表格化、卡片显示规则
 
 ### 鲸锐常用 Agent Skills（本机 `~/.codex/skills/`，Cursor 已符号链接）
 
@@ -60,4 +60,4 @@ Asia/Shanghai（宁夏主业）
 | `kdocs` | 金山文档云文档 |
 | `dbs` | 商业诊断工具箱总入口 |
 
-全表浏览器查看：`/Volumes/Lexar2T/AI协作/Codex能力建设/Agent技能总索引_20260602.html`
+全表浏览器查看：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/Agent技能总索引_20260602.html`

@@ -5,18 +5,22 @@ date: 2026-06-10
 
 ## 一句话结论
 
-Cursor 已落地可运行的本地「AI 视频生成工作台」V0.1：文字输入经 pipeline 生成脚本分镜与 HyperFrames 工程，并输出 preview/final MP4 与 report.html。
+V0.1 有两层：**正式工程**在 `Codex能力建设/视频工作流/video-workbench/`；**2026-07-01 mock 骨架**在 `暂存/video-workbench-mock/`（不接真实 API，验证 pipeline UI）。
 
 ## 来源
 
 - 任务包：`~/Desktop/AI工作台/Codex能力建设/视频工作流/视频生成工作台_Cursor实现任务包_20260610.md`
-- 工程目录：`~/Desktop/AI工作台/Codex能力建设/视频工作流/video-workbench/`
+- 正式工程：`~/Desktop/AI工作台/Codex能力建设/视频工作流/video-workbench/`
+- **Mock 骨架（2026-07-01）：** `~/Desktop/AI工作台/暂存/video-workbench-mock/`
 
 ## 成品路径
 
-- 应用：`~/Desktop/AI工作台/Codex能力建设/视频工作流/video-workbench/`
-- 任务输出示例：`~/Desktop/AI工作台/暂存/归档/20260610_视频工作流//jobs/20260610_004/`
-- 启动：`npm run dev` → http://localhost:5173/
+| 版本 | 路径 | 启动 |
+|------|------|------|
+| 正式 V0.1 | `Codex能力建设/视频工作流/video-workbench/` | `npm run dev` → :5173 |
+| Mock 骨架 | `暂存/video-workbench-mock/` | `npm install && npm run dev` → **http://127.0.0.1:5174** |
+
+Mock 产出：`jobs/<jobId>/input.json`、`script.md`、`storyboard.json`、`report.html`（阶段 simulated，无真实 MP4）。
 
 ## 关键口径
 

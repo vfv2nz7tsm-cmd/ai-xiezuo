@@ -19,13 +19,13 @@ DATA1 旧电脑导出的鲸锐素材已在 Lexar2T 上建立“可用入口”�
 ## 来源文件 / 输入
 
 - 原始归档：`/Volumes/Lexar2T/鲸锐体育/文档/历史资料备份/DATA1旧电脑导出精选_20260606_1045`
-- 二次整理工作区：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305`
+- 二次整理工作区：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305`
 
 ## 成品路径
 
 - 素材入口：`/Volumes/Lexar2T/鲸锐体育/营销/历史素材库_DATA1_整理中`
-- HTML 看板：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材整理工作台_20260606.html`
-- Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材整理工作台_20260606.md`
+- HTML 看板：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材整理工作台_20260606.html`
+- Markdown 报告：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材整理工作台_20260606.md`
 
 ## 分类摘要
 
@@ -52,8 +52,8 @@ DATA1 旧电脑导出的鲸锐素材已在 Lexar2T 上建立“可用入口”�
 - 同名同大小候选：3,670 组。
 - 同名候选：4,908 组。
 - 清单路径：
-  - `/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/duplicate_same_name_size_candidates.tsv`
-  - `/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/lists/duplicate_name_review_candidates.tsv`
+  - `/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/lists/duplicate_same_name_size_candidates.tsv`
+  - `/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/lists/duplicate_name_review_candidates.tsv`
 
 ## 后续可复用方式
 
@@ -67,11 +67,11 @@ DATA1 旧电脑导出的鲸锐素材已在 Lexar2T 上建立“可用入口”�
 - 高价值保留索引：14639 个，约 272.07G。
 - 明显垃圾候选：166 个，约 1.62MB；空文件候选：15 个；本次均未删除。
 - 无关旧参考候选：52094 个，约 9.06G，主要作为后续人工确认范围。
-- 二次整理报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材二次整理报告_20260606.html`
+- 二次整理报告：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1素材二次整理报告_20260606.html`
 
 ## 2026-06-06 实际归档目录整理
 
 - 顶层 43 个旧目录已移动进 8 个分类桶。
 - 删除明显垃圾文件 166 个，约 1.62MB；删除空目录 138 个。
 - 素材入口符号链接已按新路径重建，当前无失效链接。
-- 实际整理报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1归档目录实际整理报告_20260606.html`
+- 实际整理报告：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1素材二次整理_20260606_1305/reports/DATA1归档目录实际整理报告_20260606.html`

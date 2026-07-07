@@ -5,7 +5,7 @@
 ## 快速启动
 
 ```sh
-cd /Volumes/Lexar2T/AI协作/Codex能力建设/video-workbench
+cd /Users/sardguo/Desktop/AI工作台/Codex能力建设/video-workbench
 cp .env.example .env
 # 编辑 .env：填入 OPENAI_API_KEY，设置 OUTPUT_ROOT
 npm install
@@ -23,7 +23,7 @@ npm run dev
 
 ## 输出目录
 
-默认：`/Volumes/Lexar2T/AI协作/暂存/视频生成工作台/jobs/<jobId>/`
+默认：`/Users/sardguo/Desktop/AI工作台/暂存/视频生成工作台/jobs/<jobId>/`
 
 每个任务包含：
 

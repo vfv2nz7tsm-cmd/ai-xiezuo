@@ -19,14 +19,14 @@ DATA1 旧电脑导出盘已完成只读盘点和精选迁移：有价值鲸锐�
 ## 来源文件 / 输入
 
 - 源盘：`/Volumes/DATA1`
-- 整理工作区：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045`
+- 整理工作区：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1资料盘整理_20260606_1045`
 - 归档目标：`/Volumes/Lexar2T/鲸锐体育/文档/历史资料备份/DATA1旧电脑导出精选_20260606_1045`
 
 ## 成品路径
 
-- HTML 报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.html`
-- Markdown 报告：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.md`
-- 最终状态：`/Volumes/Lexar2T/AI协作/暂存/DATA1资料盘整理_20260606_1045/lists/final_migration_status.md`
+- HTML 报告：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.html`
+- Markdown 报告：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1资料盘整理_20260606_1045/reports/DATA1资料盘整理报告_20260606.md`
+- 最终状态：`/Users/sardguo/Desktop/AI工作台/暂存/DATA1资料盘整理_20260606_1045/lists/final_migration_status.md`
 
 ## 关键口径
 

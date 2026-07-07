@@ -19,8 +19,8 @@ date: 2026-06-05
 ## 来源文件 / 输入
 
 - 用户想法：每天都挂外置硬盘，但希望经常用的文件放到 512G 本机，保证日常工作和多个 AI 智能体使用。
-- 方案成品：`/Volumes/Lexar2T/AI协作/暂存/本地AI工作台迁移方案_20260605.html`
-- 前置体检：`/Volumes/Lexar2T/AI协作/暂存/AI协作目录整理体检_20260605.html`
+- 方案成品：`/Users/sardguo/Desktop/AI工作台/暂存/本地AI工作台迁移方案_20260605.html`
+- 前置体检：`/Users/sardguo/Desktop/AI工作台/暂存/AI协作目录整理体检_20260605.html`
 
 ## 建议结构
 

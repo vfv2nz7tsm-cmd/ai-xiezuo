@@ -49,25 +49,25 @@
 重新挂载 Lexar2T 后，在本机工作区运行：
 
 ```sh
-/Volumes/Lexar2T/AI协作/脚本/sync_ai_memory_mirror.sh
+/Users/sardguo/Desktop/AI工作台/脚本/sync_ai_memory_mirror.sh
 ```
 
 或兼容旧入口：
 
 ```sh
-/Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh
+/Users/sardguo/Desktop/AI工作台/脚本/sync_lexar_offline_queue.sh
 ```
 
 脚本会：
 
 - 检查 `/Volumes/Lexar2T/AI协作` 是否存在，不存在则停止。
-- 把 `work_logs/` 中的记录追加到 `/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`。
+- 把 `work_logs/` 中的记录追加到 `/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/work_log.md`。
 - **智能合并** `agent_memory` 三件套：若桌面较新则提升到 Lexar，否则 Lexar 覆盖桌面；最终 **字节级一致**。
 - 镜像到桌面 `agent_memory/`、`02-AI上下文包/` 根层和 `_离线快照/`。
-- 把当前记忆备份到 `/Volumes/Lexar2T/AI协作/记忆备份/desktop-ai-workspace-offline-sync/<时间戳>/`。
-- 把规约与上下文快照同步到 `/Volumes/Lexar2T/AI协作/Codex能力建设/桌面AI工作台上下文快照/`。
-- 把 `obsidian_notes/` 同步到 `/Volumes/Lexar2T/AI协作/Obsidian知识库/AI协作/工作日志与提示词/离线同步待整理/`。
-- 把 `deliverables/` 同步到 `/Volumes/Lexar2T/AI协作/暂存/离线同步待归位/<时间戳>/`。
+- 把当前记忆备份到 `/Users/sardguo/Desktop/AI工作台/记忆备份/desktop-ai-workspace-offline-sync/<时间戳>/`。
+- 把规约与上下文快照同步到 `/Users/sardguo/Desktop/AI工作台/Codex能力建设/桌面AI工作台上下文快照/`。
+- 把 `obsidian_notes/` 同步到 `/Users/sardguo/Desktop/AI工作台/Obsidian知识库/AI协作/工作日志与提示词/离线同步待整理/`。
+- 把 `deliverables/` 同步到 `/Users/sardguo/Desktop/AI工作台/暂存/离线同步待归位/<时间戳>/`。
 - 刷新 Claude Code 桌面项目桶 `MEMORY.md`。
 - 在 `manifests/` 生成本次同步记录。
 
@@ -81,8 +81,8 @@
 
 - `manifests/synced_<时间戳>.txt` 是否生成。
 - Codex work_log 是否追加了离线日志。
-- `/Volumes/Lexar2T/AI协作/记忆备份/desktop-ai-workspace-offline-sync/<时间戳>/` 是否有本机记忆备份。
-- `/Volumes/Lexar2T/AI协作/Codex能力建设/桌面AI工作台上下文快照/` 是否有最新上下文快照。
+- `/Users/sardguo/Desktop/AI工作台/记忆备份/desktop-ai-workspace-offline-sync/<时间戳>/` 是否有本机记忆备份。
+- `/Users/sardguo/Desktop/AI工作台/Codex能力建设/桌面AI工作台上下文快照/` 是否有最新上下文快照。
 - Lexar `agent_memory/` 与桌面 `agent_memory/` 三件套 md5 一致。
 
 ## 首批迁移时间

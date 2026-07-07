@@ -19,14 +19,14 @@ date: 2026-06-05
 
 - 用户要求：“这个机制要有”
 - 本机工作区：`/Users/sardguo/Desktop/AI工作台/`
-- 统一规约：`/Volumes/Lexar2T/AI协作/AGENTS.md`
+- 统一规约：`/Users/sardguo/Desktop/AI工作台/AGENTS.md`
 
 ## 成品路径
 
 - 本机离线队列：`/Users/sardguo/Desktop/AI工作台/agent_memory/lexar_offline_queue/`
-- 同步脚本：`/Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh`
-- 同步说明：`/Users/sardguo/Desktop/AI工作台/99-同步说明/README.md`
-- 外置硬盘规约：`/Volumes/Lexar2T/AI协作/AGENTS.md`
+- 同步脚本：`/Users/sardguo/Desktop/AI工作台/脚本/sync_lexar_offline_queue.sh`
+- 同步说明：`/Users/sardguo/Desktop/AI工作台/脚本/jingrui_daily/README.md`
+- 外置硬盘规约：`/Users/sardguo/Desktop/AI工作台/AGENTS.md`
 
 ## 关键口径
 
@@ -39,8 +39,8 @@ date: 2026-06-05
 
 ## 验证方式
 
-- `bash -n /Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh`
-- `/Users/sardguo/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh`
+- `bash -n /Users/sardguo/Desktop/AI工作台/脚本/sync_lexar_offline_queue.sh`
+- `/Users/sardguo/Desktop/AI工作台/脚本/sync_lexar_offline_queue.sh`
 - 已在 Lexar2T 挂载状态下生成同步记录：`/Users/sardguo/Desktop/AI工作台/agent_memory/lexar_offline_queue/manifests/synced_20260605_125846.txt`
 
 ## 后续可复用方式

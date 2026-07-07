@@ -12,9 +12,9 @@
 
 ## 成品路径
 
-- Markdown 清单：`/Users/sardguo/Desktop/AI工作台/AI工作台环境清单.md`
-- HTML 成品：`/Users/sardguo/Desktop/AI工作台/AI工作台环境清单.html`
-- Lexar 归档：`~/Desktop/AI工作台/Codex能力建设/AI工作台环境清单_20260609.html`
+- Markdown 清单：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/索引与Skills/AI工作台环境清单_20260609.md`
+- HTML 成品：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/索引与Skills/AI工作台环境清单_20260609.html`
+- Lexar 归档：`~/Desktop/AI工作台/Codex能力建设/索引与Skills/AI工作台环境清单_20260609.html`
 - Python 环境：`/Users/sardguo/Desktop/AI工作台/.venv`
 - Cursor CLI 包装入口：`/Users/sardguo/Desktop/AI工作台/bin/cursor`
 - Cursor 全局命令：`/Users/sardguo/.npm-global/bin/cursor`

@@ -13,17 +13,17 @@ Lexar `agent_memory` 三件套与桌面 `AI工作台` 已建立字节级镜像�
 
 | 角色 | 路径 |
 |------|------|
-| 真源 | `/Volumes/Lexar2T/AI协作/agent_memory/` |
-| 桌面镜像 | `/Users/sardguo/Desktop/AI工作台/agent_memory/` |
+| 当前真源 | `/Users/sardguo/Desktop/AI工作台/agent_memory/` |
+| Lexar 可选镜像 | `/Users/sardguo/Desktop/AI工作台/agent_memory/`（挂盘时） |
 | Agent 入口快照 | `/Users/sardguo/Desktop/AI工作台/02-AI上下文包/agent_memory_*.md` |
 
 ## 同步命令
 
 ```sh
-/Volumes/Lexar2T/AI协作/脚本/sync_ai_memory_mirror.sh
+/Users/sardguo/Desktop/AI工作台/脚本/sync_ai_memory_mirror.sh
 ```
 
-兼容旧入口：`~/Desktop/AI工作台/scripts/sync_lexar_offline_queue.sh`
+兼容旧入口：`~/Desktop/AI工作台/脚本/sync_lexar_offline_queue.sh`
 
 ## 行为
 

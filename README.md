@@ -2,7 +2,7 @@
 
 桌面 `/Users/sardguo/Desktop/AI工作台/` 是当前唯一指定 AI 共用工作区。Codex / Claude Code / Cursor 等 AI 客户端协作时统一读这里。
 
-> 2026-06-16 起，用户换新电脑，本机 1T 硬盘容量足够；外置硬盘 `/Volumes/Lexar2T/AI协作/` 已合并进本目录，只作为历史来源或可选备份，不再是真源。
+> 2026-06-16 起，用户换新电脑，本机 1T 硬盘容量足够；外置硬盘 `/Users/sardguo/Desktop/AI工作台/` 已合并进本目录，只作为历史来源或可选备份，不再是真源。
 
 ## 入口
 
@@ -47,4 +47,4 @@
 ## 历史
 
 - 2026-05-23 — 大整理：废弃 `vs code/` 和 `workbuddy/` 两个 AI 私有顶层目录，业务搬到 `鲸锐体育/`，AI 资产合并到本目录
-- 2026-06-16 — 换新电脑后，将 `/Volumes/Lexar2T/AI协作/` 合并到 `/Users/sardguo/Desktop/AI工作台/`；桌面 AI 工作台成为唯一指定目录
+- 2026-06-16 — 换新电脑后，将 `/Users/sardguo/Desktop/AI工作台/` 合并到 `/Users/sardguo/Desktop/AI工作台/`；桌面 AI 工作台成为唯一指定目录

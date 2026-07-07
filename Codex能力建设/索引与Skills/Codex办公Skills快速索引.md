@@ -48,4 +48,4 @@ date: 2026-06-05
 
 - 新安装 skills 需要重启 Codex 后才会完整进入当前会话的技能列表。
 - skills 是任务指令与能力路由，不等于所有系统依赖都已安装。遇到 LibreOffice、ffmpeg、浏览器、Python 包等运行依赖缺失时，应优先安装/定位已有环境，而不是绕过。
-- 对 Lexar2T/鲸锐体育交付物，仍须遵守 `/Volumes/Lexar2T/AI协作/AGENTS.md` 的路径、work_log 和 Obsidian 同步规则。
+- 对 Lexar2T/鲸锐体育交付物，仍须遵守 `/Users/sardguo/Desktop/AI工作台/AGENTS.md` 的路径、work_log 和 Obsidian 同步规则。

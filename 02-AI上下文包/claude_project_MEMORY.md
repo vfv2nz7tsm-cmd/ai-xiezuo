@@ -118,7 +118,7 @@
 - **提佣**：全区同一 `commission_rules` 跳档。
 - **教学主管**：2026-06 起不计教练课时费。
 - **生产代码**：`tools/lesson_sessions.py`、`routes/salary.py`；备份 `*.bak.unified_level_rates_*`。
-- **OB**：`/Volumes/Lexar2T/AI协作/Obsidian知识库/鲸锐体育/薪酬绩效/教练职级单价全区统一.md`
+- **OB**：`/Users/sardguo/Desktop/AI工作台/Obsidian知识库/鲸锐体育/薪酬绩效/教练职级单价全区统一.md`
 
 ## 小麦 API 记忆
 
@@ -150,16 +150,16 @@
 
 挂盘后运行（Lexar 与桌面 `agent_memory` 三件套保持字节级一致）：
 
-`/Volumes/Lexar2T/AI协作/脚本/sync_ai_memory_mirror.sh`
+`/Users/sardguo/Desktop/AI工作台/脚本/sync_ai_memory_mirror.sh`
 
 ## 工作日志
 
 每次完成实质工作都要写 work_log。Lexar2T 挂载时写：
 
-`/Volumes/Lexar2T/AI协作/记忆备份/codex-memory-2026-05-23/work_log.md`
+`/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/work_log.md`
 
 或 Claude 对应：
 
-`/Volumes/Lexar2T/AI协作/记忆备份/claude-memory-2026-05-23/work_log.md`
+`/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/work_log.md`
 
 Lexar2T 未挂载时，先写入离线队列 `work_logs/`。
