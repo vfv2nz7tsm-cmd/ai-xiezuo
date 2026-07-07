@@ -588,3 +588,30 @@ ssh root@81.70.174.77 'systemctl restart daily-report.service'
 - 成品：~/Desktop/鲸锐工作台/数据/2026-06薪酬计算明细真源_明源佣金申请附件_20260706.xlsx（已 open）
 - 验证方式：双重自检全过——45 人应发自洽（底薪+绩效+课时费+提成−扣款=应发）；逐节合计×(50%+50%×系数) 与汇总 session_fee 全员吻合（容差 0.5 元）。
 - 备注：⑤缺报补齐后需重算并重新导出替换本附件。
+
+## 2026-07-07 · Codex 变慢排查与修复（Claude Code）
+
+- **做了什么**：排查 Codex 全任务变慢。根因不是规约，日志（`~/.codex/logs_2.sqlite`）证实 7/3 起走中转站 api.yuanshancrm.asia 的流式请求反复 "stream disconnected" 重试（最多 5 次/请求，今天 13 次断流，全部命中 gpt-5.4-mini 轻量 turn），每次断流叠加指数退避等待。修复两项：① `~/.codex/config.toml` 的 `disable_response_storage` false→true（7/2 提速时改成 false 属误判，中转站不支持服务端存储）；② 移除 `skills/frontend-slides/plugins/` 下 20 字节坏 SKILL.md 嵌套目录（每次 session_init 报 ERROR）。
+- **改了哪些文件**：`~/.codex/config.toml`（1 行）；`~/.codex/skills/frontend-slides/plugins/` → 移入 `~/.codex/skills_archived_20260702/frontend-slides-nested-plugins_broken_20260707/`
+- **验证方式**：curl 测中转站裸延迟正常（TLS 握手 0.1-0.5s、首字节 <0.7s，排除本地网络问题）；顶层 frontend-slides SKILL.md frontmatter 完好；待用户重启 Codex 后跑一个小问答实测。
+- **可回滚锚点**：`~/.codex/config.toml.bak.stream_fix_20260707_153913`；坏目录 mv 回原位即可
+
+## 2026-07-07 · 对抗式代码审查 + Cursor 修复审计复核
+
+**做了什么**：对鲸锐日报生产代码做对抗式审查（4 维度：钱正确性/运行时稳定/安全鉴权/数据管道，安全维度被本机安全分类器拦截未完成）；3 子代理并行深读 → 主控回源码逐条复核，剔除 3 条夸大/误报，坐实 7 条。产出分级 HTML 报告。随后对 Cursor 已上生产的 2 条高危修复做审计复核并填 verified_by。
+
+**改了哪些文件/路径**（本地，无生产写）：
+- `暂存/鲸锐日报系统_对抗式代码审查_20260707.html`（审查报告成品）
+- `暂存/prod_code_review_20260707/`（生产代码只读副本，141M，审查后可删）
+- `agent_memory/production_deployments.md`（第22行填 verified_by=Claude + 审核说明）
+
+**审计结论**（复核 Cursor 部署，非我执行）：
+- prefill 校长自签双计：`continue` 在 300-303 位、缩进正确、与退费侧 else 对齐 → 高危双计消除
+- quality_resolve：6 处 connect 改 with，异常路径 rollback+释放写锁，原缺陷已修
+- 提示（非阻断）：`with sqlite3.connect` 只 commit/rollback 不 close，短命 handler 靠 GC 回收可接受，严格优于旧代码
+
+**验证方式**：只读 SSH — health 200；py_compile 双文件通过；2 个 .bak 回滚锚点真实存在；生产 sed 确认 continue 在位、6 处 with 到位。全程未碰生产写。
+
+**可回滚锚点**：Cursor 部署的 `*.bak.prefill_continue_20260707_174644` / `*.bak.conn_ctx_20260707_174644`（生产侧）
+
+**未闭合**：安全鉴权维度未审（分类器拦截）；报告中 4 条中低危（续费退费分摊/limit脏入参/日报脚本日志/import静默）Cursor 未动，待老板决定是否续修。

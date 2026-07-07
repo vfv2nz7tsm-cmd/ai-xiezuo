@@ -394,3 +394,45 @@
 - **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/routes/salary.py`；DB 清理总部薪酬行。
 - **验证方式**：`_list_active_staff` 无总部；2026-06 汇总 45 人（原 50 去 4 总部 + 1 重复口径）；`py_compile` + container restart。
 - **可回滚锚点**：`salary.py.bak.exclude_platform_*`。
+
+## 2026-07-07 · 鲸锐与国菁合作终止协议草案（本地）
+
+- **做了什么**：核对扫描版《鲸锐&国菁篮球培训业务合作协议》关键条款，起草《终止协议》草案；明确原协议自 2026-06-30 24:00 终止，甲方仅承担经确认的截至 2026-06-30 的乙方人员费用，2026-07-01 后费用及用工/争议责任由乙方自行承担。
+- **改了哪些文件 / 路径**：`/Users/sardguo/Desktop/鲸锐工作台/文档/02_方案制度与手册/国菁合作终止协议_20260707/` 下生成 `.md`、`.html`、`.docx`、`.pdf` 四份草案。
+- **验证方式**：原扫描 PDF 渲染逐页核对主体、期限、费用、违约、管辖条款；`rg`/`textutil` 校验终止日期、费用边界、结算确认单等关键条款；DOCX 渲染为 5 页 PNG/PDF 并抽看首页、附件页；已 `open` HTML。
+- **可回滚锚点**：本地草案文件可直接删除或按 `.md` 源稿重新生成；无生产改动。
+
+## 2026-07-07 · 日报系统对抗式审查（只读）
+
+- **做了什么**：按只读方式审查生产日报系统：核对现役 `daily-report-container.service`、Podman、health/deep、SQLite quick_check、systemd timers、关键 API 匿名访问、生产代码快照中的鉴权/写库/旧服务名模式；输出 P0/P1/P2 稳修清单。
+- **改了哪些文件 / 路径**：新增本地报告 `暂存/日报系统对抗式审查_20260707.html`；更新 `agent_memory/progress.md`、`agent_memory/bugs.md`、本 work_log。未改生产代码。
+- **验证方式**：生产 `/health` healthy；`/health/deep` success；`PRAGMA quick_check=ok`；`tools/smoke_readonly.sh` 9 项 PASS；匿名抽查确认 `/api/campus/weekly-review` 与 `/api/report-status/missing` 可访问；未执行提交类写入 exploit。
+- **可回滚锚点**：本地报告和 agent_memory/work_log 本次记录可按 git diff 回退；生产无写操作、无需回滚。
+
+## 2026-07-07 · P0/P1 权限边界修复补审（只读）
+
+- **做了什么**：对 Cursor 已上线的 `/api/submit`、提佣入口、匿名经营 API、`monthly_archive.sh`、`smoke_test.sh` 修复做 Codex 只读复审，并在 `agent_memory/production_deployments.md` 末行填写 `verified_by=Codex`。
+- **改了哪些文件 / 路径**：本地更新 `agent_memory/production_deployments.md`、`agent_memory/progress.md`、`agent_memory/bugs.md`、本 work_log。未改生产代码。
+- **验证方式**：生产 `daily-report-container` active；`/health` 200；8 个 `.bak.auth_fix_20260707_173525` 备份锚点存在；`py_compile` 通过；`tools/smoke_readonly.sh` 9 PASS；匿名 `/api/submit`、`/api/campus/weekly-review`、`/api/report-status/missing`、`/api/commission-report/aggregate`、真校长名匿名提佣提交均 401；本机 Bearer 调 weekly/missing/aggregate 均 200；`smoke_test.sh` 默认 exit 2 拒绝执行；`monthly_archive.sh` 已无 query token。
+- **可回滚锚点**：生产回滚锚点为 `*.bak.auth_fix_20260707_173525`；本地审计记录可按 git diff 回退。未代做真实企微登录填报，残余 `session.unbound` 手选身份逻辑需后续确认。
+
+## 2026-07-07 · 日报系统 P0/P1 权限边界修复（生产）
+
+- **做了什么**：按对抗式审查清单修复生产权限：`/api/submit` 须企微 session 或本机 Bearer；提佣 `_hq_allowed` 不再把任意 session 当总部；校长提佣/预填绑定 session；`weekly-review`/`report-status/missing` 改 `requires_token=True`；`monthly_archive.sh` 去掉 query token；`smoke_test.sh` 默认拒绝执行。
+- **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/` 下 `app.py`、`routes/wecom_auth.py`、`routes/commission_report.py`、`routes/commission_prefill.py`、`routes/campus_weekly.py`、`routes/report_status.py`、`tools/monthly_archive.sh`、`tools/smoke_test.sh`；本地快照 `暂存/prod_code_review_20260707/` 同步改；`agent_memory/production_deployments.md` 追加审计行。
+- **验证方式**：`systemctl restart daily-report-container` 后 `/health` 200；`tools/smoke_readonly.sh` 9 项 PASS；匿名 POST `/api/submit` → 401；匿名 `weekly-review`/`missing`/`aggregate` → 401；真校长名匿名提佣 → 401；本机 Bearer `weekly-review` → 200。
+- **可回滚锚点**：生产 `*.bak.auth_fix_20260707_173525` + `systemctl restart daily-report-container`。
+
+## 2026-07-07 · unbound 企微 session 禁止提交（生产）
+
+- **做了什么**：按口径选项 1 收紧：`assert_staff_self()` 对 `session.unbound` 及空姓名 session 返回 403；`entry.html` 未绑定文案更新并隐藏手动选身份按钮。
+- **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/routes/wecom_auth.py`、`html/entry.html`；本地快照同步；`agent_memory/bugs.md`、`progress.md`、`production_deployments.md`。
+- **验证方式**：`py_compile` 通过；`smoke_readonly.sh` 9 PASS；`/health` 200。
+- **可回滚锚点**：`*.bak.unbound_20260707_174333` + `systemctl restart daily-report-container`。
+
+## 2026-07-07 · 提佣预填双计修复 + quality_resolve 连接泄漏（生产）
+
+- **做了什么**：Claude 对抗式审查高危项：`commission_prefill` 校长自签单 `personal_rev` 后补 `continue`，与退费侧对齐；`quality_resolve` 全部 SQLite 连接改 `with sqlite3.connect` 上下文。
+- **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/routes/commission_prefill.py`、`routes/quality_resolve.py`；本地快照同步；`production_deployments.md`。
+- **验证方式**：`py_compile` 通过；`smoke_readonly` 9 PASS；生产 `rg` 确认 `continue` 在位。
+- **可回滚锚点**：`*.bak.prefill_continue_20260707_174644`、`*.bak.conn_ctx_20260707_174644`。

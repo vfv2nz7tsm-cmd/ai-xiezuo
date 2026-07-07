@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲸锐日报系统 · 对抗式代码审查 · 2026-07-07</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#1a1d24; --card2:#20242d; --ink:#e8eaed; --sub:#9aa0aa;
+    --line:#2a2f3a; --hi:#e34d4d; --mid:#e0a44d; --lo:#5b8fd6; --ok:#4dbd8a;
+    --accent:#6ea8ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
+    line-height:1.6;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px}
+  .meta{color:var(--sub);font-size:13px}
+  .lead{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 24px;margin:28px 0}
+  .lead b{color:var(--accent)}
+  h2{font-size:19px;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:16px 0;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .card.hi::before{background:var(--hi)}
+  .card.mid::before{background:var(--mid)}
+  .card.lo::before{background:var(--lo)}
+  .card .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;letter-spacing:.3px}
+  .tag.hi{background:rgba(227,77,77,.16);color:#ff8a8a}
+  .tag.mid{background:rgba(224,164,77,.16);color:#f0c078}
+  .tag.lo{background:rgba(91,143,214,.16);color:#8fb8ec}
+  .tag.dim{background:rgba(154,160,170,.12);color:var(--sub)}
+  .card h3{margin:0;font-size:16px;flex:1;min-width:60%}
+  .loc{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12.5px;
+    color:var(--accent);background:var(--card2);padding:2px 8px;border-radius:5px;
+    display:inline-block;margin-bottom:10px}
+  .row{margin:8px 0}
+  .row .k{color:var(--sub);font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+  code{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12.5px;
+    background:var(--card2);padding:1px 6px;border-radius:4px;color:#d5c8a0}
+  .fix{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .fix .k{color:var(--ok)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center}
+  .stat .n{font-size:28px;font-weight:700}
+  .stat .l{font-size:12px;color:var(--sub);margin-top:2px}
+  .n.hi{color:#ff8a8a}.n.mid{color:#f0c078}.n.lo{color:#8fb8ec}
+  .caveat{background:rgba(224,164,77,.08);border:1px solid rgba(224,164,77,.3);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#e6cfa0}
+  .method{background:var(--card2);border-radius:10px;padding:16px 20px;font-size:13.5px;color:var(--sub)}
+  .method b{color:var(--ink)}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--sub);font-size:12.5px}
+  ul{margin:6px 0;padding-left:20px}
+  li{margin:3px 0}
+  @media(max-width:640px){.grid{grid-template-columns:1fr 1fr}.card h3{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>鲸锐日报系统 · 对抗式代码审查</h1>
+  <div class="meta">2026-07-07 · Claude Code（审计角色，对生产只读）· 生产代码只读副本 <code>暂存/prod_code_review_20260707/</code></div>
+</header>
+
+<div class="lead">
+  <b>一句话结论：</b>没有正在宕机的问题——生产 health 200、smoke PASS。但查到 <b>7 处会"悄悄算错钱"或"悄悄失败"</b>的稳定性缺陷，全部已回源码逐行坐实。最该先修的是 <b>提佣预填把校长自签单在员工侧多算一份提成</b>（会多发钱）和 <b>quality_resolve 写接口异常路径连接泄漏</b>（并发下加剧锁竞争）。这些都是"不崩但错"型，最难靠日常监控发现，正是"更稳定修复"的靶心。
+</div>
+
+<div class="grid">
+  <div class="stat"><div class="n hi">1</div><div class="l">高危（会多发钱）</div></div>
+  <div class="stat"><div class="n mid">5</div><div class="l">中危（条件触发/潜伏）</div></div>
+  <div class="stat"><div class="n lo">1</div><div class="l">低危（静默降级）</div></div>
+  <div class="stat"><div class="n" style="color:var(--sub)">1</div><div class="l">维度未覆盖（安全被拦）</div></div>
+</div>
+
+<h2>🔴 高危 · 建议本周修</h2>
+
+<div class="card hi">
+  <div class="top">
+    <span class="tag hi">高 · 会多发钱</span>
+    <span class="tag dim">提佣</span>
+    <h3>校长个人签单，在员工侧被凭空多算一份提成基数</h3>
+  </div>
+  <div class="loc">routes/commission_prefill.py:300-306（对照退费侧 326-330 写法）</div>
+  <div class="row"><span class="k">缺陷</span>
+    校长在建 <code>staff_skeleton</code> 时被 <code>continue</code> 排除（170-181），只进 <code>principal_row</code>。但遍历签单时，<code>owner == principal_name</code> 分支先 <code>personal_rev += amt</code>（301）后<b>没有 continue</b>，继续落到 <code>ensure_staff_row(owner)</code>（302）——校长不在花名册，于是被<b>自动新建成一行 consult 员工</b>，金额进 <code>new_sign/renew</code>（303-306）。
+  </div>
+  <div class="row"><span class="k">铁证</span>
+    退费侧同一逻辑<b>写对了</b>：<code>if owner==principal: personal_refund+=amt</code> 后用 <code>else</code> 才建员工行（326-330）。签单侧漏了这个 else/continue —— 两侧对比即是证据。
+  </div>
+  <div class="row"><span class="k">触发场景</span>
+    校长本人有个人签单（鲸锐真实场景，校长常兼销售）。如校长 7 月自签 5 万 → 校长行 <code>personal_rev=50000</code>（对），同时凭空多出"校长 consult 员工"行 <code>new_sign=50000</code>，按阶梯费率多算约 3000 元本不存在的员工提成。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    301 行 <code>personal_rev += amt</code> 后加 <code>continue</code>，与退费侧对齐。改动 1 行，风险极低。<b>（生产写归 Cursor 执行，此处只给方案）</b>
+  </div>
+</div>
+
+<h2>🟠 中危 · 排期修</h2>
+
+<div class="card mid">
+  <div class="top">
+    <span class="tag mid">中 · 条件触发算错钱</span>
+    <span class="tag dim">提佣</span>
+    <h3>退费只从新签侧扣，续费提成用毛额 → 退续费单时续费提成虚高</h3>
+  </div>
+  <div class="loc">routes/salary.py:997-999 · refund_amt 单一字段来源 746-748</div>
+  <div class="row"><span class="k">缺陷</span>
+    <code>net_new_sign = max(new_sign_amt - refund_amt, 0)</code>，续费用毛额 <code>renew_amt</code>。而 <code>refund_amt</code>（746-748）是<b>不分新签/续费的单一字段</b>。员工退的若是续费单，退费被记到新签侧、还被 <code>max(...,0)</code> 吃掉，续费提成按未扣毛额算档。
+  </div>
+  <div class="row"><span class="k">触发场景</span>
+    员工当月新签 0、续费 8 万、退续费 3 万 → <code>net_new_sign=max(-30000,0)=0</code>（退费蒸发），续费提成按 8 万算档而非 5 万，多发约 2800 元。
+  </div>
+  <div class="row"><span class="k">诚实边界</span>
+    需"当月新签少、续费退费多"的特定结构才发作；多数月新签额 > 退费额可正常在新签侧扣掉。故为中危而非每月必错。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    在提报字段里区分新签退费/续费退费，或按比例分摊 refund；口径变更需业务确认，不宜静默改。
+  </div>
+</div>
+
+<div class="card mid">
+  <div class="top">
+    <span class="tag mid">中 · 并发稳定性</span>
+    <span class="tag dim">运行时</span>
+    <h3>quality_resolve 写接口异常路径漏 conn.close()，泄漏 SQLite 写连接</h3>
+  </div>
+  <div class="loc">routes/quality_resolve.py:186 / 228 / 296 / 318 / 352 / 465</div>
+  <div class="row"><span class="k">缺陷</span>
+    多处 <code>conn = sqlite3.connect(DB, timeout=10)</code> 到函数末尾才 <code>conn.close()</code>，中间无 try/finally。若 <code>UPDATE</code>（如 303-311）遇 <code>database is locked</code> 或 schema 报错抛异常，<code>close()</code>（313）被跳过。
+  </div>
+  <div class="row"><span class="k">触发场景</span>
+    <code>/api/quality/resolve</code>、<code>/reopen</code>、<code>/resolve-batch</code> 在锁冲突/写错时泄漏连接。ThreadingHTTPServer 并发下，泄漏窗口内多持 WAL 写锁，加剧锁竞争。
+  </div>
+  <div class="row"><span class="k">诚实边界</span>
+    泄漏连接在函数返回后由 CPython 引用计数<b>会被 GC 回收</b>，不会永久持锁雪崩——子代理"自我放大成雪崩"是夸大。实际是异常期间短暂多持锁、清理时机不确定。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    全部改 <code>with sqlite3.connect(...) as conn:</code> 或 <code>try/finally: conn.close()</code>，任何路径都释放。
+  </div>
+</div>
+
+<div class="card mid">
+  <div class="top">
+    <span class="tag mid">中 · 潜伏隐患</span>
+    <span class="tag dim">薪酬</span>
+    <h3>满意度得分表无 tenant_id，多租户下会串租户读错分 → 错发绩效工资</h3>
+  </div>
+  <div class="loc">routes/salary.py:217-218（建表）· 350-357（读）· 2353-2366（写）</div>
+  <div class="row"><span class="k">缺陷</span>
+    <code>salary_satisfaction_scores</code> 唯一键 <code>UNIQUE(month, campus, name)</code>、查询 <code>WHERE month=? AND campus=? AND name=?</code> 都<b>无 tenant_id</b>，而同文件其他查询（如消课目标）都带 tenant。满意度直接进绩效加权（权重 0.10）。
+  </div>
+  <div class="row"><span class="k">诚实边界</span>
+    <b>当前是单租户（tenant id=1），此缺陷现在不发作</b>。属潜伏隐患：一旦多租户部署，两租户同名"银川/李四"会互读满意度分，算错绩效工资。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    建表加 <code>tenant_id</code> 列并进唯一键，读写查询补 <code>tenant_id=?</code>，与本文件其他表对齐。多租户前必修。
+  </div>
+</div>
+
+<div class="card mid">
+  <div class="top">
+    <span class="tag mid">中 · 脏输入断连</span>
+    <span class="tag dim">运行时</span>
+    <h3>/api/quality/issues 的 limit 参数原样 int()，非数字入参打断本请求连接</h3>
+  </div>
+  <div class="loc">app.py:2630-2637（调用无 try）→ 1251 int(limit) · do_GET 2457 无外层兜底</div>
+  <div class="row"><span class="k">缺陷</span>
+    <code>limit</code> 原样传给 <code>list_quality_issues</code>，1251 行 <code>int(limit or 200)</code> 对 <code>"abc"</code> 抛 ValueError。该分支不在 try 内，do_GET（2457）也无环绕 try → 异常冒泡到 BaseHTTPRequestHandler，客户端拿到断连+噪音 traceback。
+  </div>
+  <div class="row"><span class="k">诚实边界</span>
+    ① 在 token 校验（2618）之后，需登录用户才能触发，非匿名可打；② ThreadingHTTPServer 每请求独立线程，只断<b>本请求</b>连接，不打崩进程。故中危非宕机级。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    给 do_GET 补统一外层 try/except 返回结构化 500（可一并覆盖同类未包裹内联路由）；<code>int(limit)</code> 加 try 回落默认值。
+  </div>
+</div>
+
+<div class="card mid">
+  <div class="top">
+    <span class="tag mid">中 · 排障盲区</span>
+    <span class="tag dim">定时任务</span>
+    <h3>日报定时脚本：数据收集失败走 raise 裸抛，结构化错误日志是死路径</h3>
+  </div>
+  <div class="loc">daily_report_automation.py:800（调用无 try）· collect_daily_data 内 221/234/236/238 为 raise</div>
+  <div class="row"><span class="k">缺陷</span>
+    <code>collect_daily_data</code> 失败时是 <code>raise</code> 而非 return <code>{success:False}</code>，第 800 行调用未包 try → 801-805 的 <code>write_log("ERROR...")</code> 永远到不了，是死路径。
+  </div>
+  <div class="row"><span class="k">触发场景</span>
+    日报源不可达/当日无填报 → 裸 traceback、退出码 1。cron 退出码虽正确，但错误<b>不落 log 文件</b>，运维只能翻 stderr 排障。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    <code>collect_daily_data</code> 调用包 try/except，except 里 <code>write_log("ERROR...")</code> 后再 <code>sys.exit(1)</code>，让失败也有结构化落盘。
+  </div>
+</div>
+
+<h2>🔵 低危 · 有空再收</h2>
+
+<div class="card lo">
+  <div class="top">
+    <span class="tag lo">低 · 静默降级</span>
+    <span class="tag dim">定时任务</span>
+    <h3>日报脚本 import 期读配置，异常被 except: pass 全吞 → 推送静默失效</h3>
+  </div>
+  <div class="loc">daily_report_automation.py:57-70</div>
+  <div class="row"><span class="k">缺陷</span>
+    import 期读 webhook 配置整段 <code>try/except: pass</code>。配置被误改成非法 JSON → webhook 静默为空，日报"生成成功但没人收到"，无告警。
+  </div>
+  <div class="fix"><span class="k">更稳定的修法</span>
+    import 期失败至少 <code>print</code>/<code>write_log</code> 一条 warning，不要 <code>pass</code> 全吞。
+  </div>
+</div>
+
+<h2>⚪ 本次未覆盖的维度（诚实交代）</h2>
+<div class="caveat">
+  <b>安全鉴权维度未能完成。</b>原计划四维审查（钱正确性 / 运行时稳定 / 安全鉴权 / 数据管道），其中<b>安全鉴权子代理两次被 Claude Code 安全分类器拦截</b>，无法产出。所以本报告<b>不包含</b>越权访问、鉴权绕过、SQL 注入、PUBLIC_STATIC_PATHS 过宽等安全结论。这块需另开一轮或换方式复核——不要把"本报告没报安全问题"误读为"安全没问题"。
+  <br><br>
+  另：数据管道维度（小麦/企微同步幂等、去重）本轮仅在钱维度顺带扫到，未做专项深挖。
+</div>
+
+<h2>验证方式 · 方法论</h2>
+<div class="method">
+  <b>只读纪律：</b>全程未碰生产，仅对 rsync 拉取的本地只读副本审查（已排除 <code>secure/</code> 凭证、<code>backups/</code>、数据库文件）。生产状态经只读 SSH 核验：health 200、smoke PASS。<br><br>
+  <b>对抗式两阶段：</b>① 三个子代理各盯一维度并行深读 → 产出候选发现；② <b>主控回源码逐条复核</b>，只保留能亲手在代码里指到具体行、且触发链完整的。<br><br>
+  <b>本轮剔除/降级的（防止"看似有理实则夸大"）：</b>
+  <ul>
+    <li>连接泄漏"自我放大成锁雪崩" → 降级：CPython 引用计数会 GC 回收，不永久持锁</li>
+    <li>脏 limit"打崩服务" → 降级：ThreadingHTTPServer 只断本请求，不宕进程</li>
+    <li>提佣双计"高危每月必错" → 保留高危但界定：需校长本人有个人签单</li>
+    <li>课时费双重计算（salary.py 985/1023 覆盖）→ 剔除：两路径同源、当前数值一致，属 code smell 非 money bug</li>
+    <li>_lookup_commission 阶梯边界、吴忠 50/60/70 分叉、_num 对 None 安全等 → 复核确认<b>已做对</b>，未列入</li>
+  </ul>
+</div>
+
+<footer>
+  Claude Code · 三工具分工中的审计角色（AGENTS.md §7.3）· 对生产只读<br>
+  发现修复归 Cursor 执行手，生产写需老板显式批准并走 §2.4 部署纪律（备份 → smoke → 浏览器实测）<br>
+  代码副本：<code>/Users/sardguo/Desktop/AI工作台/暂存/prod_code_review_20260707/</code>（审查后可删）
+</footer>
+</div>
+</body>
+</html>
