@@ -19,3 +19,23 @@ AI 草稿、未定稿交付物、Cursor 冲刺任务的**临时落点**。定稿
 | `归档/20260607_历史体检/` | Lexar 目录体检、环境补齐 |
 | `归档/20260610_视频工作流/` | AI 视频工作流可视化页 |
 | `归档/20260616_直播思维导图/` | 直播货品思维导图 |
+
+## 干完活随手打扫
+
+任务收尾时（或每周一次）在 AI 工作台根目录执行：
+
+```bash
+bash 脚本/cleanup_ai_workbench.sh --node-modules
+```
+
+| 默认可删 | 必须保留 |
+|----------|----------|
+| `__pycache__` / `*.pyc` | 最终 HTML / PDF / CSV 成品 |
+| `.DS_Store` | `归档/`、可复用 `脚本/` |
+| `cursor-worker*.log`（清空） | `package-lock.json` |
+| `暂存/**/node_modules`（`npm install` 可恢复） | Obsidian 摘要与索引 |
+| 重复中间目录（如 `*_fix` 巡检副本） | 业务定稿 → 鲸锐工作台 |
+
+预览将删项：`bash 脚本/cleanup_ai_workbench.sh --dry-run --node-modules`
+
+规约真源：`AGENTS.md` §5.4

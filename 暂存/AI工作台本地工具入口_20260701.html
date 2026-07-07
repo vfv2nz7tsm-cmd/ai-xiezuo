@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 工作台 · 本地工具入口</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #fff;
+    --border: #d8dee6;
+    --text: #1a2332;
+    --muted: #5c6b7a;
+    --accent: #2563eb;
+    --code-bg: #eef2f7;
+    --tag-read: #dcfce7;
+    --tag-read-fg: #166534;
+    --tag-write: #fef3c7;
+    --tag-write-fg: #92400e;
+    --tag-server: #fee2e2;
+    --tag-server-fg: #991b1b;
+    --tag-static: #e0e7ff;
+    --tag-static-fg: #3730a3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  nav.groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 12px 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  nav.groups a {
+    text-decoration: none;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  nav.groups a:hover { border-color: var(--accent); }
+  section.group {
+    margin-bottom: 28px;
+  }
+  section.group h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent);
+  }
+  section.group .desc {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .tool {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .tool summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+  }
+  .tool summary::-webkit-details-marker { display: none; }
+  .tool summary::before {
+    content: "▸";
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform .15s;
+  }
+  .tool[open] summary::before { transform: rotate(90deg); }
+  .tool-name { font-weight: 600; font-size: 15px; }
+  .tool-oneline { color: var(--muted); flex: 1; min-width: 200px; }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .tag-read { background: var(--tag-read); color: var(--tag-read-fg); }
+  .tag-write { background: var(--tag-write); color: var(--tag-write-fg); }
+  .tag-server { background: var(--tag-server); color: var(--tag-server-fg); }
+  .tag-static { background: var(--tag-static); color: var(--tag-static-fg); }
+  .tool-body {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 16px;
+    display: grid;
+    gap: 10px;
+    background: #fafbfc;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .row .lbl {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    padding-top: 2px;
+  }
+  code, pre {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+  }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .links a {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+  .links a:hover { border-color: var(--accent); }
+  .meta-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta-bar strong { color: var(--text); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="padding:0">
+    <h1>AI 工作台 · 本地工具入口</h1>
+    <p>工作区 <code>~/Desktop/AI工作台</code> · 生成 2026-07-01 · 纯导航，不含生产凭证</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="meta-bar">
+    <strong>终端前置：</strong><code>cd ~/Desktop/AI工作台</code>
+    &nbsp;·&nbsp;
+    <strong>脚本总索引：</strong>
+    <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/README.md">脚本/README.md</a>
+    &nbsp;·&nbsp;
+    <strong>验收总控台：</strong>
+    <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/Cursor冲刺成果验收_20260701/report.html">Cursor 冲刺验收 report</a>
+    &nbsp;·&nbsp;
+    <strong>Smoke：</strong><code>bash 暂存/Cursor冲刺成果验收_20260701/run_cursor_tools_smoke.sh</code>
+  </div>
+
+  <nav class="groups">
+    <a href="#daily">日报</a>
+    <a href="#marketing">营销</a>
+    <a href="#xiaomai">小麦</a>
+    <a href="#governance">Obsidian / 工作台治理</a>
+    <a href="#cursor">Cursor / 远程控制</a>
+    <a href="#salary">薪酬补丁</a>
+  </nav>
+
+  <!-- 日报 -->
+  <section class="group" id="daily">
+    <h2>日报</h2>
+    <p class="desc">本地生成催办包；生产数据须单独只读导出，本页脚本不连库。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">课节明细催办包</span>
+        <span class="tool-oneline">缺 lesson_sessions 的教练日报 → HTML 报告 + 分校区 CSV + 企微话术</span>
+        <span class="tag tag-read">只读本地</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/jingrui_daily/build_missing_lesson_sessions_packet.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span><code>暂存/missing_lesson_sessions_input.csv</code>（不存在时自动生成 7 条 sample）</div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/日报课节明细催办包_YYYYMMDD/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/jingrui_daily/build_missing_lesson_sessions_packet.py
+open 暂存/日报课节明细催办包_$(date +%Y%m%d)/report.html</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/jingrui_daily/README.md">README</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/日报课节明细催办包_20260701/report.html">样例 report</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/课节明细导出催办操作清单_管恩惠_20260701.html">导出操作清单</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">缺明细清单 · 生产只读导出</span>
+        <span class="tool-oneline">在生产机 SELECT 导出 CSV，回传本机后喂给催办包脚本</span>
+        <span class="tag tag-server">仅生产机</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/jingrui_daily/export_missing_lesson_sessions_on_server.sh</code></div>
+        <div class="row"><span class="lbl">输入样例</span><code>2026-06</code>（月份 YYYY-MM）+ 输出路径如 <code>/tmp/out.csv</code></div>
+        <div class="row"><span class="lbl">输出</span><code>campus,name,role,report_date,status,missing_reason</code> 的 CSV 文件</div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre># 在生产机执行（须运维授权）
+bash export_missing_lesson_sessions_on_server.sh 2026-06 /tmp/missing_2026-06.csv
+# 回传后覆盖本机输入
+# → 暂存/missing_lesson_sessions_input.csv</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/jingrui_daily/README.md">README</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 营销 -->
+  <section class="group" id="marketing">
+    <h2>营销</h2>
+    <p class="desc">短视频/直播周报录入与汇总；不调平台 API，不自动发帖。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">短视频周报录入</span>
+        <span class="tool-oneline">各校区账号 CSV 校验、校区汇总、质量告警、GEO 选题模板</span>
+        <span class="tag tag-read">只读本地</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/marketing/short_video_weekly_intake.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span><code>暂存/短视频周报录入/input_accounts.csv</code>（4 行 sample）</div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/短视频周报录入/output_YYYYMMDD/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/marketing/short_video_weekly_intake.py
+open 暂存/短视频周报录入/output_$(date +%Y%m%d)/report.html</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/marketing/README.md">README</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/短视频周报录入/output_20260701/report.html">样例 report</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">短视频周报合并</span>
+        <span class="tool-oneline">多校区已整理 CSV → 总汇总 HTML / Excel</span>
+        <span class="tag tag-read">只读源 CSV</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/merge_short_video_weekly_20260628.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span><code>~/Desktop/鲸锐工作台/营销/</code> 下 <code>校区汇总_*.csv</code>、<code>账号明细_*.csv</code></div>
+        <div class="row"><span class="lbl">输出目录</span>鲸锐工作台营销目录或 <code>暂存/</code>（见脚本内常量）</div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/merge_short_video_weekly_20260628.py</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/marketing/README.md">上游 intake README</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 小麦 -->
+  <section class="group" id="xiaomai">
+    <h2>小麦</h2>
+    <p class="desc">课包 Excel/CSV 导入生产前的本地预检；不上传、不调开放平台 API。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">课包导入前预检</span>
+        <span class="tool-oneline">列名/校区/节数逻辑/缺失率检查 → HTML 报告 + 告警 CSV</span>
+        <span class="tag tag-read">只读本地</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/xiaomai_course_package_preflight.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span><code>--generate-sample</code> 或 <code>--input 某校区课包.csv</code></div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/小麦课包预检_YYYYMMDD/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre># 样例演练
+python3 脚本/xiaomai_course_package_preflight.py --generate-sample
+
+# 真实导出
+python3 脚本/xiaomai_course_package_preflight.py \
+  --input ~/Downloads/一中校区_课包.csv \
+  --out 暂存/小麦课包预检_$(date +%Y%m%d)/
+
+open 暂存/小麦课包预检_$(date +%Y%m%d)/preflight_report.html</pre>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">有 error 级告警时 exit code=2，报告仍会生成。</p>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/xiaomai_course_package_preflight.md">说明文档</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/小麦课包预检_20260701/preflight_report.html">样例 report</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Obsidian / 工作台治理 -->
+  <section class="group" id="governance">
+    <h2>Obsidian / 工作台治理</h2>
+    <p class="desc">断链巡检、OB 规约、批量修链、工作区打扫。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">工作台断链巡检</span>
+        <span class="tool-oneline">扫描 md 绝对路径断链、Lexar 旧引用、Wiki 坏链</span>
+        <span class="tag tag-read">只读</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/audit_ai_workbench_links.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无（自动扫 <code>Obsidian知识库/</code>、<code>agent_memory/</code> 等）</div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/AI工作台巡检_YYYYMMDD/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/audit_ai_workbench_links.py
+open 暂存/AI工作台巡检_$(date +%Y%m%d)/report.html</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/audit_ai_workbench_links.md">说明文档</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/AI工作台巡检_20260701/report.html">样例 report</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">Obsidian 知识库巡检</span>
+        <span class="tool-oneline">孤立笔记、frontmatter/文件名规约、成品路径断链</span>
+        <span class="tag tag-read">只读</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/audit_obsidian_vault.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无（仅 <code>Obsidian知识库/**/*.md</code>）</div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/Obsidian巡检_YYYYMMDD/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/audit_obsidian_vault.py
+open 暂存/Obsidian巡检_$(date +%Y%m%d)/report.html</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/脚本/audit_obsidian_vault.md">说明文档</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/Obsidian巡检_20260701/report.html">样例 report</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">断链批量修复</span>
+        <span class="tool-oneline">按内置规则修复活跃文档中的已知断链路径</span>
+        <span class="tag tag-write">会写 md/html</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/apply_workbench_link_fixes.py</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无（内置规则；建议先跑断链巡检）</div>
+        <div class="row"><span class="lbl">输出</span>直接修改工作区内文件；不碰 <code>archive/</code>、<code>记忆备份/</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>python3 脚本/apply_workbench_link_fixes.py
+git diff   # 改前/改后建议 diff</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">工作区打扫</span>
+        <span class="tool-oneline">删 pycache、.DS_Store、重复巡检目录、可选 node_modules</span>
+        <span class="tag tag-write">会删缓存</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/cleanup_ai_workbench.sh</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无</div>
+        <div class="row"><span class="lbl">输出</span>终端摘要（不生成报告文件）</div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>bash 脚本/cleanup_ai_workbench.sh --dry-run    # 预览
+bash 脚本/cleanup_ai_workbench.sh --node-modules # 含 node_modules</pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Cursor / 远程控制 -->
+  <section class="group" id="cursor">
+    <h2>Cursor / 远程控制</h2>
+    <p class="desc">本机 Cursor CLI Worker、健康巡检、CDP 调试入口。不涉及生产日报服务。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">Worker 状态（终端）</span>
+        <span class="tool-oneline">查看 agent / launchd / 进程 / 日志路径</span>
+        <span class="tag tag-read">只读</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/cursor_worker_status.sh</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无</div>
+        <div class="row"><span class="lbl">输出</span>终端 stdout</div>
+        <div class="row"><span class="lbl">运行</span><pre>bash 脚本/cursor_worker_status.sh</pre></div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">Worker 健康报告</span>
+        <span class="tool-oneline">生成 HTML 健康卡片与手机侧修复指引</span>
+        <span class="tag tag-read">只读</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/cursor_worker_health_report.sh</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无</div>
+        <div class="row"><span class="lbl">输出目录</span><code>暂存/cursor_worker_health_YYYYMMDD.html</code></div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>bash 脚本/cursor_worker_health_report.sh
+open 暂存/cursor_worker_health_$(date +%Y%m%d).html</pre>
+        </div>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/cursor_worker_health_20260701.html">样例 report</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">启动 Remote Worker</span>
+        <span class="tool-oneline">前台启动 Cursor CLI Worker（需已完成 agent 登录）</span>
+        <span class="tag tag-write">本机进程</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/start_cursor_remote_worker.sh</code></div>
+        <div class="row"><span class="lbl">输入样例</span>无</div>
+        <div class="row"><span class="lbl">输出</span>终端日志；Worker 监听本机</div>
+        <div class="row"><span class="lbl">运行</span><pre>bash 脚本/start_cursor_remote_worker.sh</pre></div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">Worker 开机自启</span>
+        <span class="tool-oneline">安装 / 卸载 LaunchAgent</span>
+        <span class="tag tag-write">写 LaunchAgents</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span>
+          <code>脚本/install_cursor_worker_launchagent.sh</code><br>
+          <code>脚本/uninstall_cursor_worker_launchagent.sh</code>
+        </div>
+        <div class="row"><span class="lbl">运行</span>
+          <pre>bash 脚本/install_cursor_worker_launchagent.sh
+bash 脚本/uninstall_cursor_worker_launchagent.sh</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">CDP 调试启动</span>
+        <span class="tool-oneline">以 Chrome DevTools Protocol 9222 启动 Cursor（CursorRemote 用）</span>
+        <span class="tag tag-write">本机 GUI</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/launch_cursor_with_cdp.sh</code></div>
+        <div class="row"><span class="lbl">运行</span><pre># 先 Cmd+Q 退出 Cursor
+bash 脚本/launch_cursor_with_cdp.sh</pre></div>
+      </div>
+    </details>
+
+    <details class="tool">
+      <summary>
+        <span class="tool-name">CC Switch 启动器</span>
+        <span class="tool-oneline">带完整 PATH 启动 CC Switch</span>
+        <span class="tag tag-read">本机</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">脚本</span><code>脚本/launch_cc_switch.sh</code></div>
+        <div class="row"><span class="lbl">运行</span><pre>bash 脚本/launch_cc_switch.sh</pre></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 薪酬补丁 -->
+  <section class="group" id="salary">
+    <h2>薪酬补丁</h2>
+    <p class="desc">课时费逐节明细 UI 本地提案包；未部署生产，仅 mock 与接入说明。</p>
+
+    <details class="tool" open>
+      <summary>
+        <span class="tool-name">课时费逐节明细 UI 补丁包</span>
+        <span class="tool-oneline">估算预览横幅、D/E 汇总、缺明细风险条、逐节全价/半价提示（mock）</span>
+        <span class="tag tag-static">静态提案</span>
+      </summary>
+      <div class="tool-body">
+        <div class="row"><span class="lbl">路径</span><code>暂存/salary_lesson_detail_ui_patch_20260701/</code>（非可执行脚本）</div>
+        <div class="row"><span class="lbl">输入样例</span>无；阅读 <code>DESIGN.md</code>、<code>patch_notes.md</code></div>
+        <div class="row"><span class="lbl">输出</span>
+          <code>salary_lesson_detail_mock.html</code> · 接入说明 · 设计文档
+        </div>
+        <div class="row"><span class="lbl">查看</span>
+          <pre>open 暂存/salary_lesson_detail_ui_patch_20260701/salary_lesson_detail_mock.html</pre>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">部署生产 <code>html/salary_content.html</code> 须老板批准 + 备份 + smoke + 浏览器实测。</p>
+        <div class="links">
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/salary_lesson_detail_ui_patch_20260701/salary_lesson_detail_mock.html">Mock 页面</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/salary_lesson_detail_ui_patch_20260701/patch_notes.md">接入说明</a>
+          <a href="file:///Users/sardguo/Desktop/AI工作台/暂存/salary_lesson_detail_ui_patch_20260701/DESIGN.md">设计文档</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+</div>
+
+<footer>
+  AI 工作台本地工具入口 · 2026-07-01 · 路径均相对于 ~/Desktop/AI工作台 · 本页不含密钥与个人隐私字段
+</footer>
+
+</body>
+</html>

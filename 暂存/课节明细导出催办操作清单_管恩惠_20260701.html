@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6月课节明细导出与催办 · 管恩惠操作清单</title>
+<style>
+  :root { --brand:#c2410c; --ok:#0d7a4f; --bg:#f8fafc; --fg:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; font-size:15px; padding:24px 16px 56px; }
+  .wrap { max-width:800px; margin:0 auto; }
+  h1 { font-size:clamp(22px,4vw,26px); margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:14px; }
+  h2 { font-size:16px; margin-bottom:10px; border-left:4px solid var(--brand); padding-left:10px; }
+  .checklist { list-style:none; counter-reset:step; }
+  .checklist li { position:relative; padding:12px 12px 12px 44px; margin:8px 0; background:#f8fafc; border-radius:10px; border:1px solid var(--border); }
+  .checklist li::before { counter-increment:step; content:counter(step); position:absolute; left:12px; top:12px; width:24px; height:24px; border-radius:50%; background:var(--brand); color:#fff; font-size:13px; font-weight:700; display:grid; place-items:center; }
+  .checklist input[type=checkbox] { margin-right:8px; transform:scale(1.15); vertical-align:middle; }
+  pre, .cmd { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; font-size:13px; line-height:1.55; overflow:auto; white-space:pre-wrap; margin:10px 0; }
+  .cmd { font-family:ui-monospace,Menlo,monospace; }
+  .tip { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px 14px; border-radius:10px; font-size:14px; margin:10px 0; }
+  .warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:12px 14px; border-radius:10px; font-size:14px; margin:10px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th,td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+  th { background:#f1f5f9; }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:12px 0; }
+  .kpi div { background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:12px; text-align:center; }
+  .kpi .n { font-size:22px; font-weight:700; color:var(--brand); }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  a { color:var(--brand); }
+  .foot { text-align:center; font-size:13px; color:var(--muted); margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>6 月课节明细导出与催办</h1>
+  <p class="sub">管恩惠操作清单 · 2026-07-01 · 目标：7 月 5 日前催办全员补填，避免工资滞后</p>
+
+  <div class="card">
+    <h2>背景（为什么要做）</h2>
+    <div class="kpi">
+      <div><div class="n">283</div><div class="l">6/27 仍缺课节明细（约）</div></div>
+      <div><div class="n">470</div><div class="l">6 月教练日报总数</div></div>
+      <div><div class="n">7/5</div><div class="l">核对/补填建议截止</div></div>
+    </div>
+    <p>缺 <code>lesson_sessions</code>（课节明细：班级、人数、补课等）→ 该日课节课时费按 <strong>0</strong> 计 → 影响 6 月薪酬复核与发放进度。</p>
+    <p class="tip">本清单只做<strong>只读导出 + 本机生成催办包</strong>，不改生产代码、不重启服务。</p>
+  </div>
+
+  <div class="card">
+    <h2>操作清单（打勾执行）</h2>
+    <ul class="checklist">
+      <li>
+        <label><input type="checkbox"> <strong>确认授权</strong>：已向郭总/运维确认可在生产机执行只读 SQL（不写库）。</label>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>登录生产机</strong>（示例，按实际账号）：</label>
+        <pre>ssh root@81.70.174.77</pre>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>只读导出 6 月缺明细清单</strong>（二选一）：</label>
+        <p style="margin:8px 0 4px;font-size:14px;color:var(--muted)">方式 A · 推荐：用现成脚本（脚本已在本机 AI 工作台，先 scp 上去或复制内容）</p>
+        <pre># 在生产机上
+bash /tmp/export_missing_lesson_sessions_on_server.sh 2026-06 /tmp/missing_lesson_sessions_2026-06.csv</pre>
+        <p style="margin:8px 0 4px;font-size:14px;color:var(--muted)">方式 B · 直接 sqlite3（不依赖脚本文件）</p>
+        <pre>sqlite3 -header -csv /opt/jingrui-daily-v2/data/reports.sqlite3 &lt;&lt;'SQL' &gt; /tmp/missing_lesson_sessions_2026-06.csv
+SELECT campus, name, 'coach' AS role, date AS report_date,
+  'missing_lesson_sessions' AS status,
+  CASE
+    WHEN payload_json IS NULL OR trim(payload_json)='' THEN 'payload_json 为空'
+    WHEN payload_json NOT LIKE '%lesson_sessions%' THEN '无 lesson_sessions 字段'
+    WHEN payload_json LIKE '%"lesson_sessions":[]%' THEN '空数组'
+    ELSE '缺失或无效'
+  END AS missing_reason, '' AS amended_url
+FROM reports
+WHERE type='coach' AND date LIKE '2026-06-%'
+  AND (payload_json IS NULL OR trim(payload_json)=''
+    OR payload_json NOT LIKE '%lesson_sessions%'
+    OR payload_json LIKE '%"lesson_sessions":[]%'
+    OR payload_json LIKE '%"lesson_sessions": null%'
+    OR payload_json LIKE '%"lesson_sessions":null%')
+ORDER BY campus, name, date;
+SQL
+wc -l /tmp/missing_lesson_sessions_2026-06.csv</pre>
+        <p class="warn">预期：约 280+ 行数据（加 1 行表头）。若只有表头或明显偏少，先别发催办，联系郭总核对 SQL/月份。</p>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>下载 CSV 到郭总本机</strong>（在 Mac 终端执行，非生产机）：</label>
+        <pre>scp root@81.70.174.77:/tmp/missing_lesson_sessions_2026-06.csv \
+  ~/Desktop/AI工作台/暂存/missing_lesson_sessions_input.csv</pre>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>核对 CSV 列名</strong>（必须一致）：</label>
+        <table>
+          <thead><tr><th>列名</th><th>必须有</th></tr></thead>
+          <tbody>
+            <tr><td>campus, name, role, report_date, status, missing_reason, amended_url</td><td>是</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>本机生成催办包</strong>：</label>
+        <pre>cd ~/Desktop/AI工作台
+python3 脚本/jingrui_daily/build_missing_lesson_sessions_packet.py</pre>
+        <p style="margin-top:8px;font-size:14px">产出目录：<code>暂存/日报课节明细催办包_YYYYMMDD/</code></p>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>打开总报告过目</strong>：</label>
+        <pre>open ~/Desktop/AI工作台/暂存/日报课节明细催办包_$(date +%Y%m%d)/report.html</pre>
+        <p style="margin-top:6px;font-size:14px">检查：总条数是否合理、校区分布、优先催办名单。</p>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>按校区发企微群</strong>：打开同目录 <code>messages.md</code> 或 report.html 底部话术，复制「按校区群发」区块到各校区教练群。</label>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>优先个人私聊</strong>：对缺明细 ≥2 天的教练，复制「优先个人催办」话术私聊。</label>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>补填入口提醒</strong>（可附在话术末尾）：</label>
+        <ul style="margin:8px 0 0 1.2em;font-size:14px">
+          <li>核对：<a href="https://jrsport.cn/entry.html">jrsport.cn/entry.html</a> → 「6月核对」tab</li>
+          <li>补填：<a href="https://jrsport.cn/coach.html">jrsport.cn/coach.html</a> → 选历史日期 → 补课节明细</li>
+          <li>进度看板（需企微）：<a href="https://jrsport.cn/backfill_progress.html">backfill_progress.html</a></li>
+        </ul>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>7 月 5 日前复跑导出</strong>：对比缺明细条数是否下降；仍高的校区二次催办。</label>
+      </li>
+      <li>
+        <label><input type="checkbox"> <strong>完成后向郭总汇报</strong>：总缺失条数、已催校区、仍卡点名单（无需发薪资明细）。</label>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>教练补填要点（转发时可删减）</h2>
+    <ol style="padding-left:1.3em;font-size:14px">
+      <li>企微打开教练填报页，<strong>日期选 6 月对应历史日</strong>（不是今天）。</li>
+      <li>在「课节明细」区域补：班级名、实到人数、补课人数等。</li>
+      <li>保存后可在 entry「6月核对」点该日确认已显示明细。</li>
+      <li>已审核日报：金额不能自助改，明细仍建议补备注说明；确需改数联系总部。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>常见问题</h2>
+    <table>
+      <tbody>
+        <tr><td><strong>导出 0 行？</strong></td><td>检查月份是否为 2026-06；库路径是否为 <code>data/reports.sqlite3</code>（不是根目录空壳库）。</td></tr>
+        <tr><td><strong>scp 失败？</strong></td><td>确认本机有 SSH 权限；路径用引号包住中文目录。</td></tr>
+        <tr><td><strong>脚本报无输入？</strong></td><td>确认 CSV 已放到 <code>暂存/missing_lesson_sessions_input.csv</code>。</td></tr>
+        <tr><td><strong>教练说改不了？</strong></td><td>让其用企微登录；手选身份可能无法保存修订。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>相关文件路径</h2>
+    <table>
+      <tbody>
+        <tr><td>本清单 HTML</td><td><code>~/Desktop/AI工作台/暂存/课节明细导出催办操作清单_管恩惠_20260701.html</code></td></tr>
+        <tr><td>生产只读导出脚本</td><td><code>~/Desktop/AI工作台/脚本/jingrui_daily/export_missing_lesson_sessions_on_server.sh</code></td></tr>
+        <tr><td>本机催办包生成器</td><td><code>~/Desktop/AI工作台/脚本/jingrui_daily/build_missing_lesson_sessions_packet.py</code></td></tr>
+        <tr><td>6 月补报手册</td><td><code>~/Desktop/鲸锐工作台/技术系统/01_日报系统/6月日报补报操作说明-管恩惠.html</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="foot">鲸锐体育运营 · 本地工具包，不涉及自动写生产</p>
+</div>
+</body>
+</html>

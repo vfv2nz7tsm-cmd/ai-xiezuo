@@ -1,0 +1,5 @@
+﻿row,campus,platform,account,errors,warnings,works,views,lives,notes,evidence_path
+2,一中校区,抖音,示例账号A,,截图证据缺失,12,125000,3,本周全量口径,
+3,十二小校区,抖音,示例账号B,,缺播放量；缺直播数；截图证据缺失,8,,,播放为保守下限，未给直播数,
+4,阅海校区,小红书,示例账号C,,疑似前30天口径；截图证据缺失,5,8200,0,近30天后台截图,
+5,中海环宇,视频号,示例账号D,,证据路径不存在,6,15000,1,,/Users/sardguo/Desktop/AI工作台/暂存/短视频周报录入/sample_evidence_placeholder.png

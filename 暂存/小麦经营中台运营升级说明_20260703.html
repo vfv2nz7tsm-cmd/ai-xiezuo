@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小麦经营中台 · 日常运营升级说明</title>
+<style>
+  :root { --ink:#0f1622; --muted:#5a6678; --line:#e4e8ee; --brand:#1e2a3b; --ok:#1f7a57; --warn:#b27a1f; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; color: var(--ink); background:#f7f8fa; margin:0; padding:24px; line-height:1.6; }
+  .wrap { max-width: 920px; margin: 0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 32px 40px; }
+  h1 { font-size:24px; margin:0 0 8px; }
+  .sub { color:var(--muted); margin-bottom:24px; }
+  h2 { font-size:16px; margin:28px 0 10px; border-left:4px solid var(--brand); padding-left:10px; }
+  ul { margin:8px 0 0 18px; }
+  li { margin:6px 0; }
+  .ok { color:var(--ok); font-weight:600; }
+  .card { background:#f9fafc; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; }
+  code { background:#eef2f7; padding:2px 6px; border-radius:6px; font-size:13px; }
+  a.btn { display:inline-block; margin-top:18px; background:var(--brand); color:#fff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>小麦经营中台 · 日常运营模块已上线</h1>
+  <p class="sub">2026-07-03 · 生产已部署 · 需企微登录后访问</p>
+
+  <p class="ok">四批落地建议已全部写入生产，看板顶部新增 5 个运营区块。</p>
+
+  <h2>新增看板模块</h2>
+  <ul>
+    <li><strong>今日要跟进的</strong> — 退费、新签差异、连续缺勤、续费提醒、沉睡学员</li>
+    <li><strong>经营快报</strong> — 新签/退费/转课/净额 + 顾问成交排行 + 校区新签核对（日报 vs 小麦）</li>
+    <li><strong>出勤与教练</strong> — 实到率、缺勤、近7日教练带课统计</li>
+    <li><strong>潜客与班级健康度</strong> — 潜在学员、近7日新录入、空班/低满班预警</li>
+    <li><strong>续费机会</strong> — 估算剩余≤3节、在读但近4周未上课</li>
+  </ul>
+
+  <h2>新增 API</h2>
+  <div class="card">
+    <code>GET /api/xiaomai/ops?date=YYYY-MM-DD</code> — 统一运营视图<br>
+    <code>GET /api/xiaomai/ops/brief</code> — 快报 + 新签核对<br>
+    <code>GET /api/xiaomai/ops/followups</code> — 跟进清单
+  </div>
+
+  <h2>同步增强</h2>
+  <ul>
+    <li>每次同步额外写入 <code>xiaomai_inst_reports</code> 月报（<code>open.getInstReport</code>）</li>
+    <li>日期选择器默认 <strong>昨天（T-1）</strong>，贴合「昨日快报」习惯</li>
+  </ul>
+
+  <h2>怎么查看</h2>
+  <p>浏览器打开（需已登录 jrsport.cn）：<br>
+  <a href="https://jrsport.cn/xiaomai_dashboard.html">https://jrsport.cn/xiaomai_dashboard.html</a></p>
+
+  <h2>口径提醒</h2>
+  <ul>
+    <li>日级课消/营收/薪酬真值仍以<strong>日报填报</strong>为准；小麦只做核对与辅助</li>
+    <li>续费剩余课时为<strong>估算口径</strong>，不含早期引流赠课</li>
+    <li>新签核对：顾问日报 <code>new_num</code> vs 小麦 <code>SIGN_UP + PAID</code></li>
+  </ul>
+
+  <h2>回滚锚点</h2>
+  <div class="card"><code>html/xiaomai_dashboard_content.html.bak.ops_20260703_113134</code><br>
+  <code>routes/__init__.py.bak.ops_20260703_113134</code><br>
+  <code>tools/xiaomai_sync.py.bak.ops_20260703_113134</code></div>
+
+  <a class="btn" href="https://jrsport.cn/xiaomai_dashboard.html">打开小麦经营中台</a>
+</div>
+</body>
+</html>

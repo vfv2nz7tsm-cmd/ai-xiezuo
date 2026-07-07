@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短视频直播周报录入 · 2026-07-01</title>
+<style>
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f6f7f9; color:#17212b; margin:0; padding:24px 16px 48px; line-height:1.55; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { font-size:26px; margin-bottom:6px; }
+  .meta { color:#657180; font-size:14px; margin-bottom:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:16px 0; }
+  .kpi { background:#fff; border:1px solid #dce2e8; border-radius:10px; padding:14px; }
+  .kpi .l { font-size:12px; color:#657180; }
+  .kpi .v { font-size:24px; font-weight:800; color:#1267c3; }
+  .card { background:#fff; border:1px solid #dce2e8; border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+  h2 { font-size:17px; margin:0 0 10px; border-left:4px solid #1267c3; padding-left:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { border:1px solid #dce2e8; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef2f6; }
+  .warn { background:#fff4df; border:1px solid #ffd899; padding:10px 12px; border-radius:8px; color:#59400f; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>短视频直播周报录入报告</h1>
+  <p class="meta">输入 /Users/sardguo/Desktop/AI工作台/脚本/fixtures/short_video/input_accounts.csv · 生成 2026-07-01</p>
+  
+  <div class="kpis">
+    <div class="kpi"><div class="l">有效账号行</div><div class="v">4</div></div>
+    <div class="kpi"><div class="l">校验错误</div><div class="v">0</div></div>
+    <div class="kpi"><div class="l">质量告警</div><div class="v">4</div></div>
+    <div class="kpi"><div class="l">合计播放</div><div class="v">148,200</div></div>
+    <div class="kpi"><div class="l">合计作品</div><div class="v">31</div></div>
+  </div>
+  <div class="card"><h2>按校区汇总</h2><table><thead><tr><th>campus</th><th>accounts</th><th>platforms</th><th>works</th><th>views</th><th>avg_views</th><th>lives</th><th>live_hours</th><th>accounts_with_warnings</th><th>data_quality</th></tr></thead><tbody><tr><td>一中校区</td><td>1</td><td>抖音</td><td>12</td><td>125000</td><td>10417</td><td>3</td><td>4.5</td><td>1</td><td>需补齐</td></tr><tr><td>中海环宇校区</td><td>1</td><td>视频号</td><td>6</td><td>15000</td><td>2500</td><td>1</td><td>1.5</td><td>1</td><td>需补齐</td></tr><tr><td>十二小校区</td><td>1</td><td>抖音</td><td>8</td><td></td><td>0</td><td></td><td></td><td>1</td><td>需补齐</td></tr><tr><td>阅海校区</td><td>1</td><td>小红书</td><td>5</td><td>8200</td><td>1640</td><td>0</td><td></td><td>1</td><td>需补齐</td></tr></tbody></table></div>
+  <div class="card"><h2>按平台汇总</h2><p class="meta" style="margin-bottom:8px;color:#657180;font-size:13px">直播场次仅统计已填报账号（空值不计 0）</p><table><thead><tr><th>platform</th><th>accounts</th><th>works</th><th>views</th><th>lives</th></tr></thead><tbody><tr><td>小红书</td><td>1</td><td>5</td><td>8200</td><td>0</td></tr><tr><td>抖音</td><td>2</td><td>20</td><td>125000</td><td>3</td></tr><tr><td>视频号</td><td>1</td><td>6</td><td>15000</td><td>1</td></tr></tbody></table></div>
+  <div class="card"><h2>账号告警</h2><table><thead><tr><th>row</th><th>campus</th><th>platform</th><th>account</th><th>errors</th><th>warnings</th><th>works</th><th>views</th><th>lives</th></tr></thead><tbody><tr><td>2</td><td>一中校区</td><td>抖音</td><td>示例账号A</td><td></td><td>截图证据缺失</td><td>12</td><td>125000</td><td>3</td></tr><tr><td>3</td><td>十二小校区</td><td>抖音</td><td>示例账号B</td><td></td><td>缺播放量；缺直播数；截图证据缺失</td><td>8</td><td></td><td></td></tr><tr><td>4</td><td>阅海校区</td><td>小红书</td><td>示例账号C</td><td></td><td>疑似前30天口径；截图证据缺失</td><td>5</td><td>8200</td><td>0</td></tr><tr><td>5</td><td>中海环宇校区</td><td>视频号</td><td>示例账号D</td><td></td><td>截图证据缺失</td><td>6</td><td>15000</td><td>1</td></tr></tbody></table></div>
+  <div class="card"><h2>输出文件</h2>
+    <ul>
+      <li><code>campus_summary.csv</code></li>
+      <li><code>account_warnings.csv</code></li>
+      <li><code>merge_ready_campus_summary.csv</code> — 可直接喂给 merge 脚本</li>
+      <li><code>merge_ready_account_detail.csv</code> — 可直接喂给 merge 脚本</li>
+      <li><code>geo_topics.md</code></li>
+      <li><code>report.html</code></li>
+    </ul>
+    <p>目录：<code>/Users/sardguo/Desktop/AI工作台/暂存/短视频周报录入/patch_test</code></p>
+  </div>
+</div>
+</body>
+</html>

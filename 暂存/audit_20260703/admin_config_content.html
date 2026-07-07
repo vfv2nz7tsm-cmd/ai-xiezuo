@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配置中心 · 鲸锐</title>
+<style>
+  /* ============================================
+     鲸锐日报系统 · 共享样式 v2 (Executive Slate)
+     ============================================ */
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --gold:         #b27a1f;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  input, select, textarea { -webkit-appearance: none; appearance: none; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 2.5vw, 28px) 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .page-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+  .page-head .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+    white-space: nowrap; min-height: 34px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 13px; height: 13px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { border-color: var(--brand-3); color: var(--brand); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-2); }
+  .btn-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { padding: 4px 10px; min-height: 28px; font-size: 12px; }
+  .readonly-note {
+    display: none;
+    padding: 10px 12px;
+    border: 1px solid #fed7aa;
+    background: #fff7ed;
+    color: #9a3412;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  .readonly-note.show { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  /* ── Stats strip ─── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .stat-cell .stat-label {
+    font-size: 11.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+  .stat-cell .stat-value {
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink); line-height: 1.1;
+  }
+  .stat-cell .stat-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── Status banner ─── */
+  .status-banner {
+    padding: 11px 14px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    display: none;
+  }
+  .status-banner.show { display: block; }
+  .status-banner.ok { color: var(--success); background: var(--success-soft); border: 1px solid #cee5d8; }
+  .status-banner.bad { color: var(--danger); background: var(--danger-soft); border: 1px solid #f0c6c2; }
+
+  /* ── Tab nav ─── */
+  .tabs {
+    display: flex; gap: 4px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    width: fit-content;
+    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 1px 0 var(--bg);
+  }
+  .tabs button {
+    background: transparent;
+    border: 0;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background 0.12s, color 0.12s;
+    min-height: 32px;
+  }
+  .tabs button:hover { color: var(--brand); }
+  .tabs button.active {
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  /* ── Panel ─── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .goals-panel-inner { display: flex; flex-direction: column; gap: 0; }
+  .goals-section { margin-bottom: 0; }
+  .goals-section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .goals-section-head .section-title h3 { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .goals-section-head .section-title .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+
+  .tenant-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-tint);
+  }
+  .correction-panel {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(182,75,61,0.25);
+    border-radius: 10px;
+    background: rgba(182,75,61,0.06);
+  }
+  .correction-panel label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--danger);
+    margin-bottom: 6px;
+  }
+  .correction-panel textarea {
+    width: 100%;
+    min-height: 64px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #fff;
+  }
+  .correction-panel .hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .goals-divider {
+    border: 0; border-top: 1px solid var(--line);
+    margin: 28px 0;
+  }
+  .goals-section-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .advanced-details {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .advanced-details summary {
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .advanced-details summary::-webkit-details-marker { display: none; }
+  .advanced-details summary::after {
+    content: '展开';
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .advanced-details[open] summary::after { content: '收起'; }
+  .advanced-details .details-body { padding: 0 18px 18px; }
+
+  /* ── Filter row ─── */
+  .filters {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px; align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 7px 10px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); font-size: 13px;
+    background: var(--surface); color: var(--ink);
+    min-height: 34px; min-width: 140px;
+  }
+  .filters input[type="search"] { min-width: 200px; }
+  .filters select:focus, .filters input:focus {
+    outline: none; border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .filters .field-inline {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 12px;
+  }
+  .month-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .month-picker select {
+    min-width: 96px;
+    padding: 7px 32px 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6678' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+    color: var(--ink);
+    min-height: 34px;
+    cursor: pointer;
+  }
+  .month-picker select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .month-picker-sep {
+    color: var(--ink-2);
+    font-size: 13px;
+    user-select: none;
+  }
+  .filters .field-inline input {
+    min-width: 140px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Tables ─── */
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-2);
+    text-align: left; vertical-align: middle;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 500; color: var(--muted);
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  td input, td select {
+    width: 100%; min-width: 96px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    min-height: 32px;
+  }
+  td input:focus, td select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 2px rgba(74, 108, 149, 0.14);
+  }
+  td input[type="number"] {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .table-wrap {
+    overflow: auto;
+    border-radius: var(--radius);
+  }
+
+  /* 人员表：列多时可横滑，左右关键列固定 */
+  .table-wrap.staff-scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .table-wrap.staff-scroll::-webkit-scrollbar { height: 7px; }
+  .table-wrap.staff-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-2) 70%, transparent);
+    border-radius: 999px;
+  }
+  .table-wrap.staff-scroll::-webkit-scrollbar-track {
+    background: var(--surface-2);
+    border-radius: 999px;
+  }
+  .table-scroll-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted-2);
+  }
+  .table-scroll-hint svg { flex-shrink: 0; opacity: 0.7; }
+  table.table-staff {
+    width: max-content;
+    min-width: 100%;
+    table-layout: fixed;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    --col-campus-w: 100px;
+    --col-name-w: 88px;
+    --col-manage-w: 56px;
+  }
+  table.table-staff th,
+  table.table-staff td {
+    padding: 7px 8px;
+    overflow: hidden;
+  }
+  table.table-staff td input,
+  table.table-staff td select {
+    min-width: 0;
+    width: 100%;
+    padding: 5px 6px;
+    min-height: 28px;
+    font-size: 12px;
+  }
+  table.table-staff .col-campus { width: var(--col-campus-w); }
+  table.table-staff .col-name { width: var(--col-name-w); }
+  table.table-staff .col-position { width: 84px; }
+  table.table-staff .col-role { width: 78px; }
+  table.table-staff .col-salary { width: 58px; }
+  table.table-staff .col-level { width: 62px; }
+  table.table-staff .col-supervisor { width: 68px; }
+  table.table-staff .col-manage {
+    width: var(--col-manage-w);
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .staff-more-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .staff-more-toggle {
+    padding: 4px 6px;
+    min-height: 28px;
+    min-width: 44px;
+    font-size: 11px;
+    line-height: 1.2;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .staff-more-toggle .staff-more-summary {
+    font-size: 10px;
+    color: var(--muted);
+    max-width: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .staff-more-toggle .staff-more-chevron {
+    width: 10px;
+    height: 10px;
+    opacity: 0.55;
+    transition: transform 0.15s;
+  }
+  .staff-more-wrap.open .staff-more-chevron { transform: rotate(180deg); }
+  .staff-more-popover {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 30;
+    min-width: 168px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(15, 22, 34, 0.12);
+  }
+  .staff-more-wrap.open .staff-more-popover { display: block; }
+  .staff-more-popover .field-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .staff-more-popover .field-block { margin-bottom: 8px; }
+  .staff-more-popover .field-block select {
+    width: 100%;
+    padding: 6px 8px;
+    min-height: 30px;
+    font-size: 12px;
+  }
+  .staff-more-popover .staff-more-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-2);
+  }
+  .staff-more-popover .staff-more-actions .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 30px;
+    font-size: 12px;
+  }
+  table.table-staff tbody tr.staff-more-open td.col-sticky-right { z-index: 5; }
+  table.table-staff .staff-name-input { min-width: 0; }
+  table.table-staff th.salary-group,
+  table.table-staff td.salary-group {
+    background: color-mix(in oklch, var(--accent-soft) 55%, var(--surface));
+    border-left: 1px solid color-mix(in oklch, var(--accent) 18%, var(--line));
+  }
+  table.table-staff thead th.salary-group {
+    background: color-mix(in oklch, var(--accent-soft) 75%, var(--surface-2));
+    color: var(--accent-2);
+    font-size: 10.5px;
+  }
+  table.table-staff th.col-sticky-left,
+  table.table-staff td.col-sticky-left {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+  table.table-staff th.col-sticky-left-2,
+  table.table-staff td.col-sticky-left-2 {
+    position: sticky;
+    left: var(--col-campus-w);
+    z-index: 2;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--line-2);
+  }
+  table.table-staff thead th.col-sticky-left,
+  table.table-staff thead th.col-sticky-left-2 {
+    background: var(--surface-2);
+    z-index: 4;
+  }
+  table.table-staff thead th.col-sticky-left-2 { background: var(--surface-2); }
+  table.table-staff th.col-sticky-right,
+  table.table-staff td.col-sticky-right {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: var(--surface);
+    box-shadow: -2px 0 6px rgba(15, 22, 34, 0.06);
+  }
+  table.table-staff thead th.col-sticky-right {
+    background: var(--surface-2);
+    z-index: 4;
+  }
+  table.table-staff tbody tr:hover td { background: var(--surface-2); }
+  table.table-staff tbody tr:hover td.col-sticky-left,
+  table.table-staff tbody tr:hover td.col-sticky-left-2,
+  table.table-staff tbody tr:hover td.col-sticky-right,
+  table.table-staff tbody tr:hover td.salary-group {
+    background: color-mix(in oklch, var(--surface-2) 80%, var(--accent-soft));
+  }
+  table.table-staff tbody tr.staff-left td.col-sticky-left,
+  table.table-staff tbody tr.staff-left td.col-sticky-left-2,
+  table.table-staff tbody tr.staff-left td.col-sticky-right {
+    background: var(--surface-2);
+  }
+
+  /* ── Advanced JSON editor ─── */
+  .advanced textarea {
+    width: 100%; min-height: 520px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 12.5px var(--font-mono);
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .advanced textarea:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+    background: var(--surface);
+  }
+
+  /* ── Misc ─── */
+  .live-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 12px;
+  }
+  .live-status .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ── Dialog ─── */
+  dialog#moveStaffDialog {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: 0 24px 60px rgba(15, 22, 34, 0.18);
+    color: var(--ink);
+    font-family: inherit;
+    width: min(440px, calc(100vw - 32px));
+    max-width: 440px;
+  }
+  dialog#moveStaffDialog::backdrop {
+    background: rgba(15, 22, 34, 0.36);
+    backdrop-filter: blur(2px);
+  }
+  .dlg-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dlg-head h3 {
+    font-size: 15px; font-weight: 600; color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .dlg-head .desc { color: var(--muted); font-size: 12.5px; }
+  .dlg-body {
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .dlg-row {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dlg-row label {
+    font-size: 11.5px; color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .dlg-row .val {
+    font-size: 14px; color: var(--ink); font-weight: 500;
+  }
+  .dlg-row select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .dlg-row select:focus {
+    outline: none;
+    border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+  .dlg-foot {
+    padding: 12px 20px 16px;
+    display: flex; justify-content: flex-end; gap: 8px;
+    border-top: 1px solid var(--line-2);
+    background: var(--surface-2);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .empty {
+    text-align: center; padding: 24px;
+    color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+
+  /* 已离职行视觉标记 */
+  tbody tr.staff-left td {
+    background: var(--surface-2);
+  }
+  tbody tr.staff-left input,
+  tbody tr.staff-left select {
+    color: var(--muted);
+  }
+  tbody tr.staff-left .staff-name-input {
+    text-decoration: line-through;
+    text-decoration-color: var(--muted-2);
+  }
+  .left-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 500;
+    color: var(--muted); background: var(--surface);
+    border: 1px solid var(--line);
+    margin-left: 6px;
+  }
+
+  /* ── Responsive ─── */
+  @media (max-width: 1180px) {
+    .page { padding: 18px 18px 60px; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .page { padding: 14px 14px 60px; gap: 12px; }
+    .page-head { flex-direction: column; gap: 12px; align-items: stretch; }
+    .page-head h1 { font-size: 19px; }
+    .head-actions { width: 100%; flex-wrap: wrap; }
+    .card { padding: 14px; border-radius: var(--radius); }
+    .card-header { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .stat-cell { padding: 12px 14px; }
+    .stat-cell .stat-value { font-size: 22px; }
+    .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    .tabs button { flex-shrink: 0; }
+    .filters { gap: 8px; }
+    .filters select, .filters input { min-width: 120px; flex: 1; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+    td input, td select { font-size: 12px; min-width: 80px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 12px 60px; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .stat-cell .stat-value { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <h1>鲸锐日报配置中心 <span class="tenant-badge" id="tenantBadge" title="当前租户"></span></h1>
+      <p class="sub">校区 · 人员 · 目标 · 高级 — 保存后立即生效，并写入审计日志</p>
+    </div>
+    <div class="head-actions">
+      <span class="live-status" id="liveStatus"><span class="dot"></span><span id="liveStatusText">就绪</span></span>
+      <button class="btn btn-ghost" id="reloadBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/></svg>
+        重新加载
+      </button>
+      <button class="btn btn-accent" id="saveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        保存配置
+      </button>
+    </div>
+  </header>
+  <div class="readonly-note" id="readonlyNote">当前为只读模式：可查看配置、目标和质量问题；保存配置、新增/删除人员、目标保存、关闭问题等写操作需要企微总部管理权限。</div>
+
+  <!-- Stats strip -->
+  <section class="stats-strip">
+    <div class="stat-cell"><div class="stat-label">校区</div><div class="stat-value" id="campusCount">—</div><div class="stat-sub">含已停用</div></div>
+    <div class="stat-cell"><div class="stat-label">人员</div><div class="stat-value" id="staffCount">—</div><div class="stat-sub">所有岗位</div></div>
+    <div class="stat-cell"><div class="stat-label">校区目标</div><div class="stat-value" id="campusTargetCount">—</div><div class="stat-sub">已配置校区数</div></div>
+    <div class="stat-cell"><div class="stat-label">个人目标</div><div class="stat-value" id="personalTargetCount">—</div><div class="stat-sub">所有人员合计</div></div>
+  </section>
+
+  <div id="status" class="status-banner"></div>
+
+  <!-- Tab nav -->
+  <nav class="tabs">
+    <button class="active" data-panel="campuses" type="button">校区</button>
+    <button data-panel="staff" type="button">人员</button>
+    <button data-panel="goals" type="button">目标</button>
+    <button data-panel="advanced" type="button">高级</button>
+  </nav>
+
+  <!-- 校区 -->
+  <section class="card panel active" id="panel-campuses">
+    <div class="card-header">
+      <div>
+        <h2>校区配置</h2>
+        <p class="desc">校区名称、校长、排序和启用状态。别名用于兼容"12 小 / 中海"等历史叫法</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="addCampusBtn" type="button">+ 新增校区</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>校区名称</th><th>校长</th><th style="width:90px;">排序</th>
+            <th style="width:110px;">状态</th><th>别名（逗号分隔）</th>
+            <th style="width:88px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="campusRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 人员 -->
+  <section class="card panel" id="panel-staff">
+    <div class="card-header">
+      <div>
+        <h2>人员配置</h2>
+        <p class="desc">配置人员所属校区、岗位、角色、是否需要填报。停用后不会出现在填报姓名下拉</p>
+      </div>
+      <div class="goals-section-actions">
+        <button class="btn btn-ghost btn-sm" id="exportStaffReviewBtn" type="button">导出人员核对表</button>
+        <button class="btn btn-primary btn-sm" id="addStaffBtn" type="button">+ 新增人员</button>
+      </div>
+    </div>
+    <div class="filters">
+      <select id="staffCampusFilter"></select>
+      <input id="staffSearch" type="search" placeholder="搜索姓名 / 岗位 / 角色">
+    </div>
+    <div class="table-wrap staff-scroll" id="staffTableWrap">
+      <table class="table-staff">
+        <thead>
+          <tr>
+            <th class="col-campus col-sticky-left" rowspan="2">校区</th>
+            <th class="col-name col-sticky-left-2" rowspan="2">姓名</th>
+            <th class="col-position" rowspan="2">岗位</th>
+            <th class="col-role" rowspan="2">角色</th>
+            <th class="salary-group" colspan="6">薪酬</th>
+            <th class="col-supervisor" rowspan="2">主管</th>
+            <th class="col-manage col-sticky-right" rowspan="2">管理</th>
+          </tr>
+          <tr>
+            <th class="col-salary salary-group">底薪(70%)</th>
+            <th class="col-salary salary-group">绩效工资(30%)</th>
+            <th class="col-level salary-group">绩效发放</th>
+            <th class="col-level salary-group">职级</th>
+            <th class="col-salary salary-group">课时费</th>
+            <th class="col-salary salary-group">提成%</th>
+          </tr>
+        </thead>
+        <tbody id="staffRows"></tbody>
+      </table>
+    </div>
+    <p class="table-scroll-hint" id="staffScrollHint" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12H4l4-4M16 12h4l-4 4"/></svg>
+      表格较宽，可左右滑动查看薪酬列；状态与操作在右侧「管理」展开
+    </p>
+  </section>
+
+  <!-- 目标：校区 + 个人 -->
+  <section class="card panel" id="panel-goals">
+    <div class="goals-panel-inner">
+      <div class="goals-section" id="goalsCampusSection">
+        <div class="goals-section-head">
+          <div class="section-title">
+            <h3>校区目标</h3>
+            <p class="desc">各校区营收 / 消课（万元），为人员目标合计口径；驾驶舱读取达成率</p>
+          </div>
+          <div class="goals-section-actions">
+            <span class="field-inline">
+              目标月份
+              <span class="month-picker" id="targetMonthPicker">
+                <select id="targetMonthYear" aria-label="目标年份"></select>
+                <span class="month-picker-sep">年</span>
+                <select id="targetMonthMonth" aria-label="目标月份"></select>
+                <span class="month-picker-sep">月</span>
+              </span>
+            </span>
+            <button class="btn btn-ghost btn-sm" id="downloadTargetTemplateBtn" type="button">下载填报模板</button>
+            <button class="btn btn-ghost btn-sm" id="uploadTargetImportBtn" type="button">上传填报表</button>
+            <input id="targetImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <button class="btn btn-primary btn-sm" id="saveCampusTargetsBtn" type="button">保存校区目标</button>
+            <button class="btn btn-ghost btn-sm" id="targetLockToggleBtn" type="button">锁定月份</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:12px;">
+          <span id="targetLockBadge">目标月份未锁定</span>
+          <button class="btn btn-ghost btn-sm" id="targetChangeRefreshBtn" type="button">刷新变更记录</button>
+        </div>
+        <div class="correction-panel" id="targetCorrectionPanel" style="display:none;">
+          <label for="targetCorrectionInput">锁定月修正说明（保存配置 / 校区目标 / 个人目标时必填）</label>
+          <textarea id="targetCorrectionInput" placeholder="说明本次为何修改已锁定月份的数据，例如：校长调岗后重核个人目标…"></textarea>
+          <div class="hint">保存全量配置、校区目标、个人目标或按花名册对齐时，系统会把此说明写入目标变更审计。</div>
+        </div>
+        <div id="targetImportResult" style="display:none;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:12px;line-height:1.6;color:var(--muted);"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>校区</th>
+                <th class="num" style="width:130px;">营收目标（万）</th>
+                <th class="num" style="width:130px;">消课目标（万）</th>
+              </tr>
+            </thead>
+            <tbody id="campusTargetRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <hr class="goals-divider">
+
+      <div class="goals-section" id="goalsPersonalSection">
+        <div class="goals-section-head">
+          <div class="section-title">
+            <h3>个人目标</h3>
+            <p class="desc">与「人员」花名册对齐；按上方同一月份配置每人营收 / 消课（万元）</p>
+          </div>
+          <div class="goals-section-actions">
+            <button class="btn btn-ghost btn-sm" id="syncPersonalRosterBtn" type="button">按花名册对齐人员</button>
+            <button class="btn btn-primary btn-sm" id="addPersonalBtn" type="button">+ 新增个人目标</button>
+            <button class="btn btn-primary btn-sm" id="savePersonalTargetsBtn" type="button">保存个人目标</button>
+          </div>
+        </div>
+        <div class="filters">
+          <select id="personalCampusFilter"></select>
+          <input id="personalSearch" type="search" placeholder="搜索姓名 / 角色">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>校区</th><th>姓名</th><th>角色</th>
+                <th class="num" style="width:130px;">营收目标（万）</th>
+                <th class="num" style="width:130px;">消课目标（万）</th>
+                <th style="width:88px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="personalTargetRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <hr class="goals-divider">
+
+      <div class="goals-section" id="targetGovernanceSection">
+        <div class="goals-section-head">
+          <div class="section-title">
+            <h3>目标变更记录</h3>
+            <p class="desc">记录校区目标、个人目标、月份锁定和锁定后修正</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:120px;">时间</th>
+                <th style="width:80px;">范围</th>
+                <th style="width:80px;">动作</th>
+                <th>对象</th>
+                <th>变更</th>
+                <th style="width:160px;">修正说明</th>
+              </tr>
+            </thead>
+            <tbody id="targetChangeRows"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-weight:600;margin-bottom:8px;">锁定后修正单</div>
+          <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:120px;">时间</th>
+                  <th style="width:80px;">范围</th>
+                  <th>对象</th>
+                  <th>修正说明</th>
+                  <th>操作人</th>
+                </tr>
+              </thead>
+              <tbody id="targetCorrectionRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 高级：数据问题 + JSON -->
+  <section class="card panel" id="panel-advanced">
+    <details class="advanced-details" id="issuesDetails" open>
+      <summary>数据问题</summary>
+      <div class="details-body">
+        <p class="desc" style="margin-bottom:12px;">非缺报的 open 问题，可手动关闭已核实的条目</p>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm" id="issuesRefreshBtn" type="button">刷新</button>
+        </div>
+        <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+          <table id="issuesTable" style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap;">级别</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">日期</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">校区</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">人员</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">问题</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);"></th>
+              </tr>
+            </thead>
+            <tbody id="issuesBody"><tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted);">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="advanced-details" id="staffChangesDetails" open>
+      <summary>人员变更记录</summary>
+      <div class="details-body">
+        <p class="desc" style="margin-bottom:12px;">记录配置中心和薪酬页触发的人员、校区、岗位、状态、底薪和课时单价变化</p>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm" id="staffChangesRefreshBtn" type="button">刷新</button>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap;">月份</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">类型</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">人员</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">校区</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">变更</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">操作人</th>
+                <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);">时间</th>
+              </tr>
+            </thead>
+            <tbody id="staffChangesBody"><tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted);">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="advanced-details" id="jsonDetails">
+      <summary>高级 JSON</summary>
+      <div class="details-body advanced">
+        <p class="desc" style="margin-bottom:12px;">仅用于批量复制和排查。日常请优先使用表格 Tab</p>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm" id="jsonApplyBtn" type="button">从 JSON 应用到表格</button>
+        </div>
+        <textarea id="editor" spellcheck="false" placeholder="加载中..."></textarea>
+      </div>
+    </details>
+  </section>
+
+</div>
+
+<!-- 转校区弹窗 -->
+<dialog id="moveStaffDialog">
+  <div class="dlg-head">
+    <h3>转校区</h3>
+    <div class="desc">把人员从当前校区调动到目标校区，保存后下次填报姓名下拉立即生效</div>
+  </div>
+  <div class="dlg-body">
+    <div class="dlg-row">
+      <label>姓名 / 岗位</label>
+      <div class="val" id="moveStaffName">—</div>
+    </div>
+    <div class="dlg-row">
+      <label>当前校区</label>
+      <div class="val" id="moveStaffFrom">—</div>
+    </div>
+    <div class="dlg-row">
+      <label>目标校区</label>
+      <select id="moveStaffTo"></select>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-ghost" type="button" id="moveStaffCancel">取消</button>
+    <button class="btn btn-primary" type="button" id="moveStaffConfirm">确认转校区</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const jingruiAdmin = window.jingruiAdmin = window.jingruiAdmin || {};
+  const READONLY = new URLSearchParams(location.search).get('console_mode') === 'ro';
+  const $ = id => document.getElementById(id);
+  const roleOptions = [
+    ['coach', '教练'], ['consult', '教务'], ['principal', '校长'],
+    ['ops', '总部运营'], ['staff', '员工'],
+  ];
+  const roleCnToCode = { '教练': 'coach', '教务': 'consult', '顾问': 'consult', '校长': 'principal', '总部运营': 'ops', '员工': 'staff', '教学主管': 'coach' };
+  let config = {
+    campuses: [], campus_aliases: {}, roster: {},
+    goals: { target_month: '', campus_targets: {}, personal_goals: {} }
+  };
+  let campusTargetsData = {};
+  let personalTargetsData = {};
+  let targetMonthLock = { locked: false };
+  const api = path => path;
+function defaultTargetMonth() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  function parseTargetMonth(ym) {
+    const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+    if (m) return { y: m[1], mo: m[2] };
+    const d = new Date();
+    return {
+      y: String(d.getFullYear()),
+      mo: String(d.getMonth() + 1).padStart(2, '0'),
+    };
+  }
+  function setTargetMonthPicker(ym) {
+    const { y, mo } = parseTargetMonth(ym);
+    if ($('targetMonthYear')) $('targetMonthYear').value = y;
+    if ($('targetMonthMonth')) $('targetMonthMonth').value = mo;
+  }
+  function initTargetMonthPicker() {
+    const ySel = $('targetMonthYear');
+    const mSel = $('targetMonthMonth');
+    if (!ySel || !mSel) return;
+    const now = new Date();
+    const yMin = now.getFullYear() - 1;
+    const yMax = now.getFullYear() + 2;
+    ySel.innerHTML = '';
+    for (let y = yMax; y >= yMin; y--) {
+      ySel.innerHTML += `<option value="${y}">${y}</option>`;
+    }
+    mSel.innerHTML = '';
+    for (let m = 1; m <= 12; m++) {
+      const mm = String(m).padStart(2, '0');
+      mSel.innerHTML += `<option value="${mm}">${m} 月</option>`;
+    }
+    setTargetMonthPicker(defaultTargetMonth());
+  }
+  function currentTargetMonth() {
+    const y = $('targetMonthYear')?.value;
+    const mo = $('targetMonthMonth')?.value;
+    if (y && mo) return `${y}-${mo}`;
+    return defaultTargetMonth();
+  }
+  /** 打开/重载配置时默认当前月，不用 JSON 里陈旧的 goals.target_month */
+  function applyTargetMonthDefault() {
+    const month = defaultTargetMonth();
+    setTargetMonthPicker(month);
+    config.goals = config.goals || { target_month: '', campus_targets: {}, personal_goals: {} };
+    config.goals.target_month = month;
+  }
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function show(msg, bad = false) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = `status-banner show ${bad ? 'bad' : 'ok'}`;
+    setTimeout(() => { el.className = 'status-banner'; }, 4200);
+  }
+  function readonlyBlocked() {
+    show('当前为只读模式：该操作需要企微总部管理权限', true);
+  }
+  function renderCorrectionPanel() {
+    const panel = $('targetCorrectionPanel');
+    if (!panel) return;
+    const locked = !!targetMonthLock?.locked;
+    panel.style.display = locked ? 'block' : 'none';
+    if (!locked) {
+      const input = $('targetCorrectionInput');
+      if (input) input.value = '';
+    }
+  }
+
+  function targetCorrectionNote() {
+    if (!targetMonthLock?.locked) return '';
+    const input = $('targetCorrectionInput');
+    const note = (input?.value || '').trim();
+    if (!note) {
+      show('已锁定月份须填写修正说明（见目标区红色输入框）', true);
+      input?.focus();
+      document.querySelector('[data-panel="goals"]')?.click();
+      const panel = $('targetCorrectionPanel');
+      panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return null;
+    }
+    return note;
+  }
+  function applyReadonlyState() {
+    $('readonlyNote')?.classList.toggle('show', READONLY);
+    if (!READONLY) return;
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.closest('.tabs')) return;
+      if (btn.id === 'reloadBtn' || btn.id === 'issuesRefreshBtn' || btn.id === 'staffChangesRefreshBtn' || btn.id === 'targetChangeRefreshBtn' || btn.id === 'moveStaffCancel') return;
+      btn.disabled = true;
+      btn.title = '需要企微总部管理权限';
+    });
+  }
+  function setLive(t) { $('liveStatusText').textContent = t; }
+  function campuses() { return config.campuses || []; }
+  function campusNames() { return campuses().map(c => c.name).filter(Boolean); }
+  function officialCampusName(campus) {
+    return (config.campus_aliases || {})[campus] || campus;
+  }
+  function campusNamesForSelect(selected) {
+    const set = new Set(campusNames());
+    Object.keys(personalTargetsData || {}).forEach(c => set.add(c));
+    Object.keys(config.campus_aliases || {}).forEach(a => set.add(a));
+    if (selected) set.add(selected);
+    const order = campusNames();
+    const rest = [...set].filter(c => !order.includes(c)).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    return order.concat(rest);
+  }
+  function normalizeRoleCode(role) {
+    const r = String(role || '').trim();
+    if (!r) return '';
+    if (roleOptions.some(([v]) => v === r)) return r;
+    return roleCnToCode[r] || r;
+  }
+  function findRosterPerson(campus, name) {
+    const n = (name || '').trim();
+    if (!n) return null;
+    const tryCampus = c => (config.roster?.[c] || []).find(p => (p.name || '').trim() === n);
+    return tryCampus(campus) || tryCampus(officialCampusName(campus)) || null;
+  }
+  function roleCodeFromRoster(person) {
+    if (!person) return '';
+    const code = normalizeRoleCode(person.role);
+    if (code) return code;
+    const pos = String(person.position || '');
+    if (/校长/.test(pos)) return 'principal';
+    if (/教务|顾问/.test(pos)) return 'consult';
+    if (/教练|教学/.test(pos)) return 'coach';
+    if (/运营|总部/.test(pos)) return 'ops';
+    return 'staff';
+  }
+  function isRosterActive(person) {
+    const s = person?.status;
+    return s !== 'inactive' && s !== '停用' && s !== '已停用';
+  }
+  function findPersonalEntryAnyCampus(name) {
+    const n = (name || '').trim();
+    if (!n) return null;
+    for (const [campus, people] of Object.entries(personalTargetsData)) {
+      if (people?.[n]) return { campus, name: n, target: { ...people[n] } };
+    }
+    return null;
+  }
+  /** 与人员 Tab 花名册一致：补人、统一校区名、保留已填目标值 */
+  function alignPersonalTargetsFromRosterLocal() {
+    const aliasMap = config.campus_aliases || {};
+    const next = {};
+    let added = 0;
+    Object.entries(config.roster || {}).forEach(([campus, list]) => {
+      const official = (campus || '').trim();
+      (list || []).forEach(person => {
+        if (!isRosterActive(person)) return;
+        const name = (person.name || '').trim();
+        if (!name) return;
+        let target = personalTargetsData[official]?.[name];
+        if (!target) {
+          const hit = findPersonalEntryAnyCampus(name);
+          if (hit && officialCampusName(hit.campus) === official) {
+            target = { ...hit.target };
+          } else if (hit && !target) {
+            target = { ...hit.target };
+          }
+        }
+        target = target
+          ? { ...target }
+          : { revenue: 0, newRevenue: 0, consume: 0, role: '' };
+        if (!personalTargetsData[official]?.[name]) added += 1;
+        target.role = roleCodeFromRoster(person) || normalizeRoleCode(target.role) || 'staff';
+        target.revenue = Number(target.revenue ?? target.newRevenue ?? 0);
+        target.newRevenue = Number(target.newRevenue ?? target.revenue ?? 0);
+        target.consume = Number(target.consume ?? 0);
+        next[official] = next[official] || {};
+        next[official][name] = target;
+      });
+    });
+    personalTargetsData = next;
+    return { added, total: Object.values(next).reduce((s, p) => s + Object.keys(p).length, 0) };
+  }
+  function syncPersonalTargetsFromRoster(fillMissingOnly = true) {
+    Object.entries(personalTargetsData).forEach(([campus, people]) => {
+      Object.entries(people || {}).forEach(([name, target]) => {
+        target.role = normalizeRoleCode(target.role);
+        const person = findRosterPerson(campus, name);
+        if (!person) return;
+        const code = roleCodeFromRoster(person);
+        if (!code) return;
+        if (fillMissingOnly && target.role) return;
+        target.role = code;
+      });
+    });
+  }
+  async function alignPersonalTargetsFromRosterApi() {
+    const month = currentTargetMonth();
+    const correctionNote = targetCorrectionNote();
+    if (correctionNote === null) return null;
+    setLive('按花名册对齐…');
+    try {
+      const r = await fetch(api('/api/personal_targets/align-roster'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month, correction_note: correctionNote || '' }),
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '对齐失败');
+      await loadPersonalTargetsFromApi({ skipAlign: true });
+      await loadTargetChanges();
+      show(`已按花名册对齐 ${month}：共 ${d.count} 人（启用花名册 ${d.roster_active} 人）`);
+      setLive(`个人目标 ${month} · ${d.count} 人`);
+      return d;
+    } catch (e) {
+      show(e.message || '对齐失败', true);
+      setLive('对齐失败');
+      throw e;
+    }
+  }
+  function syncRosterFromPersonalTargets() {
+    Object.entries(personalTargetsData).forEach(([campus, people]) => {
+      Object.entries(people || {}).forEach(([name, target]) => {
+        const n = (name || '').trim();
+        if (!n) return;
+        const code = normalizeRoleCode(target.role);
+        let person = findRosterPerson(campus, n);
+        const official = officialCampusName(campus);
+        if (!person) {
+          for (const [c, list] of Object.entries(config.roster || {})) {
+            const hit = (list || []).find(p => (p.name || '').trim() === n);
+            if (hit) {
+              person = hit;
+              const fromCampus = c;
+              if (fromCampus !== official && fromCampus !== campus) {
+                const idx = config.roster[fromCampus].indexOf(hit);
+                if (idx >= 0) {
+                  config.roster[fromCampus].splice(idx, 1);
+                  (config.roster[official] = config.roster[official] || []).push(hit);
+                }
+              }
+              break;
+            }
+          }
+        }
+        if (person && code) person.role = code;
+      });
+    });
+  }
+  function aliasesFor(name) {
+    return Object.entries(config.campus_aliases || {})
+      .filter(([, v]) => v === name).map(([k]) => k).join('，');
+  }
+  function setAliases(name, value) {
+    const map = { ...(config.campus_aliases || {}) };
+    Object.keys(map).forEach(k => { if (map[k] === name) delete map[k]; });
+    String(value || '').split(/[，,]/).map(x => x.trim()).filter(Boolean)
+      .forEach(alias => { map[alias] = name; });
+    config.campus_aliases = map;
+  }
+  function summarize() {
+    const staffCount = Object.values(config.roster || {})
+      .reduce((sum, arr) => sum + (arr || []).length, 0);
+    const personalCount = Object.values(personalTargetsData).reduce((sum, people) =>
+      sum + Object.keys(people || {}).length, 0
+    ) || Object.values(config.goals?.personal_goals || {})
+      .reduce((sum, obj) => sum + Object.keys(obj || {}).length, 0);
+    $('campusCount').textContent = campusNames().length;
+    $('staffCount').textContent = staffCount;
+    const ct = Object.values(campusTargetsData).filter(t =>
+      (t.revenue || 0) > 0 || (t.consume || 0) > 0
+    ).length;
+    $('campusTargetCount').textContent = ct || Object.keys(config.goals?.campus_targets || {}).length;
+    $('personalTargetCount').textContent = personalCount;
+    $('editor').value = JSON.stringify(config, null, 2);
+  }
+  function campusSelect(value, oninput) {
+    const v = (value || '').trim();
+    return `<select ${oninput}>${campusNamesForSelect(v).map(c =>
+      `<option value="${esc(c)}"${c === v ? ' selected' : ''}>${esc(c)}</option>`
+    ).join('')}</select>`;
+  }
+  function roleSelect(value, oninput) {
+    return `<select ${oninput}>${roleOptions.map(([v, t]) =>
+      `<option value="${v}" ${v === value ? 'selected' : ''}>${t}</option>`
+    ).join('')}</select>`;
+  }
+  function statusSelect(value, oninput) {
+    const v = value === '停用' ? 'inactive' : (value || 'active');
+    return `<select ${oninput}>
+      <option value="active" ${v === 'active' || v === '正式' ? 'selected' : ''}>启用</option>
+      <option value="inactive" ${v === 'inactive' ? 'selected' : ''}>停用</option>
+    </select>`;
+  }
+  function needReportSelect(value, oninput) {
+    return `<select ${oninput}>
+      <option value="true" ${value !== false ? 'selected' : ''}>需要</option>
+      <option value="false" ${value === false ? 'selected' : ''}>不需要</option>
+    </select>`;
+  }
+  function performancePayCycleSelect(value, oninput) {
+    const v = (value || '').trim();
+    const opts = [
+      ['', '—'],
+      ['monthly', '按月'],
+      ['semiannual', '半年度'],
+    ];
+    return `<select ${oninput}>${opts.map(([val, label]) =>
+      `<option value="${esc(val)}"${val === v ? ' selected' : ''}>${esc(label)}</option>`
+    ).join('')}</select>`;
+  }
+  function coachLevelSelect(value, oninput) {
+    const v = (value || '').trim();
+    const levels = ['', '实习', '初级', '中级', '高级'];
+    return `<select ${oninput}>${levels.map(lv =>
+      `<option value="${esc(lv)}"${lv === v ? ' selected' : ''}>${lv ? esc(lv) : '—'}</option>`
+    ).join('')}</select>`;
+  }
+  function refreshFilters() {
+    const opts = ['<option value="">全部校区</option>']
+      .concat(campusNames().map(c => `<option>${esc(c)}</option>`)).join('');
+    $('staffCampusFilter').innerHTML = opts;
+    $('personalCampusFilter').innerHTML = opts;
+  }
+  function renderCampuses() {
+    if (!campuses().length) {
+      $('campusRows').innerHTML = '<tr><td colspan="6" class="empty" style="border:0;">暂无校区，点击右上角"新增校区"</td></tr>';
+      return;
+    }
+    $('campusRows').innerHTML = campuses().map((c, i) => `
+      <tr>
+        <td><input value="${esc(c.name)}" onchange="window.jingruiAdmin.updateCampus(${i},'name',this.value)"></td>
+        <td><input value="${esc(c.principal || '')}" onchange="window.jingruiAdmin.updateCampus(${i},'principal',this.value)"></td>
+        <td><input type="number" value="${esc(c.sort_order || i + 1)}" onchange="window.jingruiAdmin.updateCampus(${i},'sort_order',this.value)"></td>
+        <td>${statusSelect(c.status, `onchange="window.jingruiAdmin.updateCampus(${i},'status',this.value)"`)}</td>
+        <td><input value="${esc(aliasesFor(c.name))}" onchange="window.jingruiAdmin.updateCampusAliases(${i},this.value)" placeholder="例：12小校区"></td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="window.jingruiAdmin.removeCampus(${i})">删除</button></td>
+      </tr>
+    `).join('');
+  }
+  function flattenStaff() {
+    const rows = [];
+    Object.entries(config.roster || {}).forEach(([campus, people]) =>
+      (people || []).forEach((p, idx) => rows.push({ campus, idx, person: p }))
+    );
+    return rows;
+  }
+  function isStaffInactive(s) {
+    return s === 'inactive' || s === '停用' || s === '已停用';
+  }
+  let openStaffMoreId = '';
+  function staffMoreKey(campus, idx) {
+    return `${campus}::${idx}`;
+  }
+  function staffMoreSummary(person) {
+    const inactive = isStaffInactive(person?.status);
+    const need = person?.need_report !== false;
+    const status = inactive ? '停用' : '启用';
+    const report = need ? '需填报' : '不需报';
+    return `${status} · ${report}`;
+  }
+  function closeStaffMore() {
+    openStaffMoreId = '';
+    document.querySelectorAll('.staff-more-wrap.open').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('tr.staff-more-open').forEach(el => el.classList.remove('staff-more-open'));
+  }
+  function refreshStaffMoreBtn(campus, idx) {
+    const key = staffMoreKey(campus, idx);
+    const wrap = document.querySelector(`.staff-more-wrap[data-staff-more="${CSS.escape(key)}"]`);
+    const person = config.roster[campus]?.[idx];
+    if (!wrap || !person) return;
+    const label = wrap.querySelector('.staff-more-summary');
+    if (label) label.textContent = staffMoreSummary(person);
+  }
+  function toggleStaffMore(campus, idx, ev) {
+    ev?.stopPropagation();
+    const key = staffMoreKey(campus, idx);
+    if (openStaffMoreId === key) {
+      closeStaffMore();
+      return;
+    }
+    closeStaffMore();
+    openStaffMoreId = key;
+    const wrap = document.querySelector(`.staff-more-wrap[data-staff-more="${CSS.escape(key)}"]`);
+    const row = wrap?.closest('tr');
+    wrap?.classList.add('open');
+    row?.classList.add('staff-more-open');
+  }
+  function staffManageCell(r) {
+    const key = staffMoreKey(r.campus, r.idx);
+    const isLeft = isStaffInactive(r.person.status);
+    const summary = staffMoreSummary(r.person);
+    const open = openStaffMoreId === key;
+    return `
+      <td class="col-manage col-sticky-right">
+        <div class="staff-more-wrap${open ? ' open' : ''}" data-staff-more="${esc(key)}">
+          <button class="btn btn-ghost btn-sm staff-more-toggle" type="button" title="${esc(summary)}" onclick="window.jingruiAdmin.toggleStaffMore('${esc(r.campus)}',${r.idx},event)">
+            <span>管理</span>
+            <span class="staff-more-summary">${esc(summary)}</span>
+            <svg class="staff-more-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="staff-more-popover" onclick="event.stopPropagation()">
+            <div class="field-block">
+              <span class="field-label">状态</span>
+              ${statusSelect(r.person.status, `onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'status',this.value);window.jingruiAdmin.refreshStaffMoreBtn('${esc(r.campus)}',${r.idx})"`)}
+            </div>
+            <div class="field-block">
+              <span class="field-label">需填报</span>
+              ${needReportSelect(r.person.need_report, `onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'need_report',this.value==='true');window.jingruiAdmin.refreshStaffMoreBtn('${esc(r.campus)}',${r.idx})"`)}
+            </div>
+            <div class="staff-more-actions">
+              <button class="btn btn-ghost btn-sm" type="button" onclick="window.jingruiAdmin.openMoveStaff('${esc(r.campus)}',${r.idx});window.jingruiAdmin.closeStaffMore()">转校区</button>
+              ${isLeft
+                ? `<button class="btn btn-ghost btn-sm" type="button" onclick="window.jingruiAdmin.rejoinStaff('${esc(r.campus)}',${r.idx});window.jingruiAdmin.closeStaffMore()">复职</button>`
+                : `<button class="btn btn-ghost btn-sm" type="button" onclick="window.jingruiAdmin.leaveStaff('${esc(r.campus)}',${r.idx});window.jingruiAdmin.closeStaffMore()">离职</button>`}
+              <button class="btn btn-danger btn-sm" type="button" onclick="window.jingruiAdmin.removeStaff('${esc(r.campus)}',${r.idx});window.jingruiAdmin.closeStaffMore()">删除</button>
+            </div>
+          </div>
+        </div>
+      </td>
+    `;
+  }
+  function renderStaff() {
+    const campus = $('staffCampusFilter').value;
+    const q = $('staffSearch').value.trim();
+    const rows = flattenStaff().filter(r =>
+      (!campus || r.campus === campus) &&
+      (!q || `${r.person.name || ''}${r.person.position || ''}${r.person.role || ''}`.includes(q))
+    );
+    if (!rows.length) {
+      closeStaffMore();
+      $('staffRows').innerHTML = '<tr><td colspan="12" class="empty" style="border:0;">没有匹配的人员</td></tr>';
+      return;
+    }
+    const keepOpen = openStaffMoreId;
+    $('staffRows').innerHTML = rows.map(r => {
+      const isLeft = isStaffInactive(r.person.status);
+      return `
+        <tr class="${isLeft ? 'staff-left' : ''}${openStaffMoreId === staffMoreKey(r.campus, r.idx) ? ' staff-more-open' : ''}">
+          <td class="col-campus col-sticky-left">${campusSelect(r.campus, `onchange="window.jingruiAdmin.moveStaff('${esc(r.campus)}',${r.idx},this.value)"`)}</td>
+          <td class="col-name col-sticky-left-2">
+            <input class="staff-name-input" value="${esc(r.person.name)}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'name',this.value)">
+            ${isLeft ? '<span class="left-tag">已离职</span>' : ''}
+          </td>
+          <td class="col-position"><input value="${esc(r.person.position || '')}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'position',this.value)"></td>
+          <td class="col-role">${roleSelect(r.person.role || 'staff', `onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'role',this.value)"`)}</td>
+          <td class="col-salary salary-group"><input type="number" min="0" step="1" value="${r.person.base_salary ?? ''}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'base_salary',this.value)"></td>
+          <td class="col-salary salary-group"><input type="number" min="0" step="1" value="${r.person.performance_salary ?? ''}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'performance_salary',this.value)"></td>
+          <td class="col-level salary-group">${performancePayCycleSelect(r.person.performance_pay_cycle, `onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'performance_pay_cycle',this.value)"`)}</td>
+          <td class="col-level salary-group">${coachLevelSelect(r.person.coach_level, `onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'coach_level',this.value)"`)}</td>
+          <td class="col-salary salary-group"><input type="number" min="0" step="1" value="${r.person.per_session_rate ?? ''}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'per_session_rate',this.value)"></td>
+          <td class="col-salary salary-group"><input type="number" min="0" step="0.1" value="${r.person.commission_rate ?? ''}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'commission_rate',this.value)"></td>
+          <td class="col-supervisor"><input value="${esc(r.person.supervisor || '')}" onchange="window.jingruiAdmin.updateStaff('${esc(r.campus)}',${r.idx},'supervisor',this.value)"></td>
+          ${staffManageCell(r)}
+        </tr>
+      `;
+    }).join('');
+    openStaffMoreId = keepOpen;
+    if (openStaffMoreId) {
+      const wrap = document.querySelector(`.staff-more-wrap[data-staff-more="${CSS.escape(openStaffMoreId)}"]`);
+      wrap?.classList.add('open');
+      wrap?.closest('tr')?.classList.add('staff-more-open');
+    }
+    syncStaffScrollHint();
+  }
+  function syncStaffScrollHint() {
+    const wrap = $('staffTableWrap');
+    const hint = $('staffScrollHint');
+    if (!wrap || !hint) return;
+    const overflow = wrap.scrollWidth > wrap.clientWidth + 2;
+    hint.hidden = !overflow;
+  }
+  function renderCampusTargets() {
+    if (!campusNames().length) {
+      $('campusTargetRows').innerHTML = '<tr><td colspan="3" class="empty" style="border:0;">先新增校区</td></tr>';
+      return;
+    }
+    $('campusTargetRows').innerHTML = campusNames().map(c => {
+      const t = campusTargetsData[c] || { revenue: 0, consume: 0 };
+      return `
+        <tr>
+          <td>${esc(c)}</td>
+          <td><input type="number" step="0.01" min="0" value="${t.revenue || 0}" onchange="window.jingruiAdmin.updateCampusTarget('${esc(c)}','revenue',this.value)"></td>
+          <td><input type="number" step="0.01" min="0" value="${t.consume || 0}" onchange="window.jingruiAdmin.updateCampusTarget('${esc(c)}','consume',this.value)"></td>
+        </tr>
+      `;
+    }).join('');
+  }
+  async function loadCampusTargetsFromApi() {
+    const month = currentTargetMonth();
+    setLive('加载校区目标...');
+    try {
+      const r = await fetch(api(`/api/targets?month=${encodeURIComponent(month)}`));
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '加载失败');
+      campusTargetsData = {};
+      (d.items || []).forEach(it => {
+        campusTargetsData[it.campus] = {
+          revenue: Number(it.revenue || 0),
+          consume: Number(it.consume || 0),
+        };
+      });
+      renderCampusTargets();
+      summarize();
+      setLive(`目标 ${month} 已加载`);
+    } catch (e) {
+      show(e.message || '校区目标加载失败', true);
+      setLive('加载失败');
+    }
+  }
+  async function saveCampusTargets() {
+    const month = currentTargetMonth();
+    const list = campusNames();
+    if (!list.length) { show('请先配置校区', true); return; }
+    if (!confirm(`保存 ${month} 全部校区目标？`)) return;
+    const correctionNote = targetCorrectionNote();
+    if (correctionNote === null) return;
+    setLive('保存校区目标...');
+    try {
+      for (const c of list) {
+        const t = campusTargetsData[c] || { revenue: 0, consume: 0 };
+        const r = await fetch(api('/api/targets'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            month,
+            campus: c,
+            revenue: t.revenue || 0,
+            consume: t.consume || 0,
+            correction_note: correctionNote || '',
+          }),
+        });
+        const d = await r.json();
+        if (!d.success) throw new Error(d.error || `保存失败：${c}`);
+      }
+      show('校区目标已保存');
+      await loadCampusTargetsFromApi();
+      await loadTargetChanges();
+    } catch (e) {
+      show(e.message || '保存失败', true);
+      setLive('保存失败');
+    }
+  }
+  async function downloadTargetTemplate() {
+    if (READONLY) { readonlyBlocked(); return; }
+    const month = currentTargetMonth();
+    setLive('生成目标填报模板...');
+    try {
+      const r = await fetch(api(`/api/targets/export-template?month=${encodeURIComponent(month)}`));
+      if (!r.ok) {
+        let msg = '模板下载失败';
+        try {
+          const d = await r.json();
+          msg = d.error || msg;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jingrui-target-template-${month}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      show('目标填报模板已下载');
+      setLive('模板已下载');
+    } catch (e) {
+      show(e.message || '模板下载失败', true);
+      setLive('模板下载失败');
+    }
+  }
+  function renderTargetImportResult(d) {
+    const box = $('targetImportResult');
+    if (!box) return;
+    const errors = d.errors || [];
+    const skippedItems = d.skipped_items || [];
+    const errorHtml = errors.length
+      ? `<div style="margin-top:6px;color:var(--danger);">错误：${errors.slice(0, 8).map(x => `${esc(x.sheet)} 第 ${esc(x.row)} 行：${esc(x.reason)}`).join('；')}${errors.length > 8 ? `；另 ${errors.length - 8} 条` : ''}</div>`
+      : '';
+    const skippedHtml = skippedItems.length
+      ? `<div style="margin-top:6px;">跳过：${skippedItems.slice(0, 6).map(x => `${esc(x.sheet)} 第 ${esc(x.row)} 行：${esc(x.reason)}`).join('；')}${skippedItems.length > 6 ? `；另 ${skippedItems.length - 6} 条` : ''}</div>`
+      : '';
+    box.innerHTML = `<strong style="color:var(--ink);">导入结果</strong>：成功 ${Number(d.imported || 0)} 条，跳过 ${Number(d.skipped || 0)} 条，错误 ${errors.length} 条${skippedHtml}${errorHtml}`;
+    box.style.display = 'block';
+  }
+  async function uploadTargetImport(file) {
+    if (READONLY) { readonlyBlocked(); return; }
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      show('只支持上传 .xlsx 文件', true);
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file);
+    setLive('导入目标填报表...');
+    try {
+      const r = await fetch(api('/api/targets/import'), { method: 'POST', body: form });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '导入失败');
+      renderTargetImportResult(d);
+      show(`目标导入完成：成功 ${Number(d.imported || 0)} 条，跳过 ${Number(d.skipped || 0)} 条，错误 ${(d.errors || []).length} 条`, (d.errors || []).length > 0);
+      await loadCampusTargetsFromApi();
+      await loadPersonalTargetsFromApi({ skipAlign: true });
+      await loadTargetChanges();
+      setLive('目标导入完成');
+    } catch (e) {
+      show(e.message || '导入失败', true);
+      setLive('导入失败');
+    }
+  }
+  function filenameFromDisposition(disposition, fallback) {
+    const value = disposition || '';
+    const utf8 = value.match(/filename\\*=UTF-8''([^;]+)/i);
+    if (utf8) {
+      try { return decodeURIComponent(utf8[1]); } catch (_) {}
+    }
+    const plain = value.match(/filename="?([^";]+)"?/i);
+    return plain ? plain[1] : fallback;
+  }
+  async function exportStaffReview() {
+    if (READONLY) { readonlyBlocked(); return; }
+    setLive('导出人员核对表...');
+    try {
+      const r = await fetch(api('/api/staff/export-for-review'));
+      if (!r.ok) {
+        let msg = '导出失败';
+        try {
+          const d = await r.json();
+          msg = d.error || msg;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filenameFromDisposition(r.headers.get('Content-Disposition'), '人员核对表.xlsx');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      show('人员核对表已导出');
+      setLive('人员核对表已导出');
+    } catch (e) {
+      show(e.message || '导出失败', true);
+      setLive('导出失败');
+    }
+  }
+  function flattenPersonalTargets() {
+    const rows = [];
+    Object.entries(personalTargetsData).forEach(([campus, people]) =>
+      Object.entries(people || {}).forEach(([name, target]) => {
+        const t = { ...(target || {}) };
+        if (t.revenue == null && t.newRevenue != null) t.revenue = t.newRevenue;
+        if (t.newRevenue == null && t.revenue != null) t.newRevenue = t.revenue;
+        rows.push({ campus, name, target: t });
+      })
+    );
+    return rows;
+  }
+  function ensurePersonalCampus(campus) {
+    personalTargetsData[campus] = personalTargetsData[campus] || {};
+    return personalTargetsData[campus];
+  }
+  function setPersonalTarget(campus, name, target) {
+    ensurePersonalCampus(campus)[name] = target;
+  }
+  function deletePersonalTargetLocal(campus, name) {
+    if (!personalTargetsData[campus]) return;
+    delete personalTargetsData[campus][name];
+    if (!Object.keys(personalTargetsData[campus]).length) delete personalTargetsData[campus];
+  }
+  function personalPk(campus, name) {
+    return encodeURIComponent(`${campus}\u0001${name}`);
+  }
+  function parsePersonalPk(pk) {
+    const raw = decodeURIComponent(pk);
+    const i = raw.indexOf('\u0001');
+    return { campus: raw.slice(0, i), name: raw.slice(i + 1) };
+  }
+  function getPersonalTarget(campus, name) {
+    return personalTargetsData[campus]?.[name];
+  }
+  function onGoalsPanelOpen() {
+    loadCampusTargetsFromApi();
+    loadPersonalTargetsFromApi();
+    loadTargetMonthLock();
+    loadTargetChanges();
+  }
+  function scopeLabel(scope) {
+    return { campus: '校区', personal: '个人', month: '月份' }[scope] || scope || '—';
+  }
+  function actionLabel(action) {
+    return { create: '新增', update: '修改', delete: '删除', lock: '锁定', unlock: '解锁', bulk_import: '批量导入' }[action] || action || '—';
+  }
+  function compactTargetValue(v) {
+    if (!v || typeof v !== 'object' || !Object.keys(v).length) return '—';
+    return Object.entries(v)
+      .filter(([k]) => !['campus', 'name'].includes(k))
+      .map(([k, val]) => `${k}: ${val ?? '空'}`)
+      .join('，') || '—';
+  }
+  function renderTargetLock() {
+    const badge = $('targetLockBadge');
+    const btn = $('targetLockToggleBtn');
+    if (!badge || !btn) return;
+    if (targetMonthLock?.locked) {
+      badge.textContent = `${currentTargetMonth()} 已锁定 · ${targetMonthLock.locked_at || ''} ${targetMonthLock.locked_by || ''}`;
+      badge.style.color = 'var(--danger)';
+      btn.textContent = '解锁月份';
+    } else {
+      badge.textContent = `${currentTargetMonth()} 未锁定`;
+      badge.style.color = 'var(--muted)';
+      btn.textContent = '锁定月份';
+    }
+    renderCorrectionPanel();
+  }
+  async function loadTargetMonthLock() {
+    try {
+      const month = currentTargetMonth();
+      const r = await fetch(api(`/api/target/month-lock?month=${encodeURIComponent(month)}`));
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '锁定状态加载失败');
+      targetMonthLock = d.lock || { locked: false };
+      renderTargetLock();
+    } catch (e) {
+      targetMonthLock = { locked: false };
+      renderTargetLock();
+    }
+  }
+  async function toggleTargetMonthLock() {
+    if (READONLY) { readonlyBlocked(); return; }
+    const month = currentTargetMonth();
+    const nextLocked = !targetMonthLock?.locked;
+    if (nextLocked) {
+      const warnings = [];
+      const missingCampusTargets = campusNames().filter(c => {
+        const t = campusTargetsData[c] || {};
+        return !Number(t.revenue || 0) && !Number(t.consume || 0);
+      });
+      if (missingCampusTargets.length) warnings.push(`未设置校区目标：${missingCampusTargets.slice(0, 8).join('、')}${missingCampusTargets.length > 8 ? '等' : ''}`);
+      const activeRoster = Object.values(config.roster || {}).reduce(
+        (n, arr) => n + (arr || []).filter(isRosterActive).length, 0
+      );
+      const personalCount = flattenPersonalTargets().filter(r => (r.name || '').trim()).length;
+      if (activeRoster && activeRoster !== personalCount) warnings.push(`个人目标人数 ${personalCount} 与启用花名册 ${activeRoster} 不一致`);
+      try {
+        const r = await fetch(api(`/api/staff/change-log?month=${encodeURIComponent(month)}&limit=5`));
+        const d = await r.json();
+        if ((d.items || []).length) warnings.push(`本月存在人员变更记录，请确认目标已按变更生效月核对`);
+      } catch (_) {}
+      if (warnings.length && !confirm(`锁定 ${month} 前检查发现：\n\n${warnings.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n仍要继续锁定吗？`)) return;
+    }
+    const note = prompt(nextLocked ? `确认锁定 ${month}？可填写备注：` : `确认解锁 ${month}？请填写原因：`, '');
+    if (note === null) return;
+    try {
+      const r = await fetch(api('/api/target/month-lock'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month, locked: nextLocked, note: (note || '').trim() }),
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '操作失败');
+      targetMonthLock = d.lock || { locked: nextLocked };
+      renderTargetLock();
+      await loadTargetChanges();
+      show(nextLocked ? '目标月份已锁定' : '目标月份已解锁');
+    } catch (e) {
+      show(e.message || '锁定状态更新失败', true);
+    }
+  }
+  async function loadTargetChanges() {
+    const tbody = $('targetChangeRows');
+    if (!tbody) return;
+    try {
+      const month = currentTargetMonth();
+      const r = await fetch(api(`/api/target/change-log?month=${encodeURIComponent(month)}&limit=100`));
+      const d = await r.json();
+      const items = d.items || [];
+      renderTargetCorrections(items);
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty" style="border:0;">本月暂无目标变更记录</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(row => {
+        const objectName = [row.campus, row.name].filter(Boolean).join(' / ') || row.month || '—';
+        const before = compactTargetValue(row.before);
+        const after = compactTargetValue(row.after);
+        const lockedMark = row.locked_at_change ? ' · 锁定后' : '';
+        return `
+          <tr>
+            <td style="font-family:var(--font-mono);font-size:12px;">${esc(row.created_at || '')}</td>
+            <td>${esc(scopeLabel(row.scope))}</td>
+            <td>${esc(actionLabel(row.action))}${esc(lockedMark)}</td>
+            <td>${esc(objectName)}</td>
+            <td>${esc(before)} → ${esc(after)}</td>
+            <td>${esc(row.correction_note || '—')}</td>
+          </tr>`;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty" style="border:0;color:var(--danger);">${esc(e.message || '加载失败')}</td></tr>`;
+      renderTargetCorrections([]);
+    }
+  }
+  function renderTargetCorrections(items) {
+    const tbody = $('targetCorrectionRows');
+    if (!tbody) return;
+    const rows = (items || []).filter(row => row.locked_at_change && row.correction_note);
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty" style="border:0;">本月暂无锁定后修正单</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(row => {
+      const objectName = [row.campus, row.name].filter(Boolean).join(' / ') || row.month || '—';
+      return `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:12px;">${esc(row.created_at || '')}</td>
+          <td>${esc(scopeLabel(row.scope))}</td>
+          <td>${esc(objectName)}</td>
+          <td>${esc(row.correction_note || '')}</td>
+          <td>${esc(row.actor_name || row.actor_source || '—')}</td>
+        </tr>`;
+    }).join('');
+  }
+  async function loadPersonalTargetsFromApi(opts = {}) {
+    const month = currentTargetMonth();
+    setLive('加载个人目标...');
+    try {
+      if (!targetMonthLock?.month || targetMonthLock.month !== month) {
+        await loadTargetMonthLock();
+      }
+      if (!opts.skipAlign && !targetMonthLock?.locked) {
+        const active = Object.values(config.roster || {}).reduce(
+          (n, arr) => n + (arr || []).filter(isRosterActive).length, 0
+        );
+        const r0 = await fetch(api(`/api/personal_targets/list?month=${encodeURIComponent(month)}`));
+        const d0 = await r0.json();
+        const cur = (d0.items || []).length;
+        if (active && cur !== active) {
+          await alignPersonalTargetsFromRosterApi();
+          return;
+        }
+      }
+      const r = await fetch(api(`/api/personal_targets/list?month=${encodeURIComponent(month)}`));
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '加载失败');
+      personalTargetsData = {};
+      (d.items || []).forEach(it => {
+        setPersonalTarget(it.campus, it.name, {
+          role: normalizeRoleCode(it.role || ''),
+          revenue: Number(it.revenue || 0),
+          newRevenue: Number(it.revenue || 0),
+          consume: Number(it.consume || 0),
+        });
+      });
+      alignPersonalTargetsFromRosterLocal();
+      syncPersonalTargetsFromRoster(true);
+      renderPersonalTargets();
+      summarize();
+      setLive(`个人目标 ${month} 已加载 · ${(d.items || []).length} 人`);
+    } catch (e) {
+      show(e.message || '个人目标加载失败', true);
+      setLive('加载失败');
+    }
+  }
+  async function savePersonalTargets() {
+    const month = currentTargetMonth();
+    const items = flattenPersonalTargets().map(r => ({
+      campus: r.campus,
+      name: (r.name || '').trim(),
+      role: r.target.role || '',
+      revenue: Number(r.target.newRevenue ?? r.target.revenue ?? 0),
+      consume: Number(r.target.consume || 0),
+    })).filter(r => r.campus && r.name);
+    if (!confirm(`保存 ${month} 全部个人目标（${items.length} 条）？\n将同时写入目标库并同步花名册角色。`)) return;
+    const correctionNote = targetCorrectionNote();
+    if (correctionNote === null) return;
+    setLive('保存个人目标...');
+    try {
+      syncRosterFromPersonalTargets();
+      syncConfigFromUi();
+      const r = await fetch(api('/api/personal_targets/bulk'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month, items, correction_note: correctionNote || '' }),
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '保存失败');
+      const cfgResp = await fetch(`/api/admin/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config }),
+      });
+      const cfgData = await cfgResp.json();
+      if (!cfgData.success) throw new Error(cfgData.error || '花名册同步失败');
+      config = cfgData.config;
+      show('个人目标已保存，并已同步花名册');
+      await loadPersonalTargetsFromApi();
+      await loadTargetChanges();
+    } catch (e) {
+      show(e.message || '保存失败', true);
+      setLive('保存失败');
+    }
+  }
+  function renderPersonalTargets() {
+    const campus = $('personalCampusFilter').value;
+    const q = $('personalSearch').value.trim();
+    const rows = flattenPersonalTargets().filter(r =>
+      (!campus || r.campus === campus) &&
+      (!q || `${r.name || ''}${r.target.role || ''}${roleOptions.find(([v]) => v === r.target.role)?.[1] || ''}`.includes(q))
+    );
+    if (!rows.length) {
+      $('personalTargetRows').innerHTML = '<tr><td colspan="6" class="empty" style="border:0;">没有匹配的个人目标</td></tr>';
+      return;
+    }
+    $('personalTargetRows').innerHTML = rows.map(r => {
+      const pk = personalPk(r.campus, r.name);
+      const rev = r.target.revenue != null ? r.target.revenue : (r.target.newRevenue || 0);
+      return `
+      <tr>
+        <td>${campusSelect(r.campus, `onchange="window.jingruiAdmin.movePersonalTarget('${pk}',this.value)"`)}</td>
+        <td><input value="${esc(r.name)}" onchange="window.jingruiAdmin.updatePersonalTarget('${pk}','name',this.value)"></td>
+        <td>${roleSelect(normalizeRoleCode(r.target.role) || 'staff', `onchange="window.jingruiAdmin.updatePersonalTarget('${pk}','role',this.value)"`)}</td>
+        <td><input type="number" step="0.01" value="${rev}" oninput="window.jingruiAdmin.updatePersonalTarget('${pk}','newRevenue',this.value)"></td>
+        <td><input type="number" step="0.01" value="${r.target.consume || 0}" oninput="window.jingruiAdmin.updatePersonalTarget('${pk}','consume',this.value)"></td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="window.jingruiAdmin.removePersonalTarget('${pk}')">删除</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function renderAll() {
+    refreshFilters();
+    renderCampuses();
+    renderStaff();
+    renderCampusTargets();
+    renderPersonalTargets();
+    summarize();
+    applyReadonlyState();
+  }
+  function syncConfigFromUi() {
+    config.goals = config.goals || { target_month: '', campus_targets: {}, personal_goals: {} };
+    config.goals.target_month = currentTargetMonth();
+    config.goals.personal_goals = JSON.parse(JSON.stringify(personalTargetsData));
+    summarize();
+  }
+
+  jingruiAdmin.updateCampus = (i, k, v) => {
+    const oldName = config.campuses[i].name;
+    config.campuses[i][k] = k === 'sort_order' ? Number(v || 0) : v;
+    if (k === 'name' && oldName !== v) {
+      config.roster[v] = config.roster[oldName] || [];
+      delete config.roster[oldName];
+      config.goals.campus_targets[v] = config.goals.campus_targets[oldName] || {};
+      delete config.goals.campus_targets[oldName];
+      personalTargetsData[v] = personalTargetsData[oldName] || {};
+      delete personalTargetsData[oldName];
+      Object.keys(config.campus_aliases || {}).forEach(a => {
+        if (config.campus_aliases[a] === oldName) config.campus_aliases[a] = v;
+      });
+      renderAll();
+    } else {
+      summarize();
+    }
+  };
+  jingruiAdmin.updateCampusAliases = (i, v) => {
+    setAliases(config.campuses[i].name, v);
+    summarize();
+  };
+  jingruiAdmin.addCampus = () => {
+    const name = `新校区${campuses().length + 1}`;
+    config.campuses.push({ name, principal: '', sort_order: campuses().length + 1, status: 'active' });
+    config.roster[name] = [];
+    config.goals.campus_targets[name] = { revenue: 0, consume: 0, newCards: 0, newRevenue: 0 };
+    renderAll();
+  };
+  jingruiAdmin.removeCampus = i => {
+    const name = config.campuses[i].name;
+    if (!confirm(`确认删除 ${name}？人员和目标也会移除。`)) return;
+    config.campuses.splice(i, 1);
+    delete config.roster[name];
+    delete config.goals.campus_targets[name];
+    delete personalTargetsData[name];
+    setAliases(name, '');
+    renderAll();
+  };
+  jingruiAdmin.updateStaff = (campus, idx, k, v) => {
+    const p = config.roster[campus][idx];
+    if (['base_salary', 'per_session_rate', 'commission_rate', 'performance_salary'].includes(k)) {
+      if (v === '' || v == null) delete p[k];
+      else {
+        const n = Number(v);
+        if (Number.isFinite(n)) p[k] = n;
+      }
+    } else if (k === 'coach_level') {
+      const s = (v || '').trim();
+      if (!s) delete p.coach_level;
+      else p.coach_level = s;
+    } else {
+      p[k] = v;
+    }
+    summarize();
+  };
+  jingruiAdmin.moveStaff = (oldCampus, idx, newCampus) => {
+    if (oldCampus === newCampus) return;
+    const p = config.roster[oldCampus].splice(idx, 1)[0];
+    (config.roster[newCampus] = config.roster[newCampus] || []).push(p);
+    movePersonalGoalIfExists(p && p.name, oldCampus, newCampus);
+    renderStaff();
+    summarize();
+  };
+  function movePersonalGoalIfExists(name, oldCampus, newCampus) {
+    if (!name) return;
+    const oldGoals = personalTargetsData[oldCampus] || {};
+    if (!(name in oldGoals)) return;
+    const target = oldGoals[name];
+    deletePersonalTargetLocal(oldCampus, name);
+    setPersonalTarget(newCampus, name, target);
+  }
+  let pendingMove = null;
+  jingruiAdmin.openMoveStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    pendingMove = { campus, idx };
+    $('moveStaffName').textContent = `${p.name || '（未命名）'}${p.position ? ' · ' + p.position : ''}`;
+    $('moveStaffFrom').textContent = campus;
+    const otherCampuses = campusNames().filter(c => c !== campus);
+    if (!otherCampuses.length) {
+      $('moveStaffTo').innerHTML = '<option value="">没有其他可选校区</option>';
+    } else {
+      $('moveStaffTo').innerHTML = otherCampuses.map(c => `<option>${esc(c)}</option>`).join('');
+    }
+    const dlg = $('moveStaffDialog');
+    if (typeof dlg.showModal === 'function') {
+      dlg.showModal();
+    } else {
+      const target = prompt(`转校区：从 ${campus} 转到？\n候选：${otherCampuses.join(' / ')}`, otherCampuses[0] || '');
+      if (target && otherCampuses.includes(target)) jingruiAdmin.moveStaff(campus, idx, target);
+      pendingMove = null;
+    }
+  };
+  function closeMoveDialog() {
+    const dlg = $('moveStaffDialog');
+    if (dlg.open) dlg.close();
+    pendingMove = null;
+  }
+  jingruiAdmin.addStaff = () => {
+    const campus = $('staffCampusFilter').value || campusNames()[0] || '总部';
+    (config.roster[campus] = config.roster[campus] || []).push({
+      name: '新员工', position: '教练', role: 'coach',
+      status: '正式', supervisor: '', need_report: true,
+    });
+    renderStaff();
+    summarize();
+  };
+  jingruiAdmin.removeStaff = (campus, idx) => {
+    if (!confirm('确认彻底删除该人员？历史日报会保留，但姓名下拉立即移除。')) return;
+    config.roster[campus].splice(idx, 1);
+    renderStaff();
+    summarize();
+  };
+  jingruiAdmin.leaveStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    if (!confirm(`确认 ${p.name || '该人员'} 离职？\n\n会自动设为停用 + 不需填报，姓名下拉立即移除，历史日报和数据保留。\n后续如复职可点"复职"恢复。`)) return;
+    p.status = 'inactive';
+    p.need_report = false;
+    renderStaff();
+    summarize();
+    show(`${p.name || '该人员'} 已标记为离职，记得点保存配置使其生效`);
+  };
+  jingruiAdmin.rejoinStaff = (campus, idx) => {
+    const p = config.roster[campus]?.[idx];
+    if (!p) return;
+    if (!confirm(`确认 ${p.name || '该人员'} 复职？会重新启用 + 设为需填报。`)) return;
+    p.status = 'active';
+    p.need_report = true;
+    renderStaff();
+    summarize();
+    show(`${p.name || '该人员'} 已复职，记得点保存配置使其生效`);
+  };
+  jingruiAdmin.updateCampusTarget = (campus, k, v) => {
+    campusTargetsData[campus] = campusTargetsData[campus] || { revenue: 0, consume: 0 };
+    campusTargetsData[campus][k] = Number(v || 0);
+    summarize();
+  };
+  jingruiAdmin.updatePersonalTarget = (pk, k, v) => {
+    const { campus, name } = parsePersonalPk(pk);
+    const target = getPersonalTarget(campus, name);
+    if (!target) return;
+    if (k === 'name') {
+      const newName = (v || '').trim() || name;
+      if (newName !== name) {
+        deletePersonalTargetLocal(campus, name);
+        setPersonalTarget(campus, newName, target);
+      }
+    } else if (k === 'role') {
+      target.role = normalizeRoleCode(v);
+      const person = findRosterPerson(campus, name);
+      if (person) person.role = target.role;
+    } else if (k === 'newRevenue' || k === 'revenue') {
+      const n = Number(v || 0);
+      target.newRevenue = n;
+      target.revenue = n;
+    } else {
+      target[k] = Number(v || 0);
+    }
+    renderPersonalTargets();
+    summarize();
+  };
+  jingruiAdmin.movePersonalTarget = (pk, newCampus) => {
+    const { campus, name } = parsePersonalPk(pk);
+    if (campus === newCampus) return;
+    const target = getPersonalTarget(campus, name);
+    if (!target) return;
+    deletePersonalTargetLocal(campus, name);
+    setPersonalTarget(newCampus, name, target);
+    const person = findRosterPerson(campus, name);
+    if (person) {
+      const official = officialCampusName(newCampus);
+      const fromList = config.roster[campus] || config.roster[officialCampusName(campus)] || [];
+      const idx = fromList.indexOf(person);
+      if (idx >= 0) {
+        fromList.splice(idx, 1);
+        (config.roster[official] = config.roster[official] || []).push(person);
+      }
+    }
+    renderPersonalTargets();
+    summarize();
+  };
+  jingruiAdmin.addPersonalTarget = () => {
+    const campus = $('personalCampusFilter').value || campusNames()[0] || '总部';
+    setPersonalTarget(campus, '新员工', { consume: 0, newRevenue: 0, revenue: 0, role: '' });
+    renderPersonalTargets();
+    summarize();
+  };
+  jingruiAdmin.removePersonalTarget = async pk => {
+    const { campus, name } = parsePersonalPk(pk);
+    if (!getPersonalTarget(campus, name)) return;
+    if (!confirm('确认删除该个人目标？')) return;
+    const month = currentTargetMonth();
+    const correctionNote = targetCorrectionNote();
+    if (correctionNote === null) return;
+    try {
+      const r = await fetch(api('/api/personal_targets/delete'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ month, campus, name, correction_note: correctionNote || '' }),
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error || '删除失败');
+      deletePersonalTargetLocal(campus, name);
+      renderPersonalTargets();
+      summarize();
+      await loadTargetChanges();
+      show('已删除');
+    } catch (e) {
+      show(e.message || '删除失败', true);
+    }
+  };
+  jingruiAdmin.jsonToUi = () => {
+    try {
+      config = JSON.parse($('editor').value);
+      renderAll();
+      show('JSON 已应用到表格');
+    } catch (e) {
+      show('JSON 格式错误：' + e.message, true);
+    }
+  };
+
+  async function loadConfig() {
+    setLive('加载中...');
+    $('reloadBtn').disabled = true;
+    try {
+      const resp = await fetch(`/api/admin/config`, { cache: 'no-store', credentials: 'include' });
+      const data = await resp.json();
+      if (!data.success) throw new Error(data.error || '加载失败');
+      config = data.config;
+      config.goals = config.goals || { target_month: '', campus_targets: {}, personal_goals: {} };
+      config.goals.campus_targets = config.goals.campus_targets || {};
+      config.goals.personal_goals = config.goals.personal_goals || {};
+      applyTargetMonthDefault();
+      renderAll();
+      show('配置已加载');
+      setLive(`就绪 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
+    } catch (e) {
+      show(e.message || '加载失败', true);
+      setLive('加载失败');
+    } finally {
+      $('reloadBtn').disabled = false;
+    }
+  }
+  async function saveConfig() {
+    syncConfigFromUi();
+    const dups = findRosterDuplicates();
+    if (dups.length) {
+      const detail = dups.map(d => ` · 「${d.campus}」 · 「${d.position || '无岗位'}」 · 「${d.name}」 出现 ${d.count} 次`).join('\n');
+      alert(`发现 ${dups.length} 条重复人员，无法保存：\n\n${detail}\n\n请回到人员 tab 修改姓名/岗位/校区使其唯一，或直接删除多余行。`);
+      return;
+    }
+    const empties = findEmptyStaff();
+    if (empties.length) {
+      if (!confirm(`检测到 ${empties.length} 条空姓名人员（可能是新增没改名）：\n${empties.slice(0, 5).map(e => ` · ${e.campus}`).join('\n')}${empties.length > 5 ? '\n …' : ''}\n\n保存时会自动跳过空姓名。继续保存？`)) return;
+    }
+    if (!confirm('确认保存配置？保存后会立即影响填报页姓名下拉和汇总目标。')) return;
+    $('saveBtn').disabled = true;
+    setLive('保存中...');
+    try {
+      const correctionNote = targetMonthLock?.locked ? targetCorrectionNote() : '';
+      if (correctionNote === null) return;
+      const resp = await fetch(`/api/admin/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config, correction_note: correctionNote || '' }),
+      });
+      const data = await resp.json();
+      if (!data.success) throw new Error(data.error || '保存失败');
+      config = data.config;
+      renderAll();
+      if ($('targetCorrectionInput') && targetMonthLock?.locked) $('targetCorrectionInput').value = '';
+      show('配置已保存，并已写入审计日志');
+      setLive(`已保存 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
+    } catch (e) {
+      show(e.message || '保存失败', true);
+      setLive('保存失败');
+    } finally {
+      $('saveBtn').disabled = false;
+    }
+  }
+  function findRosterDuplicates() {
+    const seen = new Map();
+    Object.entries(config.roster || {}).forEach(([campus, people]) => {
+      (people || []).forEach(p => {
+        const name = (p.name || '').trim();
+        if (!name) return;
+        const position = (p.position || '').trim();
+        const key = `${campus}${position}${name}`;
+        const cur = seen.get(key) || { campus, position, name, count: 0 };
+        cur.count += 1;
+        seen.set(key, cur);
+      });
+    });
+    return [...seen.values()].filter(v => v.count > 1);
+  }
+  function findEmptyStaff() {
+    const out = [];
+    Object.entries(config.roster || {}).forEach(([campus, people]) => {
+      (people || []).forEach(p => {
+        if (!(p.name || '').trim()) out.push({ campus });
+      });
+    });
+    return out;
+  }
+
+  $('reloadBtn').addEventListener('click', loadConfig);
+  $('saveBtn').addEventListener('click', saveConfig);
+  $('addCampusBtn').addEventListener('click', () => jingruiAdmin.addCampus());
+  $('addStaffBtn').addEventListener('click', () => jingruiAdmin.addStaff());
+  $('exportStaffReviewBtn')?.addEventListener('click', () => exportStaffReview());
+  $('addPersonalBtn').addEventListener('click', () => jingruiAdmin.addPersonalTarget());
+  $('syncPersonalRosterBtn')?.addEventListener('click', async () => {
+    if (!confirm('按配置中心「人员」花名册重建本月个人目标？\n已填营收/消课会尽量保留；不在花名册的条目将移除。')) return;
+    await alignPersonalTargetsFromRosterApi();
+  });
+  $('jsonApplyBtn').addEventListener('click', () => jingruiAdmin.jsonToUi());
+  $('staffCampusFilter').addEventListener('change', renderStaff);
+  $('staffSearch').addEventListener('input', renderStaff);
+  window.addEventListener('resize', syncStaffScrollHint);
+  $('staffTableWrap')?.addEventListener('scroll', () => {
+    const wrap = $('staffTableWrap');
+    const hint = $('staffScrollHint');
+    if (!wrap || !hint || hint.hidden) return;
+    const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
+    hint.style.opacity = atEnd ? '0.45' : '1';
+  });
+  $('personalCampusFilter').addEventListener('change', renderPersonalTargets);
+  $('personalSearch').addEventListener('input', renderPersonalTargets);
+  const onTargetMonthChange = () => {
+    config.goals = config.goals || { target_month: '', campus_targets: {}, personal_goals: {} };
+    config.goals.target_month = currentTargetMonth();
+    if ($('panel-goals')?.classList.contains('active')) onGoalsPanelOpen();
+  };
+  $('targetMonthYear')?.addEventListener('change', onTargetMonthChange);
+  $('targetMonthMonth')?.addEventListener('change', onTargetMonthChange);
+  $('downloadTargetTemplateBtn')?.addEventListener('click', () => downloadTargetTemplate());
+  $('uploadTargetImportBtn')?.addEventListener('click', () => {
+    if (READONLY) { readonlyBlocked(); return; }
+    $('targetImportFile')?.click();
+  });
+  $('targetImportFile')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    await uploadTargetImport(file);
+  });
+  $('saveCampusTargetsBtn').addEventListener('click', () => saveCampusTargets());
+  $('savePersonalTargetsBtn')?.addEventListener('click', () => savePersonalTargets());
+  $('targetLockToggleBtn')?.addEventListener('click', () => toggleTargetMonthLock());
+  $('targetChangeRefreshBtn')?.addEventListener('click', () => loadTargetChanges());
+
+  function openInitialPanel() {
+    const wanted = (new URLSearchParams(location.search).get('panel') || location.hash.replace(/^#/, '') || '').trim();
+    if (!wanted) return;
+    const btn = document.querySelector(`.tabs button[data-panel="${wanted}"]`);
+    if (btn) btn.click();
+  }
+
+  $('moveStaffCancel').addEventListener('click', closeMoveDialog);
+  $('moveStaffConfirm').addEventListener('click', () => {
+    const target = $('moveStaffTo').value;
+    if (!pendingMove || !target) { closeMoveDialog(); return; }
+    const { campus, idx } = pendingMove;
+    closeMoveDialog();
+    jingruiAdmin.moveStaff(campus, idx, target);
+    show(`已转校区到「${target}」，记得点保存配置使其生效`);
+  });
+  $('moveStaffDialog').addEventListener('cancel', () => { pendingMove = null; });
+
+  document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = btn.dataset.panel;
+    $(`panel-${panel}`).classList.add('active');
+    if (panel === 'goals') onGoalsPanelOpen();
+    if (panel === 'staff') requestAnimationFrame(syncStaffScrollHint);
+    if (panel === 'advanced') {
+      loadIssues();
+      loadStaffChanges();
+    }
+  }));
+
+  initTargetMonthPicker();
+
+  async function loadTenantBadge() {
+    try {
+      const resp = await fetch('/api/tenant/info', { cache: 'no-store', credentials: 'include' });
+      const data = await resp.json();
+      const tn = data?.tenant || {};
+      const el = $('tenantBadge');
+      if (!el) return;
+      const label = [tn.name || tn.slug || '租户', tn.plan ? `· ${tn.plan}` : ''].filter(Boolean).join(' ');
+      el.textContent = label || `T${tn.id || 1}`;
+      el.title = `tenant_id=${tn.id || 1} slug=${tn.slug || ''}`;
+    } catch (_) {}
+  }
+  loadTenantBadge();
+  loadConfig().then(() => {
+    applyTargetMonthDefault();
+    loadTargetMonthLock().then(() => {
+      loadCampusTargetsFromApi();
+      loadPersonalTargetsFromApi();
+      loadTargetChanges();
+      openInitialPanel();
+    });
+  });
+  jingruiAdmin.api = api;
+  jingruiAdmin.currentTargetMonth = currentTargetMonth;
+  jingruiAdmin.readonly = READONLY;
+  jingruiAdmin.readonlyBlocked = readonlyBlocked;
+  jingruiAdmin.applyReadonlyState = applyReadonlyState;
+  jingruiAdmin.toggleStaffMore = toggleStaffMore;
+  jingruiAdmin.closeStaffMore = closeStaffMore;
+  jingruiAdmin.refreshStaffMoreBtn = refreshStaffMoreBtn;
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.staff-more-wrap')) closeStaffMore();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeStaffMore();
+  });
+})();
+
+(function(){
+  const jingruiAdmin = window.jingruiAdmin = window.jingruiAdmin || {};
+  // ── 数据问题面板 ──────────────────────────────────────────────
+  const SEV_LABEL = { high: '<span style="color:var(--danger);font-weight:600;">高</span>', medium: '<span style="color:var(--warn);font-weight:600;">中</span>', low: '<span style="color:var(--info);">低</span>' };
+  function esc2(v) { return String(v||'').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+  function changeTypeLabel(t) {
+    return {
+      hire: '入职/新增',
+      remove: '删除',
+      leave: '离职',
+      rejoin: '复职',
+      transfer_campus: '转校区',
+      salary_change: '薪酬字段',
+      role_change: '岗位/角色',
+      status_change: '状态',
+      staff_change: '人员字段'
+    }[t] || t || '变更';
+  }
+
+  function formatChangeValue(v) {
+    if (!v || typeof v !== 'object') return '—';
+    const parts = Object.entries(v).map(([k, val]) => `${k}: ${val ?? '空'}`);
+    return parts.length ? parts.join('，') : '—';
+  }
+
+  function formatChange(row) {
+    return `${formatChangeValue(row.old_value_json)} → ${formatChangeValue(row.new_value_json)}`;
+  }
+
+  async function loadStaffChanges() {
+    const tbody = document.getElementById('staffChangesBody');
+    if (!tbody) return;
+    try {
+      const month = jingruiAdmin.currentTargetMonth();
+      const r = await fetch(jingruiAdmin.api(`/api/staff/change-log?month=${encodeURIComponent(month)}&limit=80`));
+      const d = await r.json();
+      const items = d.items || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted);">本月暂无人员变更记录</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(row => `
+        <tr style="border-bottom:1px solid var(--line-2);">
+          <td style="padding:8px 10px;font-family:var(--font-mono);font-size:12px;">${esc2(row.effective_month)}</td>
+          <td style="padding:8px 10px;">${esc2(changeTypeLabel(row.change_type))}</td>
+          <td style="padding:8px 10px;">${esc2(row.name)}</td>
+          <td style="padding:8px 10px;">${esc2(row.old_campus || '—')} → ${esc2(row.new_campus || '—')}</td>
+          <td style="padding:8px 10px;">${esc2(formatChange(row))}</td>
+          <td style="padding:8px 10px;">${esc2(row.actor_name || row.actor_source || '—')}</td>
+          <td style="padding:8px 10px;font-family:var(--font-mono);font-size:12px;">${esc2(row.created_at || '')}</td>
+        </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--danger);">${esc2(e.message)}</td></tr>`;
+    }
+  }
+
+  async function loadIssues() {
+    const tbody = document.getElementById('issuesBody');
+    if (!tbody) return;
+    try {
+      const r = await fetch(jingruiAdmin.api('/api/quality/list-open'));
+      const d = await r.json();
+      if (!d.issues.length) { tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted);">暂无开放问题</td></tr>'; return; }
+      tbody.innerHTML = d.issues.map(i => `
+        <tr id="irow-${esc2(i.issue_key)}" style="border-bottom:1px solid var(--line-2);">
+          <td style="padding:8px 10px;">${SEV_LABEL[i.severity]||i.severity}</td>
+          <td style="padding:8px 10px;font-family:var(--font-mono);font-size:12px;">${esc2(i.issue_date)}</td>
+          <td style="padding:8px 10px;">${esc2(i.campus)}</td>
+          <td style="padding:8px 10px;">${esc2(i.name||'—')}</td>
+          <td style="padding:8px 10px;">${esc2(i.message)}</td>
+          <td style="padding:8px 10px;">
+            <button class="btn btn-ghost btn-sm" onclick="window.jingruiAdmin.resolveIssue('${esc2(i.issue_key)}')" style="font-size:11px;padding:3px 8px;">关闭</button>
+          </td>
+        </tr>`).join('');
+      jingruiAdmin.applyReadonlyState();
+    } catch(e) { tbody.innerHTML = `<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--danger);">${esc2(e.message)}</td></tr>`; }
+  }
+
+  jingruiAdmin.resolveIssue = async function(key) {
+    if (jingruiAdmin.readonly) { jingruiAdmin.readonlyBlocked(); return; }
+    if (!confirm('确认关闭此问题？')) return;
+    try {
+      const r = await fetch(jingruiAdmin.api('/api/quality/resolve'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({issue_key: key}) });
+      const d = await r.json();
+      if (d.success) { const row = document.getElementById('irow-' + key); if (row) row.remove(); }
+      else alert(d.error || '关闭失败');
+    } catch(e) { alert(e.message); }
+  };
+
+  document.getElementById('issuesRefreshBtn')?.addEventListener('click', loadIssues);
+  document.getElementById('staffChangesRefreshBtn')?.addEventListener('click', loadStaffChanges);
+  jingruiAdmin.applyReadonlyState();
+})();
+
+</script>
+</body>
+</html>

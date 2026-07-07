@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>小麦课包预检报告</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; color: #1f2937; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 1rem 0 1.5rem; }
+  .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+  .card strong { display: block; font-size: 1.4rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  .sev-error { background: #fef2f2; }
+  .sev-warn { background: #fffbeb; }
+  .sev-info { background: #f0f9ff; }
+  code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>小麦课包 Excel 导入前预检</h1>
+<p class="meta">
+  输入: <code>/Users/sardguo/Desktop/AI工作台/暂存/小麦课包预检_20260701/sample_course_packages.csv</code><br/>
+  输出目录: <code>/Users/sardguo/Desktop/AI工作台/暂存/小麦课包预检_20260701</code><br/>
+  读取模式: csv(utf-8-sig) · 生成时间: 2026-07-01 11:39:12
+</p>
+<p><span class="badge" style="background:#dc2626">未通过</span>
+  &nbsp; error 1 · warn 3 · info 2</p>
+
+<div class="cards">
+  <div class="card"><span>数据行</span><strong>5</strong></div>
+  <div class="card"><span>文件名识别校区</span><strong>—</strong></div>
+  <div class="card"><span>姓名缺失率</span><strong>0.0%</strong></div>
+  <div class="card"><span>手机号缺失率</span><strong>20.0%</strong></div>
+  <div class="card"><span>重复组合</span><strong>1</strong></div>
+</div>
+
+<h2>必需列检查</h2>
+<table>
+<thead><tr><th>期望列（候选）</th><th>映射字段</th><th>状态</th></tr></thead>
+<tbody><tr><td>学员姓名/student_name</td><td>student_name</td><td>✓</td></tr><tr><td>课程名称/course_name</td><td>course_name</td><td>✓</td></tr><tr><td>购买数量/购买课时</td><td>purchased_qty</td><td>✓</td></tr><tr><td>消耗数量/消耗课时</td><td>consumed_qty</td><td>✓</td></tr><tr><td>剩余数量/剩余课时</td><td>sheet_remaining_qty</td><td>✓</td></tr><tr><td>剩余课消金额</td><td>remaining_amount</td><td>✓</td></tr></tbody>
+</table>
+
+<h2>告警明细（前 500 条）</h2>
+<table>
+<thead><tr><th>级别</th><th>类别</th><th>行号</th><th>说明</th></tr></thead>
+<tbody><tr class='sev-info'><td>info</td><td>手机号缺失</td><td></td><td>缺失率 20.0%（1/5 行）</td></tr><tr class='sev-error'><td>error</td><td>校区不在白名单</td><td></td><td>「未知校区X」出现 1 次；允许 10 校区或 8 课包导出校区</td></tr><tr class='sev-warn'><td>warn</td><td>节数逻辑异常</td><td>2</td><td>消耗(10.0) &gt; 购买+赠送+退转(8.0)；学员=李四 课包=暑假集训</td></tr><tr class='sev-info'><td>info</td><td>核算差</td><td>2</td><td>导出剩余=0.0，核算剩余(购+赠-消+退)=-2.00；学员=李四（退转课包常见）</td></tr><tr class='sev-warn'><td>warn</td><td>有效期格式</td><td>5</td><td>无法解析: 无效日期</td></tr><tr class='sev-warn'><td>warn</td><td>重复组合</td><td>3</td><td>学员=王五 / 课包=U8常规班 / 校区=一中校区 重复 2 次（行: 3, 4）</td></tr></tbody>
+</table>
+
+<h2>归一化预览（前 30 行，手机号已脱敏）</h2>
+<table>
+<thead><tr><th>校区</th><th>学员</th><th>手机尾号</th><th>课程</th><th>剩余节数</th><th>有效期</th></tr></thead>
+<tbody><tr><td>一中校区</td><td>张三</td><td>***5678</td><td>U8常规班</td><td>12.0</td><td>2026-12-31</td></tr><tr><td>一中校区</td><td>李四</td><td></td><td>暑假集训</td><td>0.0</td><td>2025-01-01</td></tr><tr><td>一中校区</td><td>王五</td><td>***1111</td><td>U8常规班</td><td>12.0</td><td>2026-12-31</td></tr><tr><td>一中校区</td><td>王五</td><td>***2222</td><td>U8常规班</td><td>12.0</td><td>2026-12-31</td></tr><tr><td>未知校区X</td><td>赵六</td><td>***9999</td><td>私教课</td><td>6.0</td><td>无效日期</td></tr></tbody>
+</table>
+
+<p class="meta">完整预览见 <code>normalized_preview.csv</code>；机器可读告警见 <code>warnings.csv</code>。本工具只读本地，不写生产、不上传。</p>
+</body>
+</html>

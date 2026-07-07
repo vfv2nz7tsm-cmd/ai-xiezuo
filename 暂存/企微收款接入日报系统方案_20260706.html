@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企微收款接入日报系统方案 · 2026-07-06</title>
+<style>
+  :root {
+    --ink: #1f2933; --sub: #52606d; --line: #e4e7eb; --bg: #f7f8fa;
+    --accent: #2563eb; --accent-bg: #eff6ff;
+    --ok: #16803c; --ok-bg: #ecfdf3;
+    --warn: #b45309; --warn-bg: #fffbeb;
+    --danger: #b91c1c; --danger-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.7; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+  header { border-bottom: 3px solid var(--accent); padding-bottom: 18px; margin-bottom: 28px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  .meta { color: var(--sub); font-size: 14px; }
+  .meta span { margin-right: 18px; }
+  h2 { font-size: 20px; margin: 40px 0 14px; padding-left: 12px; border-left: 4px solid var(--accent); }
+  h3 { font-size: 16px; margin: 24px 0 10px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin: 14px 0; }
+  .tldr { background: var(--accent-bg); border: 1px solid #bfdbfe; border-radius: 10px; padding: 18px 22px; }
+  .tldr ol { margin: 8px 0 0; padding-left: 22px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; white-space: nowrap; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-right: 6px; }
+  .tag-p0 { background: var(--danger-bg); color: var(--danger); }
+  .tag-p1 { background: var(--accent-bg); color: var(--accent); }
+  .tag-p2 { background: var(--warn-bg); color: var(--warn); }
+  .tag-p3 { background: #f3f4f6; color: var(--sub); }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  ul.check { list-style: none; padding-left: 4px; }
+  ul.check li::before { content: "☐ "; color: var(--accent); font-weight: 700; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; text-align: center; font-size: 14px; }
+  .flow .box { display: inline-block; background: var(--accent-bg); border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 16px; margin: 6px 4px; }
+  .flow .arrow { color: var(--sub); margin: 0 4px; }
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn); padding: 10px 16px; border-radius: 0 8px 8px 0; font-size: 14px; margin: 12px 0; }
+  footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>企业微信收款 → 鲸锐日报系统接入方案</h1>
+  <div class="meta">
+    <span>📅 2026-07-06</span>
+    <span>📝 方案：Claude Code</span>
+    <span>🔨 实施：Cursor（§7.3 分工）</span>
+    <span>✅ 部署前审核：Codex / Claude</span>
+  </div>
+</header>
+
+<div class="tldr">
+  <strong>结论先行</strong>
+  <ol>
+    <li>企微官方接口 <code>externalpay/get_bill_list</code> 能拉全量收款+退款流水，字段够用，技术上完全可接。</li>
+    <li>生产已有同构范式（小麦只读同步 + 日对账表 + routes 扩展 + timer），照抄即可，<strong>全程不动 app.py</strong>。</li>
+    <li>校区归属双保险（已确认<strong>每校区一个商户号</strong>）：主依据 <code>mch_id</code> → 校区映射（资金实际入账校区）；兜底 <code>payee_userid</code> → <code>staff_wecom_map</code> → <code>staff_members.campus</code>。</li>
+    <li>唯一前置卡点：<strong>企微后台把自建应用加入「对外收款-可调用接口的应用」</strong>，需老板操作一次（约 10 分钟）。</li>
+  </ol>
+</div>
+
+<h2>一、API 能力边界（已核实官方文档）</h2>
+<table>
+  <tr><th>项</th><th>结论</th></tr>
+  <tr><td>接口</td><td><code>POST https://qyapi.weixin.qq.com/cgi-bin/externalpay/get_bill_list</code></td></tr>
+  <tr><td>入参</td><td><code>begin_time</code>/<code>end_time</code>（秒级时间戳，跨度≤1个月）、<code>payee_userid</code>（可选）、<code>cursor</code>/<code>limit</code>（≤1000，游标分页）</td></tr>
+  <tr><td>关键返回字段</td><td><code>transaction_id</code>（主键）、<code>bill_type</code>（0收款/1退款）、<code>trade_state</code>、<code>pay_time</code>、<code>external_userid</code>（付款人）、<code>payee_userid</code>（收款成员）、<code>total_fee</code>（<strong>单位为分</strong>）、<code>total_refund_fee</code>、<code>payment_type</code>、<code>mch_id</code>、<code>remark</code>、<code>refund_list</code>、<code>commodity_list</code></td></tr>
+  <tr><td>权限</td><td>自建应用需在企微后台配置到「对外收款-可调用接口的应用」；只返回应用<strong>可见范围内</strong>收款人的记录</td></tr>
+  <tr><td>注意</td><td>2023-12 起不能用系统应用 secret，必须走自建应用 secret（现有 <code>secure/wecom.json</code> 可复用）</td></tr>
+</table>
+
+<h2>二、总体架构（复用小麦范式）</h2>
+<div class="flow">
+  <span class="box">企微 API</span><span class="arrow">─只读拉取→</span>
+  <span class="box">tools/wecom_pay_sync.py</span><span class="arrow">→</span>
+  <span class="box">reports.sqlite3 新表</span><br>
+  <span class="arrow">↓ jingrui-wecom-pay-sync.timer（每日 06:40 / 22:40，错开小麦 20 分钟）</span><br>
+  <span class="box">tools/reconcile_wecom_daily.py</span><span class="arrow">→</span>
+  <span class="box">wecom_pay_reconcile_daily</span><br>
+  <span class="arrow">↓</span><br>
+  <span class="box">routes/wecom_pay.py（register_route，不动 app.py）</span><span class="arrow">→</span>
+  <span class="box">summary.html「企微实收与对账」板块</span>
+</div>
+
+<h2>三、数据设计</h2>
+
+<h3>3.1 流水原始层 <code>wecom_pay_bills</code></h3>
+<pre><code>CREATE TABLE wecom_pay_bills (
+    transaction_id   TEXT PRIMARY KEY,          -- 企微交易单号
+    bill_type        INTEGER NOT NULL,          -- 0收款 / 1退款
+    trade_state      INTEGER,                   -- 1完成 / 3完成有退款
+    pay_time         TEXT NOT NULL,
+    pay_date         TEXT NOT NULL,             -- 'YYYY-MM-DD'（索引用）
+    external_userid  TEXT,                      -- 付款人（家长企微ID）
+    payee_userid     TEXT,                      -- 收款成员
+    campus           TEXT DEFAULT '',           -- 主按 mch_id 映射，payee_userid 兜底
+    total_fee        REAL NOT NULL DEFAULT 0,   -- 元（入库时 /100）
+    total_refund_fee REAL NOT NULL DEFAULT 0,
+    payment_type     INTEGER,
+    mch_id           TEXT,
+    remark           TEXT DEFAULT '',
+    raw_json         TEXT NOT NULL,
+    sync_run_id      INTEGER,
+    updated_at       TEXT NOT NULL
+);</code></pre>
+
+<h3>3.2 对账层 <code>wecom_pay_reconcile_daily</code>（对齐 xiaomai_reconcile_daily 风格）</h3>
+<pre><code>CREATE TABLE wecom_pay_reconcile_daily (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reconcile_date TEXT NOT NULL,
+    campus TEXT NOT NULL,
+    wecom_amt REAL DEFAULT 0,   -- 企微净实收（收款-退款）
+    dr_amt REAL DEFAULT 0,      -- 日报提报实收
+    xm_amt REAL DEFAULT 0,      -- 小麦录单金额
+    wecom_dr_diff REAL DEFAULT 0,
+    wecom_xm_diff REAL DEFAULT 0,
+    status TEXT DEFAULT 'ok',   -- ok / warn / unmapped
+    note TEXT DEFAULT '',
+    UNIQUE(reconcile_date, campus)
+);</code></pre>
+
+<h3>3.3 口径规则（写进代码注释和页面说明）</h3>
+<table>
+  <tr><th>#</th><th>规则</th></tr>
+  <tr><td>1</td><td>金额统一<strong>元</strong>，入库时 <code>total_fee / 100</code></td></tr>
+  <tr><td>2</td><td>净实收 = 当日收款 − 当日退款；退款按退款发生日冲减，不回溯改收款日</td></tr>
+  <tr><td>3</td><td><strong>企微实收 ≠ 全部实收</strong>：对公转账、现金不在此口径，页面标注"企微渠道实收"，差异分级提示不直接判错</td></tr>
+  <tr><td>4</td><td>校区归属（<strong>每校区一个商户号，已确认</strong>）：主依据 <code>mch_id → config/wecom_mch_campus.json</code>（10 条映射）；映射不到兜底走 <code>payee_userid → staff_wecom_map</code>；两条链路都断进"未归属"桶，管理员人工归属回写（本方案唯一写接口）。mch_id 与 payee 归属不一致时（如 A 校员工用 B 校收款码）以 mch_id 为准，note 记录差异供排查</td></tr>
+  <tr><td>5</td><td>付款人 <code>external_userid</code> 先存后用，家长↔学员映射留给 P3，不阻塞本期</td></tr>
+  <tr><td>6</td><td>对账容差：日差异 ≤1 元视为 ok（分转元舍入），超过 warn</td></tr>
+</table>
+
+<h2>四、实施清单</h2>
+
+<h3><span class="tag tag-p0">P0 前置</span>老板操作（约 10 分钟）</h3>
+<div class="card">
+<ul class="check">
+  <li>管理后台（work.weixin.qq.com）→ 应用管理 → 系统应用<strong>「对外收款」</strong> → 「API/可调用接口的应用」→ 勾选日报自建应用</li>
+  <li>应用管理 → 日报自建应用 → <strong>「企业可信 IP」</strong>确认含 <code>81.70.174.77</code>（官方要求：仅可信 IP 可调对外收款接口）</li>
+  <li><span class="tag tag-ok">已确认</span>商户号结构：<strong>每校区一个商户号</strong>，mch_id 作校区归属主依据（2026-07-06）</li>
+  <li>整理 10 校区商户号对照清单（企微后台可查；或 P1 首灌后从流水 DISTINCT mch_id 反查，老板对一次名）</li>
+  <li>确认所有会收款的员工都在应用<strong>可见范围</strong>内（不在范围 = 漏账）</li>
+</ul>
+</div>
+
+<h3><span class="tag tag-p1">P1</span>同步落库（只读，无业务风险）</h3>
+<table>
+  <tr><th>项</th><th>内容</th></tr>
+  <tr><td>新文件</td><td><code>tools/wecom_pay_sync.py</code>（仿 xiaomai_sync.py：游标分页、按 transaction_id upsert、失败告警走 ops_alerts）</td></tr>
+  <tr><td>校区映射</td><td><code>config/wecom_mch_campus.json</code>（mch_id → 校区，10 条；首灌后 DISTINCT mch_id 反查确认后固化）</td></tr>
+  <tr><td>拉取窗口</td><td>每次拉最近 3 天（覆盖晚到退款）；首灌近 1 个月，按月分段</td></tr>
+  <tr><td>凭证</td><td>复用 <code>secure/wecom.json</code>（600 权限）；需单独 secret 则加 <code>pay_secret</code> 键，绝不进代码/日志</td></tr>
+  <tr><td>timer</td><td><code>jingrui-wecom-pay-sync.timer</code>：每日 06:40 / 22:40</td></tr>
+  <tr><td>安全</td><td>只调 1 个读接口，无写方法；<code>contact_info</code>（姓名/电话）不出现在任何前端接口</td></tr>
+</table>
+
+<h3><span class="tag tag-p2">P2</span>对账 + 页面</h3>
+<table>
+  <tr><th>项</th><th>内容</th></tr>
+  <tr><td>对账脚本</td><td><code>tools/reconcile_wecom_daily.py</code>：日×校区聚合，比对日报提报与小麦录单，写对账表</td></tr>
+  <tr><td>新路由</td><td><code>routes/wecom_pay.py</code>：<code>GET /api/wecom-pay/daily</code>、<code>GET /api/wecom-pay/reconcile/daily</code>、<code>GET /api/wecom-pay/unmapped</code>、<code>POST /api/wecom-pay/assign-campus</code>（仅管理员，写 audit_logs）</td></tr>
+  <tr><td>页面</td><td>summary.html 增「企微实收与对账」板块：各校区净实收、三方差异标色、未归属角标</td></tr>
+  <tr><td>告警</td><td>warn 项接入现有 ops_alerts 日报推送</td></tr>
+</table>
+
+<h3><span class="tag tag-p3">P3 暂缓</span>提报预填与家长映射（P1/P2 数据质量验证后启动）</h3>
+<div class="card">
+  提报页"当日实收"预填企微口径值，人工确认微调；<code>external_userid</code> ↔ 学员映射，打通家长级收款历史与续费提醒。
+</div>
+
+<h2>五、操作纪律与部署顺序</h2>
+<div class="note">
+  <strong>不动 app.py</strong>；若实施中发现必须动，先 <code>cp app.py app.py.bak.wecom_pay_&lt;时间戳&gt;</code> 并回报原因。生产写操作（建 timer、重启 service）需老板显式批准后 Cursor 执行。凭证只进 secure/，不进 doc / commit / 日志 / Obsidian。
+</div>
+<p>部署顺序：<strong>P1 上线 → 观察 2~3 天数据质量 → P2 上线</strong>。每步部署后 <code>tools/smoke_test.sh</code> 全绿；P2 上线时给 smoke_test.sh 追加新 GET 接口快照。</p>
+
+<h2>六、验证方式（完成标准）</h2>
+<table>
+  <tr><th>阶段</th><th>验证</th></tr>
+  <tr><td><span class="tag tag-p1">P1</span></td><td>① sync 手跑退出码 0；② 抽 1 天流水与老板手机端企微收款账单<strong>逐笔核对</strong>金额和笔数；③ 退款记录正确落库</td></tr>
+  <tr><td><span class="tag tag-p2">P2</span></td><td>① 3 个 GET 接口 curl 结构正确；② summary.html 浏览器实测渲染正常；③ 人为构造一笔差异确认 warn 标色；④ smoke_test.sh 全绿</td></tr>
+  <tr><td><span class="tag tag-ok">回滚</span></td><td>新表 DROP 即回滚；routes 文件删除+重启即回滚；timer disable 即停；app.py 未动无需回滚</td></tr>
+</table>
+
+<h2>七、风险与已知限制</h2>
+<table>
+  <tr><th>#</th><th>风险</th><th>应对</th></tr>
+  <tr><td>1</td><td>员工不在应用可见范围 → 其收款拉不到</td><td>P0 检查项；对账差异会暴露漏账</td></tr>
+  <tr><td>2</td><td>企微 4.1.0+ 部分商户号记录不返回第三方应用</td><td>自建应用不受此限；P1 逐笔核对确认无缺漏</td></tr>
+  <tr><td>3</td><td>API 单次跨度 1 个月，历史深度未知</td><td>P1 首灌实测企微侧保留时长</td></tr>
+  <tr><td>4</td><td>新开校区/换商户号后映射缺条目 → 流水进未归属桶</td><td>页面角标提醒，不静默丢失；补一条映射即恢复。员工离职、跨校区代收不影响归属（mch_id = 资金实际入账校区）</td></tr>
+</table>
+
+<footer>
+  源文件：/Users/sardguo/Desktop/AI工作台/暂存/企微收款接入日报系统方案_20260706.md ·
+  API 依据：企业微信开发者中心「获取对外收款记录」（developer.work.weixin.qq.com/document/24937）·
+  生产现状核查：2026-07-06 只读检查 81.70.174.77:/opt/jingrui-daily-v2
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小麦自动薪酬 P0+P1 交付说明</title>
+<style>
+body{font-family:-apple-system,"PingFang SC",sans-serif;max-width:900px;margin:32px auto;padding:0 20px;line-height:1.6;color:#0f1622}
+h1{font-size:22px} h2{font-size:16px;margin-top:28px;border-left:4px solid #1e2a3b;padding-left:10px}
+.ok{color:#1f7a57;font-weight:600}.warn{color:#b45309}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
+th,td{border:1px solid #e4e8ee;padding:8px;text-align:left}
+th{background:#f8fafc}
+code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>小麦自动薪酬 P0+P1 · 交付说明</h1>
+<p>执行：Cursor · 2026-07-05 · 规格来源：<code>02-AI上下文包/Cursor交接_小麦自动薪酬P0P1开发规格_20260705.md</code></p>
+
+<h2>P0 · 小麦定时同步修复</h2>
+<ul>
+<li>已备份并修改 <code>/etc/systemd/system/jingrui-xiaomai-sync.service</code>，删除失效参数 <code>--with-courses</code></li>
+<li>手动触发同步 run_id=85，<span class="ok">status=success</span>（16:01→16:09）</li>
+<li><code>xiaomai_hour_accounts</code> MAX(updated_at)=2026-07-05 16:09:42</li>
+<li><code>xiaomai_trades</code> MAX(updated_at)=2026-07-05 16:09:33</li>
+<li>未做 P0.1（<code>--skip-hour-accounts</code>）：单次同步约 8 分钟，早晚两轮可接受</li>
+</ul>
+
+<h2>P1 · 预填接口 + 前端</h2>
+<table>
+<tr><th>文件</th><th>动作</th></tr>
+<tr><td><code>routes/commission_prefill.py</code></td><td>新增 GET /api/commission-report/prefill</td></tr>
+<tr><td><code>routes/__init__.py</code></td><td>+ import commission_prefill</td></tr>
+<tr><td><code>html/commission_report.html</code></td><td>+「从小麦预填」按钮与提示面板</td></tr>
+</table>
+<p>未改动：app.py、salary.py、xiaomai_sync.py、commission_report.py 逻辑</p>
+
+<h2>自测基准（一中 2026-06）</h2>
+<table>
+<tr><th>检查项</th><th>结果</th></tr>
+<tr><td>8 名员工 new_sign/renew/full/consume</td><td class="ok">全部对上</td></tr>
+<tr><td>校长 target=180000 / campus_rev=154161 / personal_rev=11564</td><td class="ok">对上</td></tr>
+<tr><td>未归属签单合计 18353</td><td class="ok">对上</td></tr>
+<tr><td>卜涛请求 prefill → 403</td><td class="ok">对上</td></tr>
+<tr><td>湖畔/二中/实验二小/十二小 campus_refund</td><td class="ok">±1 元内</td></tr>
+<tr><td>smoke_test.sh</td><td class="ok">通过</td></tr>
+</table>
+
+<h2>校长怎么用</h2>
+<ol>
+<li>企微打开 <a href="https://jrsport.cn/entry.html">entry.html</a>，选校区+校长姓名</li>
+<li>更多功能 → 月度提佣提报</li>
+<li>选月份 → 点 <strong>从小麦预填</strong> → 核对补漏 → 提交提报</li>
+</ol>
+
+<h2>回滚</h2>
+<ul>
+<li>路由/HTML：<code>*.bak.prefill_20260705_160341</code></li>
+<li>同步 service：<code>jingrui-xiaomai-sync.service.bak.fix_args_*</code></li>
+<li>重启：<code>systemctl restart daily-report-container</code></li>
+</ul>
+</body>
+</html>

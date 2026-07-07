@@ -1,0 +1,3 @@
+﻿campus,name,role,report_date,status,missing_reason,amended_url
+一中校区,示例教练甲,coach,2026-06-28,missing_lesson_sessions,payload 无 lesson_sessions,https://jrsport.cn/coach.html?date=2026-06-28&campus=%E4%B8%80%E4%B8%AD%E6%A0%A1%E5%8C%BA&name=%E7%A4%BA%E4%BE%8B%E6%95%99%E7%BB%83%E7%94%B2
+一中校区,示例教练甲,coach,2026-06-25,missing_lesson_sessions,lesson_sessions 为空数组,https://jrsport.cn/coach.html?date=2026-06-25&campus=%E4%B8%80%E4%B8%AD%E6%A0%A1%E5%8C%BA&name=%E7%A4%BA%E4%BE%8B%E6%95%99%E7%BB%83%E7%94%B2

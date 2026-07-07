@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>一中校区 6月课时费补填清单</title><style>
+:root{--bg:#f6f3ec;--ink:#24201a;--muted:#746b5f;--card:#fffaf0;--line:#ded5c4;--red:#b42318;--green:#027a48;--blue:#175cd3;--amber:#b54708;}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 56px}.hero{border:1px solid var(--line);background:linear-gradient(135deg,#fffaf0,#efe6d6);border-radius:24px;padding:28px;box-shadow:0 18px 40px rgba(60,44,20,.08)}h1{margin:0 0 8px;font-size:32px;letter-spacing:-.5px}.sub{color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 24px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.card b{display:block;font-size:16px;margin-bottom:6px}.section{margin-top:24px}.section h2{font-size:22px;margin:0 0 12px}.table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.table th{background:#efe6d6;text-align:left;font-size:13px;color:#4d4031}.table tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums}.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}.tag.red{background:#fee4e2;color:var(--red)}.tag.green{background:#dcfae6;color:var(--green)}.tag.blue{background:#d1e9ff;color:var(--blue)}.tag.amber{background:#fef0c7;color:var(--amber)}.person{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.person h3{margin:0 0 10px;font-size:20px}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}.mini{width:100%;border-collapse:collapse}.mini td{padding:6px 0;border-bottom:1px dashed #e7ddca}.mini tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.callout{border-left:4px solid var(--amber);background:#fff8e8;padding:12px 14px;border-radius:12px;margin-top:12px}.ok{border-left-color:var(--green);background:#effcf3}.bad{border-left-color:var(--red);background:#fff1f0}.footer{margin-top:28px;color:var(--muted);font-size:13px}@media(max-width:900px){.cards,.grid{grid-template-columns:1fr}.wrap{padding:20px 14px}.table{font-size:13px}}
+</style></head>
+<body><main class='wrap'>
+<section class='hero'>
+<h1>一中校区 · 6月课时费补填清单</h1>
+<p class='sub'>生成时间：2026-07-04 11:39 ｜ 数据源：生产日报系统 2026-06 薪酬实时 API + 校区人工反馈。NYBO 比赛带队课本清单不计入。</p>
+</section>
+<div class='cards'><div class='card'><b>主要根因</b><span>卜涛、张强龙是 lesson_sessions 漏填；常浩、冯利宁是全/半价课节和签到表不一致。</span></div><div class='card'><b>公式结论</b><span>不改公式。跳绳体能/体验课仍按正常课时费公式；NYBO 带队课本次不计入 6 月课时费。</span></div><div class='card'><b>重算时点</b><span>补完日报课节和消课金额后，等 6 月满意度导入，再在薪酬页全量“重新计算”。</span></div></div>
+<section class='section'><h2>一页汇总</h2>
+<table class='table'><thead><tr><th>教练</th><th class='num'>人工课节</th><th class='num'>系统实时课节</th><th class='num'>人工应发</th><th class='num'>系统实时</th><th class='num'>实时差额</th><th>根因</th></tr></thead><tbody>
+<tr>
+<td><b>卜涛</b><br><span class='muted'>中级 / 80元</span></td>
+<td class='num'>39全 / 6半</td>
+<td class='num'>29全 / 3半</td>
+<td class='num'>3,360</td>
+<td class='num'>2,440</td>
+<td class='num'><span class='tag red'>少发 920</span></td>
+<td>lesson_sessions 漏填 13 节，正好对应 +10 全价 +3 半价 = 920 元。</td>
+</tr>
+<tr>
+<td><b>张强龙</b><br><span class='muted'>初级 / 70元</span></td>
+<td class='num'>23全 / 22半</td>
+<td class='num'>19全 / 15半</td>
+<td class='num'>2,380</td>
+<td class='num'>1,669.5</td>
+<td class='num'><span class='tag red'>少发 710.5</span></td>
+<td>两层问题：漏填 11 节净差（+4 全价 +7 半价=525 元）；日报消课低于小麦，系数从 1.0 掉到 0.8，少 185.5 元。</td>
+</tr>
+<tr>
+<td><b>常浩</b><br><span class='muted'>中级 / 80元</span></td>
+<td class='num'>21全 / 18半</td>
+<td class='num'>22全 / 18半</td>
+<td class='num'>2,400</td>
+<td class='num'>2,480</td>
+<td class='num'><span class='tag amber'>多发 80</span></td>
+<td>没有漏填日期；实时课节比人工多 1 节全价。薪酬页 2440 是旧草稿，实时 API 已是 2480。</td>
+</tr>
+<tr>
+<td><b>冯利宁</b><br><span class='muted'>初级 / 70元</span></td>
+<td class='num'>20全 / 15半</td>
+<td class='num'>21全 / 19半</td>
+<td class='num'>1,925</td>
+<td class='num'>2,135</td>
+<td class='num'><span class='tag amber'>多发 210</span></td>
+<td>没有漏填日期；实时课节比人工多 1 节全价 +4 节半价。薪酬页 1505 是旧草稿，不能按它判断。</td>
+</tr></tbody></table>
+<div class='callout'><b>注意：</b>“薪酬页库存值”里常浩 2440、冯利宁 1505 是旧草稿/旧库存，不等于实时重算值；补完日报并导入满意度后需要统一点“重新计算”。</div>
+</section>
+<section class='section'><h2>逐人补填清单</h2>
+<div class='person'>
+<h3>卜涛</h3>
+<div class='grid'>
+  <div>
+    <table class='mini'>
+      <tr><td>人工核对课节</td><td class='num'><b>39 全 / 6 半</b></td></tr>
+      <tr><td>系统实时课节</td><td class='num'>29 全 / 3 半</td></tr>
+      <tr><td>人工应发</td><td class='num'><b>3,360</b></td></tr>
+      <tr><td>系统实时应发</td><td class='num'>2,440</td></tr>
+      <tr><td>实时差额</td><td class='num'><b>少发 920</b></td></tr>
+    </table>
+  </div>
+  <div>
+    <table class='mini'>
+      <tr><td>消课任务</td><td class='num'>35000</td></tr>
+      <tr><td>系统日报消课</td><td class='num'>28044.71</td></tr>
+      <tr><td>人工/小麦消课</td><td class='num'>28053</td></tr>
+      <tr><td>个人消课系数</td><td class='num'>1.0</td></tr>
+      <tr><td>薪酬页库存值</td><td class='num'>2,440</td></tr>
+    </table>
+  </div>
+</div>
+<div class='callout'><b>处理建议：</b>补 6/03、6/05、6/06、6/07、6/09 的课节明细；按签到表分配 10 节全价、3 节半价。不要录入 NYBO 带队课。</div>
+
+<div class='callout bad'><b>有课无课节明细的日期</b>
+<table class='table' style='margin-top:8px'><thead><tr><th>日期</th><th class='num'>日报 lessons</th><th class='num'>当日消课</th></tr></thead><tbody><tr><td>2026-06-03</td><td class='num'>1</td><td class='num'>305.4</td></tr><tr><td>2026-06-05</td><td class='num'>1</td><td class='num'>580.0</td></tr><tr><td>2026-06-06</td><td class='num'>5</td><td class='num'>2735.14</td></tr><tr><td>2026-06-07</td><td class='num'>5</td><td class='num'>3271.47</td></tr><tr><td>2026-06-09</td><td class='num'>1</td><td class='num'>337.0</td></tr></tbody></table>
+</div>
+</div>
+<div class='person'>
+<h3>张强龙</h3>
+<div class='grid'>
+  <div>
+    <table class='mini'>
+      <tr><td>人工核对课节</td><td class='num'><b>23 全 / 22 半</b></td></tr>
+      <tr><td>系统实时课节</td><td class='num'>19 全 / 15 半</td></tr>
+      <tr><td>人工应发</td><td class='num'><b>2,380</b></td></tr>
+      <tr><td>系统实时应发</td><td class='num'>1,669.5</td></tr>
+      <tr><td>实时差额</td><td class='num'><b>少发 710.5</b></td></tr>
+    </table>
+  </div>
+  <div>
+    <table class='mini'>
+      <tr><td>消课任务</td><td class='num'>30000</td></tr>
+      <tr><td>系统日报消课</td><td class='num'>20246.00</td></tr>
+      <tr><td>人工/小麦消课</td><td class='num'>24383</td></tr>
+      <tr><td>个人消课系数</td><td class='num'>系统0.8 / 人工应1.0</td></tr>
+      <tr><td>薪酬页库存值</td><td class='num'>1,669.5</td></tr>
+    </table>
+  </div>
+</div>
+<div class='callout'><b>处理建议：</b>补 6/04、6/05、6/06、6/07、6/08、6/09 的课节明细；并把 6 月日报消课口径核到小麦 24383 左右，使个人消课系数回到 1.0。</div>
+
+<div class='callout bad'><b>有课无课节明细的日期</b>
+<table class='table' style='margin-top:8px'><thead><tr><th>日期</th><th class='num'>日报 lessons</th><th class='num'>当日消课</th></tr></thead><tbody><tr><td>2026-06-04</td><td class='num'>1</td><td class='num'>536.0</td></tr><tr><td>2026-06-05</td><td class='num'>1</td><td class='num'>447.0</td></tr><tr><td>2026-06-06</td><td class='num'>5</td><td class='num'>2125.0</td></tr><tr><td>2026-06-07</td><td class='num'>4</td><td class='num'>2057.0</td></tr><tr><td>2026-06-08</td><td class='num'>1</td><td class='num'>320.0</td></tr><tr><td>2026-06-09</td><td class='num'>1</td><td class='num'>288.0</td></tr></tbody></table>
+</div>
+</div>
+<div class='person'>
+<h3>常浩</h3>
+<div class='grid'>
+  <div>
+    <table class='mini'>
+      <tr><td>人工核对课节</td><td class='num'><b>21 全 / 18 半</b></td></tr>
+      <tr><td>系统实时课节</td><td class='num'>22 全 / 18 半</td></tr>
+      <tr><td>人工应发</td><td class='num'><b>2,400</b></td></tr>
+      <tr><td>系统实时应发</td><td class='num'>2,480</td></tr>
+      <tr><td>实时差额</td><td class='num'><b>多发 80</b></td></tr>
+    </table>
+  </div>
+  <div>
+    <table class='mini'>
+      <tr><td>消课任务</td><td class='num'>30000</td></tr>
+      <tr><td>系统日报消课</td><td class='num'>25495.00</td></tr>
+      <tr><td>人工/小麦消课</td><td class='num'>24647</td></tr>
+      <tr><td>个人消课系数</td><td class='num'>1.0</td></tr>
+      <tr><td>薪酬页库存值</td><td class='num'>2,440</td></tr>
+    </table>
+  </div>
+</div>
+<div class='callout'><b>处理建议：</b>逐节对签到表：若人工 21 全 +18 半为准，删除/改半价 1 节系统多记的全价课；若系统有凭证，则人工差额应改为 +80。</div>
+<div class='callout ok'><b>未发现 lessons>0 但 lesson_sessions 为空的日期。</b> 问题集中在全/半价课节数量与签到表不一致，需要逐节核对。</div>
+</div>
+<div class='person'>
+<h3>冯利宁</h3>
+<div class='grid'>
+  <div>
+    <table class='mini'>
+      <tr><td>人工核对课节</td><td class='num'><b>20 全 / 15 半</b></td></tr>
+      <tr><td>系统实时课节</td><td class='num'>21 全 / 19 半</td></tr>
+      <tr><td>人工应发</td><td class='num'><b>1,925</b></td></tr>
+      <tr><td>系统实时应发</td><td class='num'>2,135</td></tr>
+      <tr><td>实时差额</td><td class='num'><b>多发 210</b></td></tr>
+    </table>
+  </div>
+  <div>
+    <table class='mini'>
+      <tr><td>消课任务</td><td class='num'>20000</td></tr>
+      <tr><td>系统日报消课</td><td class='num'>17492.00</td></tr>
+      <tr><td>人工/小麦消课</td><td class='num'>17496.8</td></tr>
+      <tr><td>个人消课系数</td><td class='num'>1.0</td></tr>
+      <tr><td>薪酬页库存值</td><td class='num'>1,505</td></tr>
+    </table>
+  </div>
+</div>
+<div class='callout'><b>处理建议：</b>逐节对签到表：若人工 20 全 +15 半为准，需删/改 1 节全价、4 节半价；改完后再全量重算。</div>
+<div class='callout ok'><b>未发现 lessons>0 但 lesson_sessions 为空的日期。</b> 问题集中在全/半价课节数量与签到表不一致，需要逐节核对。</div>
+</div></section>
+<section class='section'><h2>陆少伟说明</h2><div class='person'><h3>陆少伟</h3><p>教练主管，片区为一中+十二小。preview 里本人课时费为 0 是制度设计；需要核的是片区 2% 消课提成，不是个人课时费。系统可算出的个人课节明细为 12 全 + 5 半，基础 1305，按系数后 1174.5，但不进月薪。</p></div></section>
+<section class='section'><h2>执行顺序</h2>
+<table class='table'><tbody>
+<tr><td><b>1</b></td><td>卜涛、张强龙：先补漏填日期的 lesson_sessions，课节全/半价按签到表到场人数录入。</td></tr>
+<tr><td><b>2</b></td><td>张强龙：同步核日报 consume_amt，把系统消课从 20246 核到小麦口径约 24383，使系数回到 1.0。</td></tr>
+<tr><td><b>3</b></td><td>常浩、冯利宁：逐节比对系统课节与签到表，决定删/改系统多出的全价或半价课。</td></tr>
+<tr><td><b>4</b></td><td>满意度导入后，薪酬页全量“重新计算”，再导出最终核对表。</td></tr>
+</tbody></table>
+</section>
+<p class='footer'>本清单只处理一中 6月课时费核对，不包含 NYBO 带队课，也不处理跨月提佣补发。</p>
+</main></body></html>

@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小麦经营中台 · 鲸锐</title>
+<style>
+  /* ============================================
+     鲸锐日报系统 · 共享样式 v2 (Executive Slate)
+     ============================================ */
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --accent-2:     #8b5a16;
+    --success:      #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn:         #b27a1f;
+    --warn-soft:    #faf2e2;
+    --danger:       #b9332f;
+    --danger-soft:  #fdecea;
+    --info:         #276b8f;
+    --info-soft:    #e8f1f6;
+    --coach:        #1f7a57;
+    --coach-soft:   #e6f3ec;
+    --consult:      #276b8f;
+    --consult-soft: #e8f1f6;
+    --principal:    #6b4f8a;
+    --principal-soft: #efeaf5;
+    --gold:         #b27a1f;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --muted-2:    #8893a7;
+    --line:       #e4e8ee;
+    --line-2:     #eef1f5;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --shadow-1: 0 1px 2px rgba(15, 22, 34, 0.04);
+    --shadow-2: 0 2px 8px rgba(15, 22, 34, 0.06), 0 1px 2px rgba(15, 22, 34, 0.04);
+    --shadow-3: 0 8px 24px rgba(15, 22, 34, 0.08), 0 2px 6px rgba(15, 22, 34, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "tnum" 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  input, select { -webkit-appearance: none; appearance: none; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 2.5vw, 28px) 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .page-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+  .page-head .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+    white-space: nowrap; min-height: 34px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { border-color: var(--brand-3); color: var(--brand); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-2); }
+
+  .link-btn {
+    background: transparent; border: 0; color: var(--brand-3);
+    font-size: 12px; font-weight: 500; cursor: pointer; padding: 0;
+  }
+  .link-btn:hover { color: var(--brand); text-decoration: underline; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 20px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .card-header .meta { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+
+  /* ─── KPI grid ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .kpi {
+    background: var(--surface); padding: 18px 20px 16px;
+    display: flex; flex-direction: column; gap: 6px; min-height: 100px;
+  }
+  .kpi-label {
+    font-size: 11.5px; color: var(--muted); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  }
+  .source-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .source-tag.human {
+    background: oklch(93% 0.06 150);
+    color: oklch(45% 0.14 150);
+  }
+  .source-tag.estimate {
+    background: oklch(95% 0.05 50);
+    color: oklch(52% 0.13 50);
+  }
+  .source-tag.xiaomai {
+    background: oklch(94% 0.05 220);
+    color: oklch(50% 0.12 220);
+  }
+  .data-note {
+    background: oklch(96% 0.02 220);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    align-items: start;
+    line-height: 1.5;
+  }
+  .data-note code {
+    background: oklch(92% 0.03 220);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+  }
+  .kpi-value {
+    font-size: 24px; font-weight: 600; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink);
+    word-break: break-all;
+  }
+  .kpi-trend { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ─── Filter strip ─── */
+  .filter-strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 18px;
+  }
+  .filter-divider { width: 1px; height: 22px; background: var(--line); }
+  .label-mini { font-size: 12px; color: var(--muted); }
+  .filter-strip select, .filter-strip input {
+    padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    font-size: 13px; background: var(--surface); color: var(--ink);
+    min-height: 32px;
+  }
+  .filter-strip input[type="search"] { min-width: 200px; }
+  .filter-strip select:focus, .filter-strip input:focus {
+    outline: none; border-color: var(--brand-3);
+    box-shadow: 0 0 0 3px rgba(74, 108, 149, 0.16);
+  }
+
+  /* ─── Notice ─── */
+  .notice {
+    padding: 12px 16px; border-radius: var(--radius);
+    border: 1px solid var(--info-soft); background: var(--info-soft);
+    color: var(--ink-2); font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .notice::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--info); flex-shrink: 0;
+  }
+  .notice.error { border-color: var(--danger-soft); background: var(--danger-soft); }
+  .notice.error::before { background: var(--danger); }
+
+  /* ─── Status pills / role tags ─── */
+  .role-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 500; line-height: 1.4; white-space: nowrap;
+  }
+  .role-tag::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+  }
+  .role-tag.normal { background: var(--coach-soft); color: var(--coach); }
+  .role-tag.potential { background: var(--accent-soft); color: var(--accent-2); }
+  .role-tag.history { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .role-tag.normal::before, .role-tag.potential::before { background: currentColor; }
+  .role-tag.history::before { background: var(--muted); }
+
+  .recon-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 500;
+  }
+  .recon-status::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  }
+  .recon-status.match { background: var(--success-soft); color: var(--success); }
+  .recon-status.diff { background: var(--danger-soft); color: var(--danger); }
+  .recon-status.pending { background: var(--warn-soft); color: var(--warn); }
+  .recon-status.empty { background: var(--surface-2); color: var(--muted); }
+
+  /* ─── Tables ─── */
+  table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-2); }
+  th {
+    background: var(--surface); font-weight: 500; color: var(--muted);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  td { color: var(--ink); }
+  td.num, th.num {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right;
+  }
+  td.right, th.right { text-align: right; }
+  td.center, th.center { text-align: center; }
+  td.muted { color: var(--muted); }
+  td.diff-bad { color: var(--danger); font-weight: 600; font-family: var(--font-mono); }
+  td.diff-ok  { color: var(--success); font-family: var(--font-mono); }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -1px; }
+
+  /* ─── Campus row (校区核对) ─── */
+  .campus-list { display: flex; flex-direction: column; gap: 8px; }
+  .campus-row {
+    display: grid; grid-template-columns: 110px 1fr 1fr 92px;
+    gap: 14px; align-items: center;
+    padding: 12px 14px; border-radius: var(--radius);
+    background: var(--surface-2); border: 1px solid var(--line-2);
+  }
+  .campus-row .campus-name { font-weight: 600; color: var(--ink); font-size: 13px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--brand-soft); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: inherit;
+                background: linear-gradient(90deg, var(--brand-3), var(--accent)); }
+  .campus-row .metric-sub { color: var(--muted); font-size: 11.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .campus-row .diff-cell {
+    text-align: right; font-family: var(--font-mono); font-weight: 600;
+    font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .diff-cell.bad { color: var(--danger); }
+  .diff-cell.ok  { color: var(--success); }
+
+  /* ─── Student campus cards ─── */
+  .student-cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  .student-campus-card {
+    padding: 14px; border-radius: var(--radius);
+    background: var(--surface-2); border: 1px solid var(--line-2);
+    cursor: pointer; transition: border-color 0.12s, background 0.12s;
+  }
+  .student-campus-card:hover {
+    border-color: var(--brand-3);
+    background: var(--brand-soft);
+  }
+  .student-campus-card .name { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+  .student-campus-card .total {
+    font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--brand); line-height: 1.1; margin-bottom: 8px;
+  }
+  .weekly-freq-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    margin: 0 0 14px 0;
+  }
+  .weekly-freq-pill {
+    padding: 10px 12px; border-radius: var(--radius);
+    background: var(--surface-2); border: 1px solid var(--line-2);
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .weekly-freq-pill .k { font-size: 11px; color: var(--muted); }
+  .weekly-freq-pill .v { font-size: 18px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .weekly-freq-note { font-size: 11.5px; color: var(--muted); margin: 0 0 12px 0; }
+  .student-campus-card .freq {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px;
+  }
+  .student-campus-card .freq span {
+    font-size: 10px; padding: 3px 4px; border-radius: 6px; text-align: center;
+    background: #fff; border: 1px solid var(--line-2); color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .student-campus-card .split {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+
+  /* ─── Inventory cards (KPI 子) ─── */
+  .inv-kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .inv-kpi {
+    background: var(--surface); padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 4px; min-height: 84px;
+  }
+  .inv-kpi .label { font-size: 11.5px; color: var(--muted); }
+  .inv-kpi .value {
+    font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--ink); letter-spacing: -0.015em;
+  }
+  .inv-kpi .sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ─── Anomaly box ─── */
+  .anomaly {
+    display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
+    border-radius: var(--radius); background: var(--danger-soft);
+    border-left: 3px solid var(--danger); margin-bottom: 8px;
+  }
+  .anomaly.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .anomaly .pill {
+    flex: 0 0 auto; color: #fff; background: var(--danger);
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  }
+  .anomaly.warn .pill { background: var(--warn); }
+  .anomaly strong { font-size: 13px; color: var(--ink); }
+  .anomaly .desc { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.55; }
+
+  .empty { text-align: center; padding: 28px; color: var(--muted); font-size: 13px; }
+  .pager {
+    display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+    flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 12.5px;
+  }
+
+  /* ─── Skeleton ─── */
+  .skeleton {
+    min-height: 100px;
+    background: linear-gradient(90deg, rgba(0,0,0,.04), rgba(0,0,0,.07), rgba(0,0,0,.04));
+    background-size: 200% 100%;
+    animation: shine 1.2s infinite;
+    border-radius: var(--radius);
+  }
+  @keyframes shine { to { background-position: -200% 0; } }
+
+  /* ─── Live status ─── */
+  .live-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 12px;
+  }
+  .live-status .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1180px) {
+    .page { padding: 18px 18px 80px; }
+    .kpi-grid, .inv-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .student-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .page { padding: 14px 14px 80px; gap: 12px; }
+    .page-head { flex-direction: column; gap: 12px; }
+    .page-head h1 { font-size: 19px; }
+    .head-actions { width: 100%; flex-wrap: wrap; }
+    .card { padding: 14px; border-radius: var(--radius); }
+    .card-header { flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filter-strip { padding: 10px 12px; }
+    .filter-strip select, .filter-strip input[type="search"] { flex: 1; min-width: 120px; }
+    .campus-row { grid-template-columns: 1fr; }
+    .campus-row .diff-cell { text-align: left; }
+    .table-scroll { margin: 0 -14px; padding: 0 14px; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 12px 80px; }
+    .kpi-grid, .inv-kpi-grid { grid-template-columns: 1fr 1fr; }
+    .student-cards { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 20px; }
+  }
+
+  /* ─── 日常运营快报 ─── */
+  .ops-brief-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .ops-brief-grid .kpi { min-height: 88px; }
+  .followup-list { display: flex; flex-direction: column; gap: 8px; }
+  .followup {
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .followup.high { border-color: #f0c4c3; background: var(--danger-soft); }
+  .followup.medium { border-color: #f0ddb8; background: var(--warn-soft); }
+  .followup .tag {
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+    background: var(--brand-soft); color: var(--brand-2); white-space: nowrap;
+  }
+  .followup.high .tag { background: var(--danger); color: #fff; }
+  .followup.medium .tag { background: var(--warn); color: #fff; }
+  .mini-table td, .mini-table th { padding: 7px 10px; font-size: 12px; }
+  .ops-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 960px) {
+    .ops-brief-grid { grid-template-columns: repeat(2, 1fr); }
+    .ops-two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ─── 分区标题 ─── */
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    margin: 22px 2px 4px; color: var(--muted);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .section-title::before { content: ''; width: 3px; height: 14px; background: var(--brand); border-radius: 2px; }
+  .section-title:first-of-type { margin-top: 4px; }
+
+  /* ─── 总览分组 ─── */
+  .overview-sub { color: var(--muted); font-size: 11.5px; font-weight: 600; margin: 4px 2px 8px; letter-spacing: 0.04em; }
+
+  /* ─── 折叠卡（点击展开）─── */
+  details.fold {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden;
+  }
+  details.fold > summary {
+    list-style: none; cursor: pointer; padding: 15px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    user-select: none;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary .sum-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  details.fold > summary h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+  details.fold > summary .desc { color: var(--muted); font-size: 12px; }
+  details.fold > summary .sum-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  details.fold > summary .sum-meta { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+  details.fold > summary .chev {
+    width: 18px; height: 18px; color: var(--muted-2); transition: transform 0.18s ease; flex-shrink: 0;
+  }
+  details.fold[open] > summary .chev { transform: rotate(90deg); }
+  details.fold[open] > summary { border-bottom: 1px solid var(--line-2); }
+  .fold-body { padding: 16px 20px 20px; }
+  .fold-body > .filter-strip:first-child { padding-top: 0; }
+
+  #followupList { max-height: 360px; overflow: auto; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <h1>小麦经营中台</h1>
+      <p class="sub">默认查看本月截至今日经营结果 · 跟进与课消核对看最近完整日报日</p>
+    </div>
+    <div class="head-actions">
+      <span class="live-status" id="liveStatus"><span class="dot"></span><span id="liveStatusText">就绪</span></span>
+      <input type="date" id="dateInput" class="filter-strip-input" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--surface);min-height:34px;">
+      <button class="btn btn-ghost" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/></svg>
+        刷新核对
+      </button>
+    </div>
+  </header>
+
+  <div class="notice" id="syncNotice">正在读取小麦同步状态...</div>
+
+  <!-- ============ 1. 要跟进的（重点置顶，标题随日期变）============ -->
+  <div class="section-title" id="sectionFocusTitle">昨日重点</div>
+  <section class="card" id="followupsCard">
+    <div class="card-header">
+      <div>
+        <h2 id="followupsTitle">昨日要跟进的</h2>
+        <p class="desc" id="followupsDesc">基于选定日期的退费 · 新签差异 · 缺勤 · 续费 · 沉睡学员</p>
+      </div>
+      <span class="meta" id="followupCount">—</span>
+    </div>
+    <div class="followup-list" id="followupList"><div class="skeleton"></div></div>
+  </section>
+
+  <!-- ============ 2. 全公司总览（先看总的）============ -->
+  <div class="section-title">全公司总览</div>
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 id="overviewTitle">昨日经营总览</h2>
+        <p class="desc" id="opsBriefDesc">昨日（2026-07-02）· 小麦成交 PAID 口径 + 日报课消核对</p>
+      </div>
+      <span class="meta" id="signupReconcileStatus">—</span>
+    </div>
+
+    <div class="overview-sub" id="overviewSubTrade">成交</div>
+    <div class="ops-brief-grid" id="opsBriefMetrics">
+      <div class="kpi"><div class="kpi-label">新签</div><div class="kpi-value">—</div><div class="kpi-trend">加载中</div></div>
+      <div class="kpi"><div class="kpi-label">退费</div><div class="kpi-value">—</div><div class="kpi-trend">加载中</div></div>
+      <div class="kpi"><div class="kpi-label">转课</div><div class="kpi-value">—</div><div class="kpi-trend">加载中</div></div>
+      <div class="kpi"><div class="kpi-label">订单净额</div><div class="kpi-value">—</div><div class="kpi-trend">加载中</div></div>
+      <div class="kpi"><div class="kpi-label">新签核对</div><div class="kpi-value">—</div><div class="kpi-trend">日报 vs 小麦</div></div>
+    </div>
+
+    <div class="overview-sub" id="overviewSubConsume" style="margin-top:14px;">学员与课消</div>
+    <div class="kpi-grid" id="metrics">
+      <div class="kpi"><div class="kpi-label">总学员</div><div class="kpi-value">—</div><div class="kpi-trend">加载中...</div></div>
+      <div class="kpi"><div class="kpi-label">小麦课消</div><div class="kpi-value">—</div><div class="kpi-trend">加载中...</div></div>
+      <div class="kpi"><div class="kpi-label">日报课消</div><div class="kpi-value">—</div><div class="kpi-trend">加载中...</div></div>
+      <div class="kpi"><div class="kpi-label">订单净额</div><div class="kpi-value">—</div><div class="kpi-trend">加载中...</div></div>
+    </div>
+    <div class="data-note" id="metricsDataNote" style="margin-top:12px;">
+      <span class="icon" aria-hidden="true">ℹ️</span>
+      <span class="text">
+        <strong>数据说明：</strong>
+        小麦课消日期为 <code>checkedDate</code>，可能与实际上课日期有偏移；日报课消以教练人工填报为准，两者差异仅作核对参考。
+      </span>
+    </div>
+  </section>
+
+  <!-- ============ 3. 分校区总览（铺开展示）============ -->
+  <div class="section-title">分校区总览</div>
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>校区核对</h2>
+        <p class="desc">小麦上课记录 vs 日报汇总 · 差额 ≥ ¥100 标红</p>
+      </div>
+      <span class="meta" id="campusReconStatus">—</span>
+    </div>
+    <div class="campus-list" id="campusList"><div class="skeleton"></div></div>
+
+    <details class="fold" style="margin-top:16px;margin-bottom:0;border-radius:var(--radius);">
+      <summary>
+        <div class="sum-main"><h2 style="font-size:13px;">逐校区明细对账</h2><span class="desc">课消 / 订单净额 / 营收差异（元，差额 ≥ ¥100 标红）</span></div>
+        <div class="sum-right"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </summary>
+      <div class="fold-body" style="padding:14px 0 4px;">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>校区</th>
+                <th class="num">学员</th><th class="num">在读</th>
+                <th class="num">小麦课消</th><th class="num">日报课消</th><th class="num">课消差异</th>
+                <th class="num">小麦订单净额</th><th class="num">日报营收</th><th class="num">营收差异</th>
+              </tr>
+            </thead>
+            <tbody id="detailRows"><tr><td colspan="9" class="empty">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 4. 运营明细（点击展开）============ -->
+  <div class="section-title">运营明细 · 点击展开</div>
+
+  <!-- 经营快报明细 -->
+  <details class="fold" id="opsBriefCard">
+    <summary>
+      <div class="sum-main"><h2>经营快报明细</h2><span class="desc">顾问成交排行 · 校区新签核对</span></div>
+      <div class="sum-right"><span class="sum-meta">顾问 / 校区维度</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="ops-two-col">
+        <div>
+          <div class="card-header" style="margin-bottom:8px;"><h2 style="font-size:13px;">顾问成交排行</h2></div>
+          <div class="table-scroll"><table class="mini-table"><thead><tr><th>顾问</th><th class="num">新签笔</th><th class="num">新签额</th><th class="num">退费笔</th></tr></thead><tbody id="consultantRankRows"><tr><td colspan="4" class="empty">加载中</td></tr></tbody></table></div>
+        </div>
+        <div>
+          <div class="card-header" style="margin-bottom:8px;"><h2 style="font-size:13px;">校区新签核对</h2></div>
+          <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th class="num">日报人</th><th class="num">小麦笔</th><th class="num">差</th></tr></thead><tbody id="signupReconcileRows"><tr><td colspan="4" class="empty">加载中</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 出勤与教练 -->
+  <details class="fold" id="attendanceCoachCard">
+    <summary>
+      <div class="sum-main"><h2>出勤与教练</h2><span class="desc" id="attendanceDesc">实到率 · 缺勤 · 近7日教练带课</span></div>
+      <div class="sum-right"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="ops-brief-grid" id="attendanceMetrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+        <div class="kpi"><div class="kpi-label">实到</div><div class="kpi-value">—</div></div>
+        <div class="kpi"><div class="kpi-label">缺勤</div><div class="kpi-value">—</div></div>
+        <div class="kpi"><div class="kpi-label">请假</div><div class="kpi-value">—</div></div>
+        <div class="kpi"><div class="kpi-label">实到率</div><div class="kpi-value">—</div></div>
+      </div>
+      <div class="ops-two-col">
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>教练</th><th class="num">课次</th><th class="num">课时</th><th class="num">活跃天</th></tr></thead><tbody id="coachRows"><tr><td colspan="5" class="empty">加载中</td></tr></tbody></table></div>
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>学员</th><th class="num">缺勤天</th><th>最近</th></tr></thead><tbody id="absenceStreakRows"><tr><td colspan="4" class="empty">加载中</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 潜客与班级 -->
+  <details class="fold" id="leadsClassCard">
+    <summary>
+      <div class="sum-main"><h2>潜客与班级健康度</h2><span class="desc" id="leadsClassDesc">潜在学员 · 近7日新录入 · 空班/低满班</span></div>
+      <div class="sum-right"><span class="sum-meta" id="classAlertCount">—</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="ops-two-col">
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>姓名</th><th>状态</th><th>录入日</th><th>电话</th></tr></thead><tbody id="leadsRows"><tr><td colspan="5" class="empty">加载中</td></tr></tbody></table></div>
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>班级</th><th class="num">人数</th><th>状态</th><th>提示</th></tr></thead><tbody id="classHealthRows"><tr><td colspan="5" class="empty">加载中</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 续费机会 -->
+  <details class="fold" id="renewalCard">
+    <summary>
+      <div class="sum-main"><h2>续费机会</h2><span class="desc">估算剩余 ≤3 节 · 在读但近4周未上课</span></div>
+      <div class="sum-right"><span class="sum-meta">估算口径</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="ops-two-col">
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>学员</th><th class="num">剩余节</th><th class="num">约¥</th></tr></thead><tbody id="lowBalanceRows"><tr><td colspan="4" class="empty">加载中</td></tr></tbody></table></div>
+        <div class="table-scroll"><table class="mini-table"><thead><tr><th>校区</th><th>学员</th><th>班级</th><th>电话</th></tr></thead><tbody id="inactiveRows"><tr><td colspan="4" class="empty">加载中</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 学员档案 -->
+  <details class="fold">
+    <summary>
+      <div class="sum-main"><h2>学员档案</h2><span class="desc" id="studentStatus">按校区归档 · 搜索 / 导出</span></div>
+      <div class="sum-right"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="filter-strip" style="padding: 0 0 14px 0;">
+        <span class="label-mini">校区</span>
+        <select id="studentCampus"><option value="">全部校区</option></select>
+        <div class="filter-divider"></div>
+        <span class="label-mini">状态</span>
+        <select id="studentType">
+          <option value="">全部状态</option>
+          <option value="NORMAL">在读</option>
+          <option value="POTENTIAL">潜在</option>
+          <option value="HISTORY">历史</option>
+        </select>
+        <div class="filter-divider"></div>
+        <input id="studentSearch" type="search" placeholder="搜索姓名 / 电话 / 班级">
+        <button class="btn btn-primary" id="studentSearchBtn" type="button">查询</button>
+        <button class="btn btn-ghost" id="studentExportBtn" type="button">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出 CSV
+        </button>
+      </div>
+
+      <p class="weekly-freq-note" id="weeklyFreqNote">在读学员近4周实际上课频次</p>
+      <div class="weekly-freq-strip" id="weeklyFreqTotals">
+        <div class="weekly-freq-pill"><span class="k">一周1练</span><span class="v">—</span></div>
+        <div class="weekly-freq-pill"><span class="k">一周2练</span><span class="v">—</span></div>
+        <div class="weekly-freq-pill"><span class="k">一周3练</span><span class="v">—</span></div>
+        <div class="weekly-freq-pill"><span class="k">一周4练+</span><span class="v">—</span></div>
+        <div class="weekly-freq-pill"><span class="k">近4周未上课</span><span class="v">—</span></div>
+      </div>
+
+      <div class="student-cards" id="studentCampusCards"><div class="skeleton"></div></div>
+
+      <div class="table-scroll" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>校区</th><th>姓名</th><th>状态</th><th>电话</th><th>班级</th><th>周练</th>
+              <th>最近上课</th><th class="num">出勤</th><th class="num">课时</th><th class="num">订单净额</th>
+            </tr>
+          </thead>
+          <tbody id="studentRows">
+            <tr><td colspan="10" class="empty">请选择校区或输入姓名后查询学员明细</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <button class="btn btn-ghost" id="studentPrevBtn" type="button">上一页</button>
+        <span id="studentPageInfo">第 0 / 0 页</span>
+        <button class="btn btn-ghost" id="studentNextBtn" type="button">下一页</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- 课时库存核算（含风险明细 + 未估算订单）-->
+  <details class="fold">
+    <summary>
+      <div class="sum-main"><h2>课时库存核算</h2><span class="desc" id="inventoryBasis">估算口径 · 库存分布 · 低库存风险 · 未估算订单</span></div>
+      <div class="sum-right"><span class="sum-meta">正式余额以小麦为准</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div class="inv-kpi-grid" id="inventoryMetrics">
+        <div class="inv-kpi"><div class="label">核算剩余课时</div><div class="value">—</div><div class="sub">加载中...</div></div>
+        <div class="inv-kpi"><div class="label">核算库存金额</div><div class="value">—</div><div class="sub">加载中...</div></div>
+        <div class="inv-kpi"><div class="label">购买+赠送</div><div class="value">—</div><div class="sub">加载中...</div></div>
+        <div class="inv-kpi"><div class="label">日报累计扣减</div><div class="value">—</div><div class="sub">加载中...</div></div>
+      </div>
+      <div class="data-note">
+        <span class="icon" aria-hidden="true">ℹ️</span>
+        <span class="text">
+          <strong>库存说明：</strong>
+          库存课时为估算口径，不包含早期 168 元引流课包与大量赠课记录，不能作为官方余额或扣费依据。
+        </span>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div><h2 style="font-size:13px;">校区库存分布</h2></div>
+          <span class="meta">估算剩余课时</span>
+        </div>
+        <div class="campus-list" id="inventoryCampus"><div class="skeleton"></div></div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div><h2 style="font-size:13px;">库存风险明细</h2><p class="desc">优先显示低库存与负库存订单</p></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>校区</th><th>学员</th><th>订单号</th>
+                <th class="num">实收净额</th><th class="num">折算单价</th>
+                <th class="num">已折算课时</th><th class="num">已匹配消耗</th>
+                <th class="num">可确认剩余</th><th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryRows"><tr><td colspan="9" class="empty">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div><h2 style="font-size:13px;">未纳入库存估算的订单</h2><p class="desc">缺少课时单价匹配，需人工补价</p></div>
+        </div>
+        <div id="unknownOrders"><div class="empty">暂无</div></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 异常提示 -->
+  <details class="fold">
+    <summary>
+      <div class="sum-main"><h2>异常提示</h2><span class="desc">系统自动追踪的对账异常</span></div>
+      <div class="sum-right"><span class="sum-meta" id="anomalyCount">—</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </summary>
+    <div class="fold-body">
+      <div id="anomalies"><div class="empty">暂无异常</div></div>
+    </div>
+  </details>
+
+</div>
+
+<script>
+(() => {
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+  const money = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+  const moneyRaw = (n) => Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+  let studentPage = 1;
+  let studentTotalPages = 0;
+
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  function toDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  const todayKey = toDateKey(today);
+  const yesterdayKey = toDateKey(yesterday);
+  $('dateInput').value = todayKey;
+
+  function monthStartKey(dateStr) {
+    return `${(dateStr || todayKey).slice(0, 7)}-01`;
+  }
+
+  function effectiveDailyDate(endDate) {
+    return endDate === todayKey ? yesterdayKey : endDate;
+  }
+
+  function mtdContextLabel(endDate) {
+    const parts = (endDate || '').split('-');
+    const full = `本月截至${dateContextLabel(endDate).short}（${monthStartKey(endDate)}～${endDate}）`;
+    return { short: '本月', full };
+  }
+
+  /** 根据选定日期返回「今日/昨日/7月2日」等标签，避免标题写死「今日」却对昨天数据 */
+  function dateContextLabel(dateStr) {
+    if (dateStr === todayKey) return { short: '今日', full: `今日（${dateStr}）` };
+    if (dateStr === yesterdayKey) return { short: '昨日', full: `昨日（${dateStr}）` };
+    const parts = (dateStr || '').split('-');
+    if (parts.length === 3) {
+      const m = Number(parts[1]), d = Number(parts[2]);
+      if (m && d) return { short: `${m}月${d}日`, full: `${m}月${d}日（${dateStr}）` };
+    }
+    return { short: dateStr || '选定日', full: dateStr || '选定日' };
+  }
+
+  function updateDateLabels(endDate, dailyDate = effectiveDailyDate(endDate)) {
+    const daily = dateContextLabel(dailyDate);
+    const mtd = mtdContextLabel(endDate);
+    const el = (id, text) => { const n = $(id); if (n) n.textContent = text; };
+    el('sectionFocusTitle', `${daily.short}重点`);
+    el('followupsTitle', `${daily.short}要跟进的`);
+    el('overviewTitle', `${mtd.short}经营总览`);
+    el('opsBriefDesc', `${mtd.full} · 小麦成交 PAID 口径 + 日报新签核对`);
+    el('followupsDesc', `基于 ${dailyDate} 的退费 · 新签差异 · 缺勤 · 续费 · 沉睡学员`);
+    el('overviewSubTrade', `成交（${monthStartKey(endDate)}～${endDate} · 小麦 PAID 口径）`);
+    el('overviewSubConsume', `${daily.short}学员与课消核对（${dailyDate}）`);
+  }
+  updateDateLabels(todayKey, yesterdayKey);
+
+  async function api(path) {
+    const sep = path.includes('?') ? '&' : '?';
+    const resp = await fetch(`${path}`, { cache: 'no-store' });
+    const data = await resp.json();
+    if (!resp.ok || data.success === false) throw new Error(data.error || '请求失败');
+    return data;
+  }
+
+  function showLoadError(err) {
+    $('syncNotice').classList.add('error');
+    $('syncNotice').textContent = `读取失败：${err.message || err}`;
+  }
+
+  function sourceTag(kind) {
+    if (kind === 'human') return '<span class="source-tag human">人工填报</span>';
+    if (kind === 'xiaomai') return '<span class="source-tag xiaomai">小麦同步</span>';
+    if (kind === 'estimate') return '<span class="source-tag estimate">估算口径</span>';
+    return '';
+  }
+
+  function renderOps(ops) {
+    if (!ops) return;
+    const brief = ops.brief || {};
+    const recon = ops.signup_reconcile || {};
+    const att = ops.attendance || {};
+    const coaches = ops.coaches || {};
+    const leads = ops.leads || {};
+    const classes = ops.class_health || {};
+    const renewal = ops.renewal || {};
+    const followups = ops.followups || [];
+
+    $('opsBriefDesc').textContent = `${dateContextLabel(ops.date || '').full} · 小麦成交 PAID 口径 + 日报课消核对`;
+    const reconStatus = recon.status === 'ok' ? '核对一致' : (recon.status === 'warn' ? '轻微差异' : '需核对');
+    $('signupReconcileStatus').textContent = `日报 ${recon.daily_new_num ?? '—'} 人 · 小麦 ${recon.xiaomai_signup_count ?? '—'} 笔 · ${reconStatus}`;
+
+    const briefItems = [
+      { label: '新签', value: money(brief.signup?.amount), sub: `${brief.signup?.count || 0} 笔` },
+      { label: '退费', value: money(brief.refund?.amount), sub: `${brief.refund?.count || 0} 笔` },
+      { label: '转课', value: money(brief.transfer?.amount), sub: `${brief.transfer?.count || 0} 笔` },
+      { label: '订单净额', value: money(brief.net_amount), sub: '新签-退费' },
+      { label: '新签核对', value: `${recon.daily_new_num ?? 0} / ${recon.xiaomai_signup_count ?? 0}`, sub: `差 ${recon.diff ?? 0} 人` },
+    ];
+    $('opsBriefMetrics').innerHTML = briefItems.map(it => `
+      <div class="kpi"><div class="kpi-label">${esc(it.label)}</div><div class="kpi-value">${esc(it.value)}</div><div class="kpi-trend">${esc(it.sub)}</div></div>
+    `).join('');
+
+    $('consultantRankRows').innerHTML = (brief.consultant_rank || []).slice(0, 12).map(r => `
+      <tr><td>${esc(r.name)}</td><td class="num">${fmt(r.signup_count)}</td><td class="num">${moneyRaw(r.signup_amount)}</td><td class="num">${fmt(r.refund_count)}</td></tr>
+    `).join('') || `<tr><td colspan="4" class="empty">${esc(dateContextLabel(ops.date || '').short)}无成交记录</td></tr>`;
+
+    $('signupReconcileRows').innerHTML = (recon.by_campus || []).slice(0, 12).map(r => {
+      const bad = Math.abs(r.diff || 0) >= 2;
+      return `<tr><td>${esc(r.campus)}</td><td class="num">${fmt(r.daily_new_num)}</td><td class="num">${fmt(r.xiaomai_signup_count)}</td><td class="num ${bad ? 'diff-bad' : 'diff-ok'}">${r.diff > 0 ? '+' : ''}${fmt(r.diff)}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" class="empty">暂无</td></tr>`;
+
+    const t = att.totals || {};
+    $('attendanceDesc').textContent = `${dateContextLabel(ops.date || '').full} 点名实到率 ${att.attend_rate ?? 0}% · 教练近7日（至 ${ops.date || ''}）`;
+    $('attendanceMetrics').innerHTML = [
+      { label: '实到', value: fmt(t.attend) },
+      { label: '缺勤', value: fmt(t.absence) },
+      { label: '请假', value: fmt(t.leave) },
+      { label: '实到率', value: `${att.attend_rate ?? 0}%` },
+    ].map(it => `<div class="kpi"><div class="kpi-label">${esc(it.label)}</div><div class="kpi-value">${esc(it.value)}</div></div>`).join('');
+
+    $('coachRows').innerHTML = (coaches.by_teacher || []).slice(0, 15).map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.teacher)}</td><td class="num">${fmt(r.sessions)}</td><td class="num">${fmt(r.hours)}</td><td class="num">${fmt(r.active_days)}</td></tr>
+    `).join('') || `<tr><td colspan="5" class="empty">暂无</td></tr>`;
+
+    $('absenceStreakRows').innerHTML = (att.absence_streak || []).slice(0, 15).map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.student_name)}</td><td class="num">${fmt(r.absence_days)}</td><td>${esc(r.last_absence)}</td></tr>
+    `).join('') || `<tr><td colspan="4" class="empty">暂无连续缺勤</td></tr>`;
+
+    const leadRows = [...(leads.new_entries_7d || []).slice(0, 8), ...(leads.potential_recent || []).slice(0, 8)];
+    $('leadsClassDesc').textContent = `潜在 ${leads.potential_total || 0} 人 · 近7日新录入 ${(leads.new_entries_7d || []).length} 人`;
+    $('classAlertCount').textContent = classes.alert_count ? `${classes.alert_count} 个班级需关注` : '班级正常';
+    $('leadsRows').innerHTML = leadRows.map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.student_name)}</td><td>${esc(r.student_type || 'POTENTIAL')}</td><td>${esc(r.created_date || '-')}</td><td>${esc(r.phone || '-')}</td></tr>
+    `).join('') || `<tr><td colspan="5" class="empty">暂无潜客</td></tr>`;
+
+    $('classHealthRows').innerHTML = (classes.alerts || []).slice(0, 15).map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.class_name)}</td><td class="num">${fmt(r.student_num)}</td><td>${esc(r.state || '-')}</td><td>${esc(r.alert)}</td></tr>
+    `).join('') || `<tr><td colspan="5" class="empty">暂无异常班</td></tr>`;
+
+    $('lowBalanceRows').innerHTML = (renewal.low_balance || []).slice(0, 15).map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.student_name)}</td><td class="num">${fmt(r.remaining_lessons)}</td><td class="num">${moneyRaw(r.remaining_amount)}</td></tr>
+    `).join('') || `<tr><td colspan="4" class="empty">暂无低库存</td></tr>`;
+
+    $('inactiveRows').innerHTML = (renewal.inactive_with_enrollment || []).slice(0, 15).map(r => `
+      <tr><td>${esc(r.campus)}</td><td>${esc(r.student_name)}</td><td>${esc(r.class_names || '-')}</td><td>${esc(r.phone || '-')}</td></tr>
+    `).join('') || `<tr><td colspan="4" class="empty">暂无沉睡学员</td></tr>`;
+
+    $('followupCount').textContent = followups.length ? `${followups.length} 条` : '0 条';
+    $('followupList').innerHTML = followups.slice(0, 20).map(f => `
+      <div class="followup ${esc(f.priority || 'low')}">
+        <span class="tag">${esc(f.type)}</span>
+        <div><strong>${esc(f.campus || '')}</strong><div class="desc">${esc(f.message)}</div></div>
+      </div>
+    `).join('') || `<div class="empty">暂无待跟进事项</div>`;
+  }
+
+  function renderMtdBrief(ops) {
+    if (!ops) return;
+    const brief = ops.brief || {};
+    const recon = ops.signup_reconcile || {};
+    const period = ops.start_date && ops.end_date ? `${ops.start_date}～${ops.end_date}` : (ops.date || '');
+    $('opsBriefDesc').textContent = `本月累计（${period}）· 小麦成交 PAID 口径 + 日报新签核对`;
+    const reconStatus = recon.status === 'ok' ? '核对一致' : (recon.status === 'warn' ? '轻微差异' : '需核对');
+    $('signupReconcileStatus').textContent = `本月日报新签 ${recon.daily_new_num ?? '—'} 人 · 小麦 ${recon.xiaomai_signup_count ?? '—'} 笔 · ${reconStatus}`;
+
+    const briefItems = [
+      { label: '本月新签', value: money(brief.signup?.amount), sub: `${brief.signup?.count || 0} 笔` },
+      { label: '本月退费', value: money(brief.refund?.amount), sub: `${brief.refund?.count || 0} 笔` },
+      { label: '本月转课', value: money(brief.transfer?.amount), sub: `${brief.transfer?.count || 0} 笔` },
+      { label: '本月订单净额', value: money(brief.net_amount), sub: '新签-退费' },
+      { label: '本月新签核对', value: `${recon.daily_new_num ?? 0} / ${recon.xiaomai_signup_count ?? 0}`, sub: `差 ${recon.diff ?? 0} 人` },
+    ];
+    $('opsBriefMetrics').innerHTML = briefItems.map(it => `
+      <div class="kpi"><div class="kpi-label">${esc(it.label)}</div><div class="kpi-value">${esc(it.value)}</div><div class="kpi-trend">${esc(it.sub)}</div></div>
+    `).join('');
+
+    $('consultantRankRows').innerHTML = (brief.consultant_rank || []).slice(0, 12).map(r => `
+      <tr><td>${esc(r.name)}</td><td class="num">${fmt(r.signup_count)}</td><td class="num">${moneyRaw(r.signup_amount)}</td><td class="num">${fmt(r.refund_count)}</td></tr>
+    `).join('') || `<tr><td colspan="4" class="empty">本月暂无成交记录</td></tr>`;
+
+    $('signupReconcileRows').innerHTML = (recon.by_campus || []).slice(0, 12).map(r => {
+      const bad = Math.abs(r.diff || 0) >= 2;
+      return `<tr><td>${esc(r.campus)}</td><td class="num">${fmt(r.daily_new_num)}</td><td class="num">${fmt(r.xiaomai_signup_count)}</td><td class="num ${bad ? 'diff-bad' : 'diff-ok'}">${r.diff > 0 ? '+' : ''}${fmt(r.diff)}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" class="empty">暂无</td></tr>`;
+  }
+
+  function renderMetrics(data) {
+    const t = data.totals || {};
+    const consumeGap = (t.daily_consume || 0) - (t.roll_call_cost || 0);
+    const items = [
+      { label: '总学员', value: fmt(t.students_total), tag: 'xiaomai',
+        sub: `在读 ${fmt(t.students_normal)} / 潜在 ${fmt(t.students_potential)} / 历史 ${fmt(t.students_history)}` },
+      { label: '小麦课消', value: money(t.roll_call_cost), tag: 'xiaomai',
+        sub: `${fmt(t.roll_call_students)} 人次 · ${fmt(t.roll_call_hours)} 课时 · checkedDate` },
+      { label: '日报课消', value: money(t.daily_consume), tag: 'human',
+        sub: `差异 ${moneyRaw(consumeGap)} 元 · 教练人工填报` },
+      { label: '订单净额', value: money(t.trade_net), tag: 'xiaomai',
+        sub: `日报营收 ${money(t.daily_revenue)}` },
+    ];
+    $('metrics').innerHTML = items.map(it => `
+      <div class="kpi">
+        <div class="kpi-label">${esc(it.label)} ${sourceTag(it.tag)}</div>
+        <div class="kpi-value">${esc(it.value)}</div>
+        <div class="kpi-trend">${esc(it.sub)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderCampus(data) {
+    const rows = data.by_campus || [];
+    const max = Math.max(...rows.map(r => r.roll_call_cost || r.daily_consume || r.trade_net || 0), 1);
+    $('campusReconStatus').textContent = `${rows.length} 个校区`;
+    $('campusList').innerHTML = rows.map(r => {
+      const consumeWidth = Math.max(3, Math.min(100, ((r.roll_call_cost || r.daily_consume || 0) / max) * 100));
+      const tradeWidth = Math.max(3, Math.min(100, Math.abs(r.trade_net || 0) / max * 100));
+      const gap = r.consume_gap || 0;
+      const gapClass = Math.abs(gap) > 100 ? 'bad' : 'ok';
+      const gapText = (gap > 0 ? '+' : '') + moneyRaw(gap);
+      return `
+        <div class="campus-row">
+          <div class="campus-name">${esc(r.campus)}</div>
+          <div>
+            <div class="bar"><span style="width:${consumeWidth}%"></span></div>
+            <div class="metric-sub">小麦课消 ${money(r.roll_call_cost)} / 日报 ${money(r.daily_consume)}</div>
+          </div>
+          <div>
+            <div class="bar"><span style="width:${tradeWidth}%"></span></div>
+            <div class="metric-sub">订单净额 ${money(r.trade_net)} / 日报营收 ${money(r.daily_revenue)}</div>
+          </div>
+          <div class="diff-cell ${gapClass}">${gapText}</div>
+        </div>
+      `;
+    }).join('') || `<div class="empty">还没有同步到小麦数据</div>`;
+  }
+
+  function renderTable(data) {
+    const rows = data.by_campus || [];
+    $('detailRows').innerHTML = rows.map(r => {
+      const consumeBad = Math.abs(r.consume_gap || 0) > 100;
+      const revenueBad = Math.abs(r.revenue_gap || 0) > 100;
+      return `
+        <tr>
+          <td>${esc(r.campus)}</td>
+          <td class="num">${fmt(r.students_total)}</td>
+          <td class="num">${fmt(r.students_normal)}</td>
+          <td class="num">${money(r.roll_call_cost)}</td>
+          <td class="num">${money(r.daily_consume)}</td>
+          <td class="num ${consumeBad ? 'diff-bad' : 'diff-ok'}">${moneyRaw(r.consume_gap)}</td>
+          <td class="num">${money(r.trade_net)}</td>
+          <td class="num">${money(r.daily_revenue)}</td>
+          <td class="num ${revenueBad ? 'diff-bad' : 'diff-ok'}">${moneyRaw(r.revenue_gap)}</td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="9" class="empty">暂无数据</td></tr>`;
+  }
+
+  function renderAnomalies(data) {
+    const list = data.anomalies || [];
+    $('anomalyCount').textContent = list.length ? `${list.length} 条` : '0 条';
+    $('anomalies').innerHTML = list.map(a => {
+      const sevClass = a.severity === 'high' ? '' : 'warn';
+      const sevText  = a.severity === 'high' ? '高' : '中';
+      return `
+        <div class="anomaly ${sevClass}">
+          <span class="pill">${esc(sevText)}</span>
+          <div>
+            <strong>${esc(a.type)}</strong>
+            <div class="desc">${esc(a.message)}</div>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div class="empty">暂无异常</div>`;
+  }
+
+  function freqVal(wf, n) {
+    if (!wf) return 0;
+    const v = wf[n] ?? wf[String(n)];
+    return v == null ? 0 : v;
+  }
+  function weeklyFreqLabel(n) {
+    n = Number(n || 0);
+    if (n <= 0) return '近4周未上课';
+    if (n >= 4) return '一周4练+';
+    return `一周${n}练`;
+  }
+  function renderWeeklyFreqTotals(data) {
+    const wf = data.weekly_freq_totals || {};
+    const win = data.weekly_freq_window || {};
+    const note = data.weekly_freq_note || (win.start && win.end
+      ? `在读学员近4周实际上课频次（${win.start}～${win.end}）`
+      : '在读学员近4周实际上课频次');
+    const el = $('weeklyFreqTotals');
+    if (!el) return;
+    $('weeklyFreqNote').textContent = note;
+    const items = [
+      ['一周1练', freqVal(wf, 1)],
+      ['一周2练', freqVal(wf, 2)],
+      ['一周3练', freqVal(wf, 3)],
+      ['一周4练+', freqVal(wf, 4)],
+      ['近4周未上课', freqVal(wf, 0)],
+    ];
+    el.innerHTML = items.map(([k,v]) => `<div class="weekly-freq-pill"><span class="k">${esc(k)}</span><span class="v">${fmt(v)}</span></div>`).join('');
+  }
+  function studentTypeLabel(type) {
+    if (type === 'NORMAL') return '在读';
+    if (type === 'POTENTIAL') return '潜在';
+    if (type === 'HISTORY') return '历史';
+    return type || '-';
+  }
+  function studentTypeClass(type) {
+    if (type === 'POTENTIAL') return 'potential';
+    if (type === 'HISTORY') return 'history';
+    return 'normal';
+  }
+
+  function renderStudents(data) {
+    const summary = data.by_campus || [];
+    const selectedCampus = $('studentCampus').value;
+    $('studentCampus').innerHTML = [`<option value="">全部校区</option>`]
+      .concat(summary.map(c => `<option value="${esc(c.campus)}">${esc(c.campus)}</option>`))
+      .join('');
+    $('studentCampus').value = selectedCampus;
+    const pagination = data.pagination || {};
+    studentPage = pagination.page || studentPage;
+    studentTotalPages = pagination.total_pages || 0;
+    $('studentStatus').textContent = `总计 ${fmt((data.totals || {}).total)} 人 · 筛选 ${fmt(pagination.total || 0)} 人 · 当前显示 ${fmt((data.students || []).length)} 人`;
+    $('studentPageInfo').textContent = studentTotalPages ? `第 ${studentPage} / ${studentTotalPages} 页` : '第 0 / 0 页';
+    $('studentPrevBtn').disabled = !pagination.has_prev;
+    $('studentNextBtn').disabled = !pagination.has_next;
+
+    renderWeeklyFreqTotals(data);
+    $('studentCampusCards').innerHTML = summary.map(c => {
+      const wf = c.weekly_freq || {};
+      return `
+      <div class="student-campus-card" data-campus="${esc(c.campus)}">
+        <div class="name">${esc(c.campus)}</div>
+        <div class="total">${fmt(c.total)}</div>
+        <div class="split">
+          <span class="role-tag normal">在读 ${fmt(c.normal)}</span>
+          <span class="role-tag potential">潜在 ${fmt(c.potential)}</span>
+          <span class="role-tag history">历史 ${fmt(c.history)}</span>
+        </div>
+        <div class="freq">
+          <span>1练 ${fmt(freqVal(wf, 1))}</span>
+          <span>2练 ${fmt(freqVal(wf, 2))}</span>
+          <span>3练 ${fmt(freqVal(wf, 3))}</span>
+          <span>4练+ ${fmt(freqVal(wf, 4))}</span>
+        </div>
+      </div>`;
+    }).join('') || `<div class="empty">暂无学员档案</div>`;
+
+    const students = data.students || [];
+    $('studentRows').innerHTML = students.map(s => `
+      <tr>
+        <td>${esc(s.campus)}</td>
+        <td>${esc(s.student_name || '-')}</td>
+        <td><span class="role-tag ${studentTypeClass(s.student_type)}">${esc(studentTypeLabel(s.student_type))}</span></td>
+        <td>${esc(s.phone || '-')}</td>
+        <td>${esc(s.class_names || '-')}</td>
+        <td>${esc(s.weekly_practice_label || weeklyFreqLabel(s.weekly_practice))}</td>
+        <td>${esc(s.last_class_date || '-')}</td>
+        <td class="num">${fmt(s.attend_count)}</td>
+        <td class="num">${fmt(s.class_hours)}</td>
+        <td class="num">${money(s.paid_net)}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="9" class="empty">请选择校区或输入姓名后查询学员明细</td></tr>`;
+
+    Array.from(document.querySelectorAll('.student-campus-card')).forEach(card => {
+      card.addEventListener('click', () => {
+        $('studentCampus').value = card.getAttribute('data-campus') || '';
+        resetStudentPageAndLoad();
+      });
+    });
+  }
+
+  async function loadStudents() {
+    const campus = $('studentCampus').value;
+    const status = $('studentType').value;
+    const q = $('studentSearch').value.trim();
+    const limit = (campus || status || q) ? 120 : 0;
+    const data = await api(`/api/xiaomai/students?limit=${limit}&page=${studentPage}&campus=${encodeURIComponent(campus)}&status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`);
+    renderStudents(data);
+  }
+  async function loadStudentSummary() {
+    const data = await api('/api/xiaomai/students?limit=0');
+    renderStudents(data);
+  }
+  function resetStudentPageAndLoad() {
+    studentPage = 1;
+    loadStudents().catch(showLoadError);
+  }
+
+  function csvCell(value) {
+    const text = String(value == null ? '' : value);
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  async function exportStudents() {
+    const campus = $('studentCampus').value;
+    const status = $('studentType').value;
+    const q = $('studentSearch').value.trim();
+    const data = await api(`/api/xiaomai/students?limit=1000&page=1&campus=${encodeURIComponent(campus)}&status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`);
+    const header = ['校区', '姓名', '状态', '电话', '班级', '周练', '最近上课', '出勤', '课时', '订单净额'];
+    const rows = (data.students || []).map(s => [
+      s.campus, s.student_name, studentTypeLabel(s.student_type), s.phone, s.class_names,
+      s.weekly_practice_label || weeklyFreqLabel(s.weekly_practice),
+      s.last_class_date, s.attend_count, s.class_hours, s.paid_net,
+    ]);
+    const csv = [header].concat(rows).map(row => row.map(csvCell).join(',')).join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `小麦学员档案_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderInventory(data) {
+    const inv = data.inventory || {};
+    const totals = inv.totals || {};
+    const imported = inv.imported_inventory || {};
+    const importedTotals = imported.totals || {};
+    const hasImported = importedTotals.remaining_qty;
+
+    $('inventoryBasis').textContent = hasImported
+      ? `${imported.basis} · 最近导入：${importedTotals.imported_at || '-'}`
+      : (inv.basis || '库存为核对估算口径');
+
+    const items = [
+      {
+        label: '核算剩余课时',
+        tag: 'estimate',
+        value: fmt(importedTotals.net_remaining_qty || importedTotals.remaining_qty || totals.total_remaining_mid),
+        sub: hasImported
+          ? `导入 ${fmt(importedTotals.remaining_qty)} - 日报扣 ${fmt(importedTotals.daily_deduct_hours)}`
+          : `中位估算 ${fmt(totals.total_remaining_mid)} 课时`,
+      },
+      {
+        label: '核算库存金额',
+        tag: 'estimate',
+        value: money(importedTotals.net_remaining_amount || importedTotals.remaining_amount),
+        sub: importedTotals.remaining_amount
+          ? `导入 ${money(importedTotals.remaining_amount)} - 日报扣 ${money(importedTotals.daily_deduct_amount)}`
+          : `待折算订单额 ${money(totals.unknown_order_amount)}`,
+      },
+      {
+        label: '购买+赠送',
+        tag: 'xiaomai',
+        value: fmt((importedTotals.purchased_qty || 0) + (importedTotals.gifted_qty || 0)),
+        sub: hasImported
+          ? `购买 ${fmt(importedTotals.purchased_qty)} / 赠送 ${fmt(importedTotals.gifted_qty)}`
+          : '等待课程表导入',
+      },
+      {
+        label: '日报累计扣减',
+        tag: 'human',
+        value: `${fmt(importedTotals.daily_deduct_hours || 0)} 课时`,
+        sub: importedTotals.deduction_start_date
+          ? `${importedTotals.deduction_start_date} 后 · ${fmt(importedTotals.daily_report_count)} 份日报`
+          : '等待课程表导入',
+      },
+    ];
+    $('inventoryMetrics').innerHTML = items.map(it => `
+      <div class="inv-kpi">
+        <div class="label">${esc(it.label)} ${sourceTag(it.tag)}</div>
+        <div class="value">${esc(it.value)}</div>
+        <div class="sub">${esc(it.sub)}</div>
+      </div>
+    `).join('');
+
+    const campusRows = inv.by_campus || [];
+    const importedRows = imported.by_campus || [];
+    const displayRows = importedRows.length ? importedRows : campusRows;
+    const maxRemain = Math.max(...displayRows.map(r =>
+      Math.max(r.net_remaining_qty || r.remaining_qty || r.total_remaining_mid || r.estimated_remaining_lessons || 0, 0)
+    ), 1);
+
+    $('inventoryCampus').innerHTML = displayRows.map(r => {
+      const value = Math.max(r.net_remaining_qty || r.remaining_qty || r.total_remaining_mid || r.estimated_remaining_lessons || 0, 0);
+      const width = Math.max(3, Math.min(100, (value / maxRemain) * 100));
+      const isBad = (r.net_remaining_qty || r.remaining_qty || 0) < 0 || (r.negative_count || 0) > 0;
+      return `
+        <div class="campus-row">
+          <div class="campus-name">${esc(r.campus)}</div>
+          <div>
+            <div class="bar"><span style="width:${width}%"></span></div>
+            <div class="metric-sub">${importedRows.length
+              ? `导入 ${fmt(r.remaining_qty)} / 日报扣 ${fmt(r.daily_deduct_hours || 0)} / 表内消耗 ${fmt(r.consumed_qty)}`
+              : `可确认剩余 ${fmt(r.estimated_remaining_lessons)} / 中位估算 ${fmt(r.total_remaining_mid)}`}</div>
+          </div>
+          <div class="metric-sub">${importedRows.length
+            ? `报读明细 ${fmt(r.rows_count)} · 核算金额 ${money(r.net_remaining_amount || r.remaining_amount)}`
+            : `待折算订单额 ${money(r.unknown_order_amount)} · 区间 ${fmt(r.total_remaining_low)}-${fmt(r.total_remaining_high)} 课时`}</div>
+          <div class="diff-cell ${isBad ? 'bad' : 'ok'}">${fmt(r.net_remaining_qty || r.remaining_qty || r.total_remaining_mid || r.estimated_remaining_lessons)}</div>
+        </div>
+      `;
+    }).join('') || `<div class="empty">还没有可估算库存数据</div>`;
+
+    const risk = inv.risk_details || [];
+    $('inventoryRows').innerHTML = risk.map(r => {
+      const statusClass = r.status === 'negative' ? 'diff-bad' : (r.status === 'low' ? 'diff-bad' : 'diff-ok');
+      const statusText  = r.status === 'negative' ? '负库存' : (r.status === 'low' ? '低库存' : '正常');
+      const statusPill  = r.status === 'negative' ? '<span class="recon-status diff">负库存</span>'
+                       : r.status === 'low'      ? '<span class="recon-status pending">低库存</span>'
+                       : '<span class="recon-status match">正常</span>';
+      return `
+        <tr>
+          <td>${esc(r.campus)}</td>
+          <td>${esc(r.student_name || '-')}</td>
+          <td>${esc(r.business_no || '-')}</td>
+          <td class="num">${money(r.paid_net)}</td>
+          <td class="num">${money(r.unit_price)}</td>
+          <td class="num">${fmt(r.estimated_purchased_lessons)}</td>
+          <td class="num">${fmt(r.consumed_lessons)}</td>
+          <td class="num ${statusClass}">${fmt(r.estimated_remaining_lessons)}</td>
+          <td>${statusPill}</td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="9" class="empty">暂无可估算库存明细</td></tr>`;
+
+    const unknown = inv.unknown_orders || [];
+    $('unknownOrders').innerHTML = unknown.map(o => `
+      <div class="anomaly warn">
+        <span class="pill">未估</span>
+        <div>
+          <strong>${esc(o.campus)} · ${esc(o.student_name || '-')}</strong>
+          <div class="desc">订单 ${esc(o.business_no || '-')} · 实收净额 ${money(o.paid_net)} · ${esc(o.reason)}</div>
+        </div>
+      </div>
+    `).join('') || `<div class="empty">暂无未估算订单</div>`;
+  }
+
+  async function load() {
+    $('refreshBtn').disabled = true;
+    $('liveStatusText').textContent = '加载中...';
+    try {
+      const endDate = $('dateInput').value;
+      const dailyDate = effectiveDailyDate(endDate);
+      updateDateLabels(endDate, dailyDate);
+      const status = await api('/api/xiaomai/status');
+      const [data, opsDaily, opsMtd] = await Promise.all([
+        api(`/api/xiaomai/dashboard?date=${encodeURIComponent(dailyDate)}`),
+        api(`/api/xiaomai/ops?date=${encodeURIComponent(dailyDate)}`).catch(() => null),
+        api(`/api/xiaomai/ops?mode=mtd&date=${encodeURIComponent(dailyDate)}&end_date=${encodeURIComponent(endDate)}`).catch(() => null),
+      ]);
+      let trendWarn = 0;
+      try {
+        const trend = await api('/api/xiaomai/reconcile/trend?days=30');
+        trendWarn = (trend.trend || []).slice(-7).reduce((s, r) => s + Number(r.warn_count || 0), 0);
+      } catch (e) { /* optional */ }
+      const latest = data.latest_sync || (status.sync_runs || [])[0];
+      $('syncNotice').classList.remove('error');
+      const trendNote = trendWarn ? ` · 近7日对账预警 ${trendWarn} 次` : '';
+      $('syncNotice').textContent = latest
+        ? `最近同步 ${latest.status} · 范围 ${latest.start_date || '-'} 至 ${latest.end_date || '-'} · 完成 ${latest.finished_at || latest.started_at || '-'}${trendNote}`
+        : '还没有小麦同步记录，请先运行服务器同步任务';
+      renderOps(opsDaily);
+      renderMtdBrief(opsMtd);
+      renderMetrics(data);
+      renderCampus(data);
+      renderInventory(data);
+      renderTable(data);
+      renderAnomalies(data);
+      $('liveStatusText').textContent = `就绪 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+    } catch (err) {
+      showLoadError(err);
+      $('liveStatusText').textContent = '失败';
+    } finally {
+      $('refreshBtn').disabled = false;
+    }
+  }
+
+  $('refreshBtn').addEventListener('click', load);
+  $('dateInput').addEventListener('change', load);
+  $('studentSearchBtn').addEventListener('click', resetStudentPageAndLoad);
+  $('studentExportBtn').addEventListener('click', () => exportStudents().catch(showLoadError));
+  $('studentPrevBtn').addEventListener('click', () => {
+    if (studentPage > 1) {
+      studentPage -= 1;
+      loadStudents().catch(showLoadError);
+    }
+  });
+  $('studentNextBtn').addEventListener('click', () => {
+    if (!studentTotalPages || studentPage < studentTotalPages) {
+      studentPage += 1;
+      loadStudents().catch(showLoadError);
+    }
+  });
+  $('studentCampus').addEventListener('change', resetStudentPageAndLoad);
+  $('studentType').addEventListener('change', resetStudentPageAndLoad);
+  $('studentSearch').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') resetStudentPageAndLoad();
+  });
+
+  load().then(loadStudentSummary).catch(showLoadError);
+})();
+</script>
+</body>
+</html>

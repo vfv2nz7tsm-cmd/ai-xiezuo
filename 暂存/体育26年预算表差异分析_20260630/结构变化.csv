@@ -1,0 +1,15 @@
+﻿sheet,旧表,6.30表,说明
+发生口径,"65x14, formulas=701, hidden=visible","77x14, formulas=819, hidden=visible",结构变化
+支付口径-,"67x14, formulas=704, hidden=visible","79x14, formulas=843, hidden=visible",结构变化
+支付口径,"72x26, formulas=512, hidden=hidden","72x26, formulas=512, hidden=hidden",
+一中校区,"40x17, formulas=195, hidden=visible","33x17, formulas=180, hidden=visible",结构变化
+二中校区,"35x18, formulas=17, hidden=visible","33x18, formulas=177, hidden=visible",结构变化
+阅海校区,"34x16, formulas=177, hidden=visible","33x14, formulas=169, hidden=visible",结构变化
+极速游隼校区,"40x16, formulas=189, hidden=visible","33x16, formulas=110, hidden=visible",结构变化
+观湖校区1馆,"34x16, formulas=177, hidden=visible","33x17, formulas=163, hidden=visible",结构变化
+观湖校区2馆 ,"25x14, formulas=83, hidden=visible","25x14, formulas=81, hidden=hidden",结构变化
+湖畔校区,"34x16, formulas=189, hidden=visible","33x14, formulas=163, hidden=visible",结构变化
+十七小校区,存在,不存在,删除/替换 sheet
+十二小校区 ,"34x16, formulas=177, hidden=visible","33x14, formulas=163, hidden=visible",结构变化
+吴忠万达,"34x16, formulas=177, hidden=visible","33x14, formulas=163, hidden=visible",结构变化
+中海校区,不存在,新增,新增 sheet

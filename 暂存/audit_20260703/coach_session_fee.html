@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <title>我的课时费明细 - 鲸锐体育</title>
+  <script src="/static/common.js"></script>
+  <script src="/static/session_fee_detail.js?v=20260703_payable_recalc"></script>
+  <style>
+  :root {
+    --brand: #1e2a3b; --brand-2: #2f4866; --brand-soft: #eef2f7;
+    --muted: #5a6678; --line: #e4e8ee; --bg: #f7f8fa; --surface: #fff;
+    --radius: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--bg); color: #0f1622; font-size: 14px; line-height: 1.5; padding: 14px 14px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .top h1 { font-size: 17px; font-weight: 600; }
+  .top a { font-size: 13px; color: var(--brand-2); text-decoration: none; white-space: nowrap; }
+  .toolbar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); margin-bottom: 12px;
+  }
+  .toolbar label { font-size: 12px; color: var(--muted); }
+  .toolbar select {
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; font-size: 14px; min-height: 38px;
+  }
+  .toolbar button {
+    padding: 8px 14px; border: 0; border-radius: 8px; background: var(--brand);
+    color: #fff; font-size: 14px; font-weight: 600; min-height: 38px;
+  }
+  .identity {
+    padding: 10px 12px; background: var(--brand-soft); border-radius: 10px;
+    font-size: 13px; margin-bottom: 12px; color: #2a3447;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; min-height: 120px;
+  }
+  .empty, .error { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+  .error { color: #b9332f; }
+  .preview-summary {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .preview-summary .item {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; color: #166534;
+  }
+  .preview-summary strong { display: block; font-size: 18px; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>我的课时费明细</h1>
+    <a href="/coach.html">← 返回教练日报</a>
+  </div>
+  <div class="identity" id="identityBar">加载身份中…</div>
+  <div class="toolbar">
+    <label>月份</label>
+    <select id="monthSel" aria-label="月份"></select>
+    <button type="button" id="reloadBtn">刷新</button>
+  </div>
+  <div class="preview-summary" id="previewSummary" style="display:none"></div>
+  <div class="card" id="detailRoot"><div class="empty">选择月份后自动加载</div></div>
+  <p id="dataFreshHint" style="display:none;font-size:12px;color:#5a6678;text-align:center;margin-top:10px;"></p>
+<script>
+const API = location.origin;
+const __jrReady = JR.ensureSession();
+const ENTRY_KEY = 'jingrui_entry_identity_v1';
+
+function readIdentity() {
+  const p = new URLSearchParams(location.search);
+  let campus = (p.get('campus') || '').trim();
+  let name = (p.get('name') || '').trim();
+  if (!campus || !name) {
+    try {
+      const id = JSON.parse(localStorage.getItem(ENTRY_KEY) || 'null');
+      if (id) { campus = campus || id.campus; name = name || id.name; }
+    } catch (e) {}
+  }
+  return { campus, name };
+}
+
+function initMonthPicker() {
+  const sel = document.getElementById('monthSel');
+  const now = new Date();
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const opt = document.createElement('option');
+    opt.value = ym;
+    opt.textContent = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+    sel.appendChild(opt);
+  }
+}
+
+async function loadDetail() {
+  await __jrReady;
+  const { campus, name } = readIdentity();
+  const bar = document.getElementById('identityBar');
+  const root = document.getElementById('detailRoot');
+  const summary = document.getElementById('previewSummary');
+  const month = document.getElementById('monthSel').value;
+
+  if (!campus || !name) {
+    bar.innerHTML = '未识别身份。请从 <a href="/entry.html">日报入口</a> 选择校区姓名，或在教练日报页选好后再打开本页。';
+    root.innerHTML = '<div class="empty">缺少校区/姓名</div>';
+    summary.style.display = 'none';
+    return;
+  }
+  bar.textContent = `查看人：${campus} · ${name}`;
+  root.innerHTML = '<div class="empty">加载中…</div>';
+  summary.style.display = 'none';
+
+  try {
+    const bust = `_t=${Date.now()}`;
+    const q = `month=${encodeURIComponent(month)}&campus=${encodeURIComponent(campus)}&name=${encodeURIComponent(name)}&${bust}`;
+    const [detailRes, previewRes] = await Promise.all([
+      fetch(`${API}/api/salary/session-fee-detail?${q}`, { credentials: 'include', cache: 'no-store' }),
+      fetch(`${API}/api/salary/preview?${q}`, { credentials: 'include', cache: 'no-store' }),
+    ]);
+    const detail = await detailRes.json();
+    const preview = await previewRes.json();
+    if (!detailRes.ok || !detail.success) {
+      throw new Error(detail.error || '加载课时费明细失败');
+    }
+    if (window.SessionFeeDetailUI) {
+      SessionFeeDetailUI.render(root, {
+        detail,
+        name,
+        campus,
+        month,
+        status: 'draft',
+        coach_level: detail.coach_level,
+        position: detail.position || '教练',
+        session_fee: detail.session_fee_total,
+        coachMode: true,
+      });
+    }
+    if (preview.success && preview.base_salary != null) {
+      const sessions = detail.sessions || [];
+      let sessionFee = Math.round(preview.session_fee ?? 0);
+      let totalPayable = Math.round(preview.total_payable ?? 0);
+      if (sessions.length && window.SessionFeeDetailUI && SessionFeeDetailUI.summarizeSessions) {
+        const sum = SessionFeeDetailUI.summarizeSessions(
+          sessions,
+          detail.consume_rate_coef,
+          month,
+          detail.consume_rate != null ? Math.round(detail.consume_rate * 100) : null
+        );
+        const reconciled = SessionFeeDetailUI.reconcilePayablePreview(preview, sum.previewFee);
+        sessionFee = reconciled.sessionFee;
+        totalPayable = reconciled.totalPayable;
+      }
+      summary.style.display = 'grid';
+      summary.innerHTML = `
+        <div class="item">课时费（本月累计）<strong>${sessionFee} 元</strong></div>
+        <div class="item">预估应发（含底薪提成）<strong>${totalPayable} 元</strong></div>`;
+    }
+    const priv = (detail.sessions || []).filter(s => s.class_type === 'private' || (s.settlement_label === '私教全价'));
+    const hint = document.getElementById('dataFreshHint');
+    if (hint) {
+      hint.style.display = 'block';
+      hint.textContent = `数据已更新 · 私教全价 ${priv.length} 节 · 若仍显示半价请下拉刷新或重新打开本页`;
+    }
+  } catch (e) {
+    root.innerHTML = `<div class="error">${e.message || '加载失败'}<br><span style="font-size:12px;color:#5a6678;margin-top:8px;display:block">请用企微登录，且只能查看本人数据。</span></div>`;
+  }
+}
+
+initMonthPicker();
+document.getElementById('reloadBtn').addEventListener('click', loadDetail);
+document.getElementById('monthSel').addEventListener('change', loadDetail);
+loadDetail();
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

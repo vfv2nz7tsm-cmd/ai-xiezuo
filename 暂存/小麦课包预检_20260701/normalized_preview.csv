@@ -1,0 +1,6 @@
+﻿campus,student_name,phone_masked,class_names,course_name,purchased_qty,gifted_qty,consumed_qty,transferred_qty,sheet_remaining_qty,calculated_remaining_qty,remaining_amount,expire_date
+一中校区,张三,***5678,,U8常规班,16.0,0.0,4.0,0.0,12.0,12.0,2400.0,2026-12-31
+一中校区,李四,,,暑假集训,8.0,0.0,10.0,0.0,0.0,-2.0,0.0,2025-01-01
+一中校区,王五,***1111,,U8常规班,16.0,0.0,4.0,0.0,12.0,12.0,2400.0,2026-12-31
+一中校区,王五,***2222,,U8常规班,16.0,0.0,4.0,0.0,12.0,12.0,2400.0,2026-12-31
+未知校区X,赵六,***9999,,私教课,4.0,2.0,1.0,0.0,6.0,5.0,1800.0,无效日期

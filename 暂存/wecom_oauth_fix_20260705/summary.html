@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>鲸锐日报总控台</title>
+<style>
+  :root {
+    --brand:        #1e2a3b;
+    --brand-2:      #2f4866;
+    --brand-3:      #4a6c95;
+    --brand-soft:   #eef2f7;
+    --brand-tint:   #e3eaf3;
+    --accent:       #c47b1f;
+    --accent-soft:  #fbf2e3;
+    --ink:        #0f1622;
+    --ink-2:      #2a3447;
+    --muted:      #5a6678;
+    --line:       #e4e8ee;
+    --bg:         #f7f8fa;
+    --surface:    #ffffff;
+    --surface-2:  #f9fafc;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --shadow-2: 0 4px 24px rgba(15, 22, 34, 0.12);
+    --sidebar-w: 272px;
+    --header-h: 52px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, Menlo, monospace;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-header {
+    height: var(--header-h);
+    min-height: var(--header-h);
+    padding: 0 12px 0 10px;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 55;
+    flex-shrink: 0;
+  }
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .menu-btn:active { background: var(--brand-soft); }
+  .menu-btn svg { width: 22px; height: 22px; }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-logo {
+    height: 28px;
+    width: auto;
+    max-width: 72px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .header-titles { min-width: 0; line-height: 1.3; flex-shrink: 0; }
+  .header-titles .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .header-titles .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .header-center {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 8px;
+  }
+  .header-auth {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    max-width: 42vw;
+  }
+  .auth-user {
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+  .auth-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+  .auth-btn.primary {
+    border-color: var(--brand-2);
+    background: var(--brand-soft);
+    color: var(--brand-2);
+  }
+  .auth-btn:active { opacity: 0.85; }
+  .unbound-toast {
+    position: fixed;
+    top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    max-width: min(92vw, 420px);
+    padding: 10px 14px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: #9a3412;
+    box-shadow: var(--shadow-2);
+    display: none;
+  }
+  .unbound-toast.show { display: block; }
+  .console-notice {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .console-notice.show { display: flex; }
+  .console-notice.ok {
+    background: #eef8f1;
+    color: #166534;
+  }
+  .console-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+  }
+  .wecom-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(15, 22, 34, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .wecom-gate.show { display: flex; }
+  .wecom-gate-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 24px 22px;
+    box-shadow: var(--shadow-2);
+    text-align: center;
+  }
+  .wecom-gate-card h2 { font-size: 18px; margin-bottom: 8px; color: var(--ink); }
+  .wecom-gate-card p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
+  .wecom-gate-card .gate-primary {
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--brand-2);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .wecom-gate-card .gate-skip {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: underline;
+    padding: 4px;
+  }
+  .header-clock {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    position: relative;
+  }
+
+  .backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: var(--header-h);
+    background: rgba(15, 22, 34, 0.35);
+    z-index: 58;
+  }
+  .backdrop.show { display: block; }
+
+  .sidebar {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    width: min(var(--sidebar-w), 86vw);
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    z-index: 60;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-2);
+    padding-bottom: var(--safe-b);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 10px 6px;
+  }
+
+  .nav-section { margin-bottom: 4px; }
+  .section-head {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: left;
+    min-height: 48px;
+  }
+  .section-head:active { background: var(--brand-soft); }
+  .section-head.active-group { color: var(--brand); background: var(--brand-soft); }
+  .section-head.active-group .nav-icon { color: var(--brand); }
+  .section-head .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: currentColor;
+  }
+  .nav-icon svg { width: 16px; height: 16px; stroke: currentColor; }
+  .chevron {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+    color: currentColor;
+    flex-shrink: 0;
+    opacity: 0.65;
+  }
+  .section-head.active-group .chevron { opacity: 1; }
+  .nav-section.expanded .chevron { transform: rotate(180deg); }
+
+  .section-items {
+    display: none;
+    padding: 0 6px 8px 8px;
+  }
+  .nav-section.expanded .section-items { display: block; }
+
+  .nav-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 11px 12px 11px 36px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nav-item:active:not(:disabled) { background: var(--brand-soft); }
+  .nav-item.active {
+    background: var(--brand);
+    color: #fff;
+  }
+  .nav-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .nav-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .nav-item.active .nav-badge {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+  }
+
+  .sidebar-foot {
+    border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + var(--safe-b));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .foot-btn {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    text-align: left;
+    min-height: 44px;
+  }
+  .foot-link {
+    font-size: 13px;
+    color: var(--brand-3);
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px calc(10px + var(--safe-b));
+  }
+  .panel-frame {
+    flex: 1;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-toolbar {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .panel-title { min-width: 0; }
+  .panel-title h2 {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .panel-title .desc {
+    display: none;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .panel-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .icon-btn:active { background: var(--brand-soft); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  .panel-body {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .blocker-overview {
+    display: none;
+    border-bottom: 1px solid var(--line);
+    background: #fbfcfe;
+    padding: 10px 12px;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .blocker-overview.show { display: flex; }
+  .blocker-overview.ok { background: #f0f8f3; }
+  .blocker-overview.warn { background: #fff7ed; }
+  .blocker-main {
+    min-width: 220px;
+    flex: 1;
+  }
+  .blocker-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .blocker-detail {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .blocker-metrics {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .blocker-chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .blocker-chip.strong {
+    border-color: #fed7aa;
+    color: #9a3412;
+    background: #fffaf2;
+    font-weight: 700;
+  }
+  .blocker-chip.ok {
+    border-color: #bbf7d0;
+    color: #166534;
+    background: #f0fdf4;
+    font-weight: 700;
+  }
+  .blocker-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .blocker-link {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-2);
+    white-space: nowrap;
+  }
+  .blocker-link:active { background: var(--brand-soft); }
+
+  .missing-alert-shell {
+    display: none;
+    flex-shrink: 0;
+    background: oklch(97% 0.02 30);
+    border-bottom: 1px solid oklch(88% 0.04 30);
+    padding: 10px 12px;
+  }
+  .missing-alert-shell.show { display: block; }
+  .missing-alert-shell .alert-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .missing-alert-shell .alert-header .count {
+    background: oklch(55% 0.15 30);
+    color: white;
+    padding: 1px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin-left: auto;
+  }
+  .missing-alert-shell .missing-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .missing-alert-shell .missing-item {
+    background: white;
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .missing-alert-shell .detail-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: oklch(50% 0.13 30);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  #frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  #frame.is-off { display: none !important; }
+  .placeholder-panel {
+    display: none !important;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--surface-2);
+    z-index: 2;
+  }
+  .placeholder-panel.is-on { display: flex !important; }
+  .placeholder-panel h3 { font-size: 15px; color: var(--ink); }
+  .nav-item.locked { opacity: 0.85; }
+  .nav-item .nav-lock {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .footer-status {
+    display: none;
+  }
+
+  /* 平板及以上：侧栏常开，内容区让出宽度 */
+  @media (min-width: 900px) {
+    .menu-btn { display: none; }
+    .backdrop { display: none !important; }
+    .sidebar {
+      position: relative;
+      top: 0;
+      transform: none;
+      flex-shrink: 0;
+      box-shadow: none;
+    }
+    .app-body { display: flex; }
+    .main { padding: 14px 16px 16px 0; }
+    .panel-title .desc { display: block; margin-top: 2px; }
+    .footer-status {
+      display: flex;
+      position: fixed;
+      bottom: 12px;
+      left: calc(var(--sidebar-w) + 20px);
+      transform: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      z-index: 40;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #1f7a57;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="header-brand">
+      <img class="brand-logo" id="brandLogo" src="" alt="">
+      <div class="header-titles">
+        <div class="brand-name">鲸锐体育</div>
+        <div class="brand-sub">运营管理中台</div>
+      </div>
+    </div>
+    <div class="header-center" id="headerPage" aria-live="polite">日报汇总</div>
+    <div class="header-auth" id="headerAuth">
+      <span class="auth-user" id="authUser" hidden></span>
+      <button type="button" class="auth-btn" id="wecomLogoutBtn" hidden>退出</button>
+      <button type="button" class="auth-btn primary" id="wecomLoginHeaderBtn" hidden>企微登录</button>
+    </div>
+    <span class="header-clock" id="clock">--:--</span>
+  </header>
+  <div class="unbound-toast" id="unboundToast" role="alert">账号未绑定，请联系管理员</div>
+  <div class="console-notice" id="consoleNotice" role="status">
+    <span class="console-dot" aria-hidden="true"></span>
+    <span id="consoleNoticeText">正在校验管理权限...</span>
+  </div>
+
+  <div class="wecom-gate" id="wecomGate" aria-hidden="true">
+    <div class="wecom-gate-card">
+      <h2>运营管理中台</h2>
+      <p>电脑浏览器会打开企业微信扫码登录；企业微信客户端内会直接授权。系统会自动识别你的身份与小麦数据权限。</p>
+      <button type="button" class="gate-primary" id="wecomGateLoginBtn">企微登录 / 扫码登录</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar-scroll" id="navRoot"></div>
+      <div class="sidebar-foot">
+        <button type="button" class="foot-link" id="wecomLoginSideBtn" hidden>企微登录</button>
+        <button type="button" class="foot-btn" id="viewerBtn">查看人（备用）</button>
+        <button type="button" class="foot-link" id="entryLink">员工提报入口 ↗</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="panel-frame">
+        <div class="panel-toolbar">
+          <div class="panel-title">
+            <h2 id="panelTitle">日报汇总</h2>
+            <span class="desc" id="panelDesc">按日期/校区聚合 · 每 30 秒自动刷新</span>
+          </div>
+          <div class="panel-actions">
+            <button class="icon-btn" id="btnRefresh" aria-label="刷新">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15.5-6.5L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.5L3 16"/><path d="M3 21v-5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="btnOpen" aria-label="新窗口">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="missing-alert-shell" id="missingAlertShell" aria-live="polite">
+            <div class="alert-header">
+              <span aria-hidden="true">⚠️</span>
+              <span>今日缺报提醒</span>
+              <span class="count" id="missingShellCount">0</span>
+            </div>
+            <div class="missing-list" id="missingShellList"></div>
+            <a href="#" class="detail-link" id="missingShellLink">进入异常中心 →</a>
+          </div>
+          <div class="blocker-overview" id="blockerOverview" aria-live="polite">
+            <div class="blocker-main">
+              <div class="blocker-title" id="blockerTitle">本月闭环检查</div>
+              <div class="blocker-detail" id="blockerDetail">正在读取目标、异常和薪酬复核状态...</div>
+            </div>
+            <div class="blocker-metrics" id="blockerMetrics"></div>
+            <div class="blocker-actions">
+              <button type="button" class="blocker-link" id="blockerQualityBtn">异常中心</button>
+              <button type="button" class="blocker-link" id="blockerSalaryBtn">薪酬复核</button>
+              <button type="button" class="blocker-link" id="blockerTargetBtn">目标锁定</button>
+              <button type="button" class="blocker-link" id="blockerSopBtn">月末 SOP</button>
+            </div>
+          </div>
+          <iframe id="frame" src="about:blank" title="内容区" scrolling="yes"></iframe>
+          <div class="placeholder-panel" id="placeholder">
+            <h3 id="placeholderTitle">即将上线</h3>
+            <p id="placeholderDesc"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="footer-status">
+  <span class="live-dot"></span>
+  <span>Session 鉴权 · v2.7 企微登录门</span>
+</div>
+
+<script src="/static/common.js"></script>
+<script>
+(async function(){
+  await JR.ensureSession();
+  const frameQuery = () => `embed=1&console_mode=${me.platform_console ? 'rw' : 'ro'}`;
+  const brandLogo = document.getElementById('brandLogo');
+  if (brandLogo) brandLogo.src = `/jingrui-logo-primary.png`;
+
+  const NAV_GROUPS = [
+    { id: 'data',   label: '数据', icon: 'bar-chart-2', defaultExpanded: true },
+    { id: 'manage', label: '管理', icon: 'layout-dashboard' },
+    { id: 'config', label: '配置', icon: 'settings' }
+  ];
+
+  const LUCIDE_ICONS = {
+    'bar-chart-2': '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    'layout-dashboard': '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+    'settings': '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
+
+  function navGroupIcon(name) {
+    return `<span class="nav-icon" aria-hidden="true">${LUCIDE_ICONS[name] || ''}</span>`;
+  }
+
+  const NAV_REGISTRY = [
+    { group: 'data',   key: 'summary',    label: '日报汇总',     src: '/summary_report.html',            desc: '按日期/校区聚合 · 每 30 秒自动刷新' },
+    { group: 'data',   key: 'ops',        label: '运营驾驶舱',   src: '/ops_dashboard_content.html',     desc: '趋势 / 漏斗 / 校区对比' },
+    { group: 'data',   key: 'xiaomai',    label: '小麦经营中台', src: '/xiaomai_dashboard_content.html', desc: '库存核对 · 平台视角', gate: 'xiaomai' },
+    { group: 'manage', key: 'quality',    label: '异常中心',     src: '/quality_center_content.html',    desc: '缺报 / 数据异常 / 风险闭环' },
+    { group: 'manage', key: 'actions',    label: '明日动作',     src: '/tomorrow_actions_content.html',  desc: '校长明日 3 件事汇总' },
+    { group: 'manage', key: 'inventory',  label: '物资管理',     src: '/inventory_stock.html',           desc: '进销存 · 固定资产' },
+    { group: 'manage', key: 'attendance', label: '考勤',         src: '/attendance.html',                desc: '请假审批 · 出勤录入' },
+    { group: 'manage', key: 'month-end',  label: '月末闭环',     src: '/month_end_sop_content.html',     desc: '目标锁定 / 异常处理 / 薪酬锁薪' },
+    { group: 'manage', key: 'events',     label: '赛事中心',     src: '/events_content.html', desc: 'NYBO / 校区赛事报名 · 成绩追踪' },
+    { group: 'config', key: 'config',     label: '配置中心',     src: '/admin_config_content.html',      desc: '校区 / 岗位 / 目标' },
+    { group: 'config', key: 'salary',     label: '薪酬结算',     src: '/salary_content.html',            desc: '月度薪酬预览 · 导出 · HR 复核' }
+  ];
+
+  const navRoot = document.getElementById('navRoot');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('backdrop');
+  const menuBtn = document.getElementById('menuBtn');
+  const frame = document.getElementById('frame');
+  const placeholder = document.getElementById('placeholder');
+  const placeholderTitle = document.getElementById('placeholderTitle');
+  const placeholderDesc = document.getElementById('placeholderDesc');
+  const panelTitle = document.getElementById('panelTitle');
+  const panelDesc = document.getElementById('panelDesc');
+  const headerPage = document.getElementById('headerPage');
+  const viewerBtn = document.getElementById('viewerBtn');
+  const entryLink = document.getElementById('entryLink');
+  const authUser = document.getElementById('authUser');
+  const wecomLogoutBtn = document.getElementById('wecomLogoutBtn');
+  const wecomLoginHeaderBtn = document.getElementById('wecomLoginHeaderBtn');
+  const wecomLoginSideBtn = document.getElementById('wecomLoginSideBtn');
+  const wecomGate = document.getElementById('wecomGate');
+  const wecomGateLoginBtn = document.getElementById('wecomGateLoginBtn');
+  const wecomGateSkipBtn = document.getElementById('wecomGateSkipBtn');
+  const unboundToast = document.getElementById('unboundToast');
+  const consoleNotice = document.getElementById('consoleNotice');
+  const consoleNoticeText = document.getElementById('consoleNoticeText');
+  const blockerOverview = document.getElementById('blockerOverview');
+  const blockerTitle = document.getElementById('blockerTitle');
+  const blockerDetail = document.getElementById('blockerDetail');
+  const blockerMetrics = document.getElementById('blockerMetrics');
+  const blockerQualityBtn = document.getElementById('blockerQualityBtn');
+  const blockerSalaryBtn = document.getElementById('blockerSalaryBtn');
+  const blockerTargetBtn = document.getElementById('blockerTargetBtn');
+  const blockerSopBtn = document.getElementById('blockerSopBtn');
+  const missingAlertShell = document.getElementById('missingAlertShell');
+  const missingShellCount = document.getElementById('missingShellCount');
+  const missingShellList = document.getElementById('missingShellList');
+  const missingShellLink = document.getElementById('missingShellLink');
+
+  let activeKey = 'summary';
+  let expandedGroup = 'data';
+  const mqDesktop = window.matchMedia('(min-width: 900px)');
+  let me = { name: '', source: 'none', xiaomai_allowed: false, wecom_logged_in: false, wecom_unbound: false, platform_console: false };
+  let wecomConfigured = false;
+
+  function getViewerLocal() {
+    return (localStorage.getItem('jingrui_console_viewer') || '').trim();
+  }
+
+  function applyViewerName(name, source) {
+    const n = (name || '').trim();
+    if (!n) return;
+    me.name = n;
+    me.source = source || me.source;
+    localStorage.setItem('jingrui_console_viewer', n);
+  }
+
+  async function loadMe() {
+    try {
+      const r = await fetch('/api/me', { credentials: 'include' });
+      const d = await r.json();
+      if (d && d.viewer) {
+        me = Object.assign({
+          name: '', source: 'none', xiaomai_allowed: false,
+          wecom_logged_in: false, wecom_unbound: false, platform_console: false,
+        }, d.viewer);
+        if (me.name) localStorage.setItem('jingrui_console_viewer', me.name);
+      }
+    } catch (e) {
+      console.warn('loadMe', e);
+    }
+    if (!me.name) {
+      const local = getViewerLocal();
+      if (local) {
+        me.name = local;
+        me.source = 'local';
+      }
+    }
+  }
+
+  function showUnboundToast() {
+    if (unboundToast) unboundToast.classList.add('show');
+    setTimeout(() => unboundToast && unboundToast.classList.remove('show'), 8000);
+  }
+
+  function updateHeaderAuth() {
+    if (me.wecom_logged_in && me.name) {
+      authUser.hidden = false;
+      authUser.textContent = me.name;
+      wecomLogoutBtn.hidden = false;
+      wecomLoginHeaderBtn.hidden = true;
+      if (wecomLoginSideBtn) wecomLoginSideBtn.hidden = true;
+    } else {
+      authUser.hidden = true;
+      wecomLogoutBtn.hidden = true;
+      const show = wecomConfigured;
+      wecomLoginHeaderBtn.hidden = !show;
+      if (wecomLoginSideBtn) wecomLoginSideBtn.hidden = !show;
+    }
+    updateWecomGate();
+    updateConsoleNotice();
+  }
+
+  function consoleStatusText() {
+    if (me.platform_console) {
+      const name = me.name ? `：${me.name}` : '';
+      return `企微总部管理权限已启用${name}`;
+    }
+    if (me.wecom_logged_in) {
+      const name = me.name ? `：${me.name}` : '';
+      return `当前账号不是总部管理权限${name}，可查看页面，薪酬确认、目标配置、异常处理等写操作会被拒绝。`;
+    }
+    return '当前为口令链接只读模式，可查看页面；薪酬确认、目标配置、异常处理等写操作需要企微总部管理权限。';
+  }
+
+  function updateConsoleNotice() {
+    if (!consoleNotice || !consoleNoticeText) return;
+    consoleNoticeText.textContent = consoleStatusText();
+    consoleNotice.classList.add('show');
+    consoleNotice.classList.toggle('ok', !!me.platform_console);
+  }
+
+  function hasLegacyTokenInUrl() {
+    return false;
+  }
+
+  function updateWecomGate() {
+    if (!wecomGate) return;
+    const show = wecomConfigured && !me.wecom_logged_in;
+    wecomGate.classList.toggle('show', show);
+    wecomGate.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+
+  function wecomLoginMode() {
+    const ua = navigator.userAgent.toLowerCase();
+    return (ua.includes('wxwork') || ua.includes('micromessenger')) ? 'client' : 'qr';
+  }
+
+  let wecomLoginBusy = false;
+  async function startWecomLogin() {
+    if (wecomLoginBusy) return;
+    wecomLoginBusy = true;
+    try {
+      const r = await fetch(`/api/wecom/login-url?state=summary&mode=${wecomLoginMode()}`, {
+        credentials: 'include',
+      });
+      const d = await r.json();
+      if (d.url) location.href = d.url;
+      else {
+        wecomLoginBusy = false;
+        alert(d.error || '无法获取企微登录链接');
+      }
+    } catch (e) {
+      wecomLoginBusy = false;
+      alert('企微登录暂不可用');
+    }
+  }
+
+  function showWecomErrorToast(msg) {
+    if (!unboundToast || !msg) return;
+    const text = decodeURIComponent(String(msg).replace(/\+/g, ' '));
+    if (/60020|not allow to access from your ip/i.test(text)) {
+      unboundToast.textContent = '登录失败：请在企微后台「企业可信IP」添加 81.70.174.77';
+    } else {
+      unboundToast.textContent = '企微登录失败：' + text.slice(0, 120);
+    }
+    unboundToast.classList.add('show');
+    setTimeout(() => unboundToast.classList.remove('show'), 10000);
+  }
+
+  async function refreshWecomConfig() {
+    try {
+      const r = await fetch('/api/wecom/config');
+      const d = await r.json();
+      wecomConfigured = !!(d && d.configured);
+    } catch (e) {
+      wecomConfigured = false;
+    }
+    updateHeaderAuth();
+  }
+
+  wecomLoginHeaderBtn.addEventListener('click', startWecomLogin);
+  if (wecomLoginSideBtn) wecomLoginSideBtn.addEventListener('click', startWecomLogin);
+  if (wecomGateLoginBtn) wecomGateLoginBtn.addEventListener('click', startWecomLogin);
+  if (wecomGateSkipBtn) {
+    wecomGateSkipBtn.addEventListener('click', () => {
+      sessionStorage.setItem('jingrui_summary_skip_wecom_gate', '1');
+      updateWecomGate();
+    });
+  }
+
+  wecomLogoutBtn.addEventListener('click', async () => {
+    try {
+      await fetch('/api/wecom/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) { /* ignore */ }
+    me = { name: '', source: 'none', xiaomai_allowed: false, wecom_logged_in: false, wecom_unbound: false, platform_console: false };
+    localStorage.removeItem('jingrui_console_viewer');
+    updateHeaderAuth();
+    updateViewerBtn();
+    renderNav();
+    activate(activeKey);
+  });
+
+  /** 导航始终展示；小麦权限仅由 /api/me 的 xiaomai_allowed 决定 */
+  function canAccessItem(item) {
+    if (item.gate === 'xiaomai') return !!me.xiaomai_allowed;
+    return true;
+  }
+
+  function groupLabel(id) {
+    const g = NAV_GROUPS.find(x => x.id === id);
+    return g ? g.label : id;
+  }
+
+  function isMobileNav() {
+    return !mqDesktop.matches;
+  }
+
+  function setSidebarOpen(open) {
+    sidebar.classList.toggle('open', open);
+    backdrop.classList.toggle('show', open && isMobileNav());
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function closeSidebarIfMobile() {
+    if (isMobileNav()) setSidebarOpen(false);
+  }
+
+  menuBtn.addEventListener('click', () => {
+    setSidebarOpen(!sidebar.classList.contains('open'));
+  });
+  backdrop.addEventListener('click', () => setSidebarOpen(false));
+
+  mqDesktop.addEventListener('change', () => {
+    if (mqDesktop.matches) {
+      setSidebarOpen(true);
+      backdrop.classList.remove('show');
+    } else {
+      setSidebarOpen(false);
+    }
+    renderNav();
+  });
+
+  function updateViewerBtn() {
+    const v = me.name || getViewerLocal();
+    const tag = me.source === 'wecom_session' ? '企微' : (me.source === 'query' ? '链接' : '');
+    viewerBtn.textContent = v
+      ? `查看人：${v}${tag ? ' · ' + tag : ''}（点此更换）`
+      : '设置查看人（备用）';
+  }
+
+  viewerBtn.addEventListener('click', () => {
+    const cur = me.name || getViewerLocal();
+    const next = window.prompt('备用：手动输入姓名（仅影响本地标注，小麦权限以企微登录为准）', cur || '');
+    if (next === null) return;
+    const name = next.trim();
+    if (!name) {
+      localStorage.removeItem('jingrui_console_viewer');
+      if (!me.wecom_logged_in) {
+        me = { name: '', source: 'none', xiaomai_allowed: false, wecom_logged_in: false, wecom_unbound: false, platform_console: false };
+      } else {
+        me.name = '';
+        me.source = 'wecom_session';
+      }
+    } else {
+      applyViewerName(name, 'manual');
+      me.xiaomai_allowed = false;
+    }
+    renderNav();
+    updateViewerBtn();
+    activate(activeKey);
+  });
+
+  entryLink.addEventListener('click', () => {
+    window.open('/entry.html', '_blank');
+    closeSidebarIfMobile();
+  });
+
+  document.getElementById('btnRefresh').addEventListener('click', () => {
+    if (!frame.classList.contains('is-off')) frame.src = frame.src;
+  });
+  document.getElementById('btnOpen').addEventListener('click', () => {
+    if (!frame.classList.contains('is-off') && frame.src && frame.src !== 'about:blank') window.open(frame.src, '_blank');
+  });
+  if (blockerQualityBtn) blockerQualityBtn.addEventListener('click', () => activate('quality', { month: currentMonth(), salary_blocking: '1', status: 'open' }));
+  if (blockerSalaryBtn) blockerSalaryBtn.addEventListener('click', () => activate('salary'));
+  if (blockerTargetBtn) blockerTargetBtn.addEventListener('click', () => activate('config', { panel: 'goals', __hash: 'goals' }));
+  if (blockerSopBtn) blockerSopBtn.addEventListener('click', () => activate('month-end'));
+  if (missingShellLink) missingShellLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    activate('quality', { status: 'open' });
+  });
+
+  function renderNav() {
+    navRoot.innerHTML = '';
+    NAV_GROUPS.forEach(g => {
+      const items = NAV_REGISTRY.filter(it => it.group === g.id);
+      if (!items.length) return;
+
+      const section = document.createElement('div');
+      section.className = 'nav-section' + (expandedGroup === g.id ? ' expanded' : '');
+      section.dataset.group = g.id;
+
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'section-head' + (expandedGroup === g.id ? ' active-group' : '');
+      head.innerHTML = `<span class="label">${navGroupIcon(g.icon)}<span>${g.label}</span></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+      head.addEventListener('click', () => {
+        if (expandedGroup === g.id) return;
+        expandedGroup = g.id;
+        renderNav();
+      });
+
+      const list = document.createElement('div');
+      list.className = 'section-items';
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-item' + (item.key === activeKey ? ' active' : '');
+        btn.dataset.key = item.key;
+        if (item.comingSoon) {
+          btn.disabled = true;
+          btn.innerHTML = `${item.label}<span class="nav-badge">待上线</span>`;
+        } else if (item.gate === 'xiaomai' && !canAccessItem(item)) {
+          btn.classList.add('locked');
+          btn.innerHTML = `${item.label}<span class="nav-lock">需授权</span>`;
+        } else {
+          btn.textContent = item.label;
+        }
+        btn.addEventListener('click', () => {
+          if (!btn.disabled) activate(item.key);
+        });
+        list.appendChild(btn);
+      });
+
+      section.appendChild(head);
+      section.appendChild(list);
+      navRoot.appendChild(section);
+    });
+  }
+
+  function showIframe(show) {
+    frame.classList.toggle('is-off', !show);
+    placeholder.classList.toggle('is-on', !show);
+  }
+
+  function currentMonth() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function tokenApi(path, params) {
+    const qs = new URLSearchParams(params || {});
+    const q = qs.toString();
+    return q ? `${path}?${q}` : path;
+  }
+
+  function metricChip(label, value, cls) {
+    return `<span class="blocker-chip ${cls || ''}">${label}：${value}</span>`;
+  }
+
+  async function loadMissingShell() {
+    if (!missingAlertShell || !missingShellCount || !missingShellList) return;
+    // 22:00 前不显示缺报卡片（提报截止 22:00）
+    if (new Date().getHours() < 22) {
+      missingAlertShell.classList.remove('show');
+      return;
+    }
+    if (activeKey !== 'summary') {
+      missingAlertShell.classList.remove('show');
+      return;
+    }
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    try {
+      const resp = await fetch(tokenApi('/api/report-status/missing', { date }), { cache: 'no-store', credentials: 'include' });
+      const data = await resp.json();
+      if (!data.success || !Number(data.missing)) {
+        missingAlertShell.classList.remove('show');
+        return;
+      }
+      missingAlertShell.classList.add('show');
+      missingShellCount.textContent = `${data.missing}/${data.total_expected || 0}`;
+      const byCampus = {};
+      (data.missing_list || []).forEach(p => {
+        byCampus[p.campus] = (byCampus[p.campus] || 0) + 1;
+      });
+      const campusRows = Object.entries(byCampus).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      missingShellList.innerHTML = campusRows.map(([campus, n]) =>
+        `<span class="missing-item">${campus} ${n} 人</span>`
+      ).join('');
+      const rest = Number(data.missing) - campusRows.reduce((s, [, n]) => s + n, 0);
+      if (rest > 0) {
+        missingShellList.innerHTML += `<span class="missing-item">…另有 ${rest} 人</span>`;
+      }
+    } catch (e) {
+      missingAlertShell.classList.remove('show');
+    }
+  }
+
+  async function loadBlockerOverview() {
+    if (!blockerOverview) return;
+    const month = currentMonth();
+    blockerOverview.classList.add('show');
+    blockerOverview.classList.remove('ok', 'warn');
+    blockerTitle.textContent = `${month} 月末闭环`;
+    blockerDetail.textContent = '正在读取目标、异常和薪酬复核状态...';
+    blockerMetrics.innerHTML = '';
+    try {
+      const [precheckResp, progressResp, lockResp] = await Promise.all([
+        fetch(tokenApi('/api/salary/precheck', { month }), { cache: 'no-store', credentials: 'include' }),
+        fetch(tokenApi('/api/quality/progress', { month, salary_blocking: '1' }), { cache: 'no-store', credentials: 'include' }),
+        fetch(tokenApi('/api/target/month-lock', { month }), { cache: 'no-store', credentials: 'include' }),
+      ]);
+      const [precheck, progress, lockData] = await Promise.all([
+        precheckResp.json(),
+        progressResp.json(),
+        lockResp.json(),
+      ]);
+      const open = Number(progress.open || 0);
+      const resolved = Number(progress.resolved || 0);
+      const total = Number(progress.total || (open + resolved) || 0);
+      const targetLocked = !!(lockData.lock && lockData.lock.locked);
+      const salaryPassed = !!precheck.passed;
+      const topCampus = (progress.by_campus || []).filter(x => Number(x.open || 0) > 0).slice(0, 2)
+        .map(x => `${x.campus} ${x.open}`).join('，');
+      const blockers = (precheck.blockers || []).slice(0, 2).join('；');
+      blockerOverview.classList.toggle('ok', salaryPassed && targetLocked && open === 0);
+      blockerOverview.classList.toggle('warn', !(salaryPassed && targetLocked && open === 0));
+      blockerDetail.textContent = blockers || (salaryPassed ? '薪酬复核前置条件已通过。' : '存在待确认项，请按入口处理。');
+      if (topCampus) blockerDetail.textContent += ` Top：${topCampus}`;
+      blockerMetrics.innerHTML = [
+        metricChip('目标', targetLocked ? '已锁定' : '未锁定', targetLocked ? 'ok' : 'strong'),
+        metricChip('薪酬预检', salaryPassed ? '通过' : '未通过', salaryPassed ? 'ok' : 'strong'),
+        metricChip('阻断未处理', open, open > 0 ? 'strong' : 'ok'),
+        metricChip('已处理', `${resolved}/${total}`, ''),
+      ].join('');
+    } catch (e) {
+      blockerOverview.classList.add('warn');
+      blockerTitle.textContent = `${month} 月末闭环`;
+      blockerDetail.textContent = '总览读取失败，请进入异常中心或薪酬页查看明细。';
+      blockerMetrics.innerHTML = metricChip('状态', '读取失败', 'strong');
+    }
+  }
+
+  function showDenied(item) {
+    showIframe(false);
+    placeholderTitle.textContent = item.label;
+    placeholderDesc.textContent = me.wecom_logged_in
+      ? '当前企微账号不在平台小麦授权名单，请联系总部。'
+      : '请使用顶栏「企微登录」后由总部开通小麦权限。';
+    location.hash = item.key;
+    closeSidebarIfMobile();
+  }
+
+  function activate(key, extraParams) {
+    const item = NAV_REGISTRY.find(it => it.key === key);
+    if (!item) return;
+
+    activeKey = key;
+    expandedGroup = item.group;
+    renderNav();
+
+    panelTitle.textContent = item.label;
+    panelDesc.textContent = item.desc || '';
+    if (headerPage) headerPage.textContent = item.label;
+
+    if (item.comingSoon) {
+      showIframe(false);
+      placeholderTitle.textContent = item.label + ' · 待上线';
+      placeholderDesc.textContent = item.desc || '';
+      location.hash = key;
+      closeSidebarIfMobile();
+      return;
+    }
+
+    if (!canAccessItem(item)) {
+      showDenied(item);
+      return;
+    }
+
+    showIframe(true);
+    const childParams = new URLSearchParams(extraParams || {});
+    const childHash = String(childParams.get('__hash') || '').replace(/^#/, '');
+    childParams.delete('__hash');
+    const extra = childParams.toString();
+    frame.src = `${item.src}?${frameQuery()}${extra ? '&' + extra : ''}${childHash ? '#' + encodeURIComponent(childHash) : ''}`;
+    location.hash = key;
+    closeSidebarIfMobile();
+    loadBlockerOverview();
+    loadMissingShell();
+  }
+
+  function tick() {
+    const el = document.getElementById('clock');
+    if (!el) return;
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    el.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  async function boot() {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('wecom_unbound') === '1') {
+      showUnboundToast();
+      qs.delete('wecom_unbound');
+    }
+    const wecomErr = qs.get('wecom_error');
+    if (wecomErr) {
+      showWecomErrorToast(wecomErr);
+      qs.delete('wecom_error');
+    }
+    const clean = qs.toString();
+    history.replaceState({}, '', location.pathname + (clean ? '?' + clean : '') + location.hash);
+    await refreshWecomConfig();
+    await loadMe();
+    if (me.wecom_unbound) showUnboundToast();
+    updateViewerBtn();
+    updateHeaderAuth();
+    if (mqDesktop.matches) setSidebarOpen(true);
+    renderNav();
+    loadBlockerOverview();
+    loadMissingShell();
+    setInterval(loadMissingShell, 30000);
+    try {
+      const hashKey = (location.hash || '').replace('#', '');
+      const hashItem = hashKey && NAV_REGISTRY.find(it => it.key === hashKey);
+      activate(hashItem ? hashKey : 'summary');
+    } catch (e) {
+      console.error('summary init', e);
+      activate('summary');
+    }
+  }
+  boot();
+})();
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

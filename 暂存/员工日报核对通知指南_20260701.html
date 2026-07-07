@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鲸锐体育 · 员工日报核对通知（2026年6月）</title>
+<style>
+  :root {
+    --brand: #e85d04;
+    --brand-soft: #fff4eb;
+    --fg: #1a1a1a;
+    --muted: #5c6370;
+    --border: #e8eaed;
+    --ok: #0d7a4f;
+    --warn: #b45309;
+    --surface: #fff;
+    --bg: #f6f7f9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.65;
+    font-size: 15px;
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.06);
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--brand);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: clamp(22px, 4vw, 28px);
+    line-height: 1.3;
+    margin-bottom: 12px;
+    letter-spacing: -.02em;
+  }
+  .deadline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 18px 0;
+    font-weight: 600;
+    color: #92400e;
+  }
+  .deadline strong { font-size: 17px; }
+  .lead { color: var(--muted); margin-bottom: 8px; }
+  h2 {
+    font-size: 16px;
+    margin: 22px 0 10px;
+    padding-left: 10px;
+    border-left: 4px solid var(--brand);
+  }
+  ol, ul { padding-left: 1.25em; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--brand); font-weight: 600; }
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+  .steps li {
+    position: relative;
+    padding: 12px 12px 12px 44px;
+    background: var(--bg);
+    border-radius: 10px;
+    margin: 10px 0;
+  }
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .link-box {
+    background: var(--brand-soft);
+    border: 1px dashed #fdba74;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    word-break: break-all;
+    font-weight: 600;
+    color: #9a3412;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--bg); font-weight: 600; }
+  .copy-block {
+    background: #111827;
+    color: #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-top: 10px;
+  }
+  .copy-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .footer {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 20px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: none; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="eyebrow">鲸锐体育 · 内部通知</div>
+    <h1>6 月日报核对通知<br><span style="font-size:.72em;color:var(--muted);font-weight:500">请全员于 7 月 5 日前完成</span></h1>
+    <p class="lead">6 月是日报系统正式运行的第一个完整月。薪酬核算以日报数据为准，<strong>未核对或数据有误将直接影响工资核算进度</strong>，可能造成发放滞后。请每位需要填报的同事务必在截止日前完成本人 6 月数据核对。</p>
+
+    <div class="deadline">
+      <span>⏰</span>
+      <div><strong>截止时间：2026 年 7 月 5 日（周六）24:00 前</strong><br><span style="font-weight:400;font-size:14px">7 月 6 日起系统将关闭 6 月核对入口，届时只能查看 7 月当月数据</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>一、谁需要核对？</h2>
+    <p>所有需要在日报系统<strong>每日填报</strong>的人员，包括：<strong>教练、校长、课程顾问</strong>（一人兼多岗的，每个角色都要逐日核对）。</p>
+
+    <h2>二、怎么核对？（3 步）</h2>
+    <ol class="steps">
+      <li>打开员工入口（建议企微内打开，可自动识别身份）<br>
+        <div class="link-box">https://jrsport.cn/entry.html</div>
+      </li>
+      <li>登录或选择<strong>校区 + 姓名</strong>后，下滑到「<strong>日报核对</strong>」区域。7 月 1–5 日默认显示<strong>「6 月核对」</strong>，可查看 6 月每一天的提交情况。</li>
+      <li>逐日点击<strong>已提交</strong>的行，查看消课/营收/新签等关键数字是否与实际情况一致；如有遗漏或未提交日期，按提示补报或修改。</li>
+    </ol>
+
+    <h2>三、各角色重点核对什么？</h2>
+    <table>
+      <thead>
+        <tr><th>角色</th><th>重点字段</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>教练</td><td>消课金额、课时/人次、训练主题、课节明细、备注</td></tr>
+        <tr><td>校长</td><td>官方营收、消课金额、经营复盘（零营收日须写清原因）</td></tr>
+        <tr><td>顾问</td><td>新签金额/人数、续费、留联数、备注</td></tr>
+      </tbody>
+    </table>
+
+    <h2>四、发现填错了怎么办？</h2>
+    <ul>
+      <li>在核对页点击该日详情 → 点「<strong>去修改</strong>」或「<strong>补充备注</strong>」，跳转至对应填写页，<strong>选择同一历史日期</strong>后保存。</li>
+      <li><strong>未审核</strong>的日报：可自行修改金额类数据。</li>
+      <li><strong>已审核</strong>的日报：金额类不可自助改，可补充备注；确需改数请联系总部运营。</li>
+      <li>校长如有「营收异常」红条提示，请按页面指引补填或说明零营收原因。</li>
+    </ul>
+
+    <h2>五、常见问题</h2>
+    <ul>
+      <li><strong>看不到 6 月记录？</strong> 确认顶部 tab 选的是「6 月核对」，不要停在「7 月」。</li>
+      <li><strong>显示未提交但明明填过？</strong> 检查是否选错了校区或姓名；仍不对请联系总部。</li>
+      <li><strong>改完保存失败？</strong> 优先用企微登录后再改；手选身份可能无法保存修改。</li>
+    </ul>
+
+    <h2>六、每月固定规则（以后都适用）</h2>
+    <ul>
+      <li>当月：每日正常填报，可在 entry 页查看当月记录。</li>
+      <li>次月 <strong>1–5 日</strong>：核对<strong>上月</strong>全月数据（仅 5 天窗口）。</li>
+      <li>次月 <strong>6 日起</strong>：上月核对入口关闭，进入新月填报周期。</li>
+    </ul>
+    <p style="margin-top:14px;color:var(--warn);font-weight:600">请在截止日前完成核对，避免影响工资核算与发放。谢谢配合！</p>
+    <p style="margin-top:8px;color:var(--muted);font-size:14px">—— 鲸锐体育运营部</p>
+  </div>
+
+  <div class="card no-print">
+    <h2>企微群可直接复制的正文</h2>
+    <p class="copy-hint">选中下方灰框内全部文字，复制粘贴到企微群即可。</p>
+    <div class="copy-block" id="wecomText">【重要】6月日报核对通知 · 7月5日前全员完成
+
+各位同事好，
+
+6月是日报系统正式运行的第一个完整月。工资核算以日报数据为准，请大家务必在7月5日（周六）24:00前，完成本人6月日报核对，避免数据问题导致工资核算滞后。
+
+✅ 核对入口（企微内打开）
+https://jrsport.cn/entry.html
+
+✅ 操作步骤
+1）登录/选择校区+姓名
+2）下滑到「日报核对」，确认在「6月核对」tab（7月1–5日默认显示6月）
+3）逐日点开已提交记录，核对消课/营收/新签等是否与实际情况一致
+4）有错的点「去修改」或「补充备注」，选同一历史日期保存
+
+✅ 各角色重点
+· 教练：消课金额、课时/人次、课节明细
+· 校长：官方营收、消课、经营复盘（零营收须说明）
+· 顾问：新签、续费、留联
+
+⚠️ 7月6日起6月核对入口关闭；已审核日报金额不可自助改，需联系总部。
+
+请在7月5日前完成，谢谢配合！
+—— 鲸锐体育运营部</div>
+  </div>
+
+  <p class="footer">成品路径：AI工作台/暂存/员工日报核对通知指南_20260701.html</p>
+</div>
+</body>
+</html>

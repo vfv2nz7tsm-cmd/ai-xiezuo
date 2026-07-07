@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-06 薪酬全员核对报告</title>
+<style>
+  :root { --ink:#111; --muted:#6b7280; --line:#e5e7eb; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --bg:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card b { display: block; font-size: 1.6rem; }
+  .card span { color: var(--muted); font-size: 0.85rem; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; position: sticky; top: 0; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  ul { margin: 0; padding-left: 1.2rem; }
+  li { margin: 4px 0; }
+  .scroll { max-height: 420px; overflow: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2026-06 薪酬全员核对报告</h1>
+  <p class="sub">生产环境 81.70.174.77 · 核对时间 2026-07-02 · 口径：花名册 + 实时重算 vs monthly_salary_summary</p>
+
+  <div class="cards">
+    <div class="card"><b class="ok">44</b><span>在职人员</span></div>
+    <div class="card"><b class="ok">44</b><span>6月快照一致</span></div>
+    <div class="card"><b class="ok">0</b><span>错误已复核/锁定</span></div>
+    <div class="card"><b class="warn">5</b><span>离职残留快照</span></div>
+    <div class="card"><b class="warn">3</b><span>绩效0（无目标）</span></div>
+    <div class="card"><b class="warn">2</b><span>未配底薪</span></div>
+  </div>
+
+  <section>
+    <h2>结论</h2>
+    <ul>
+      <li><strong class="ok">44 名在职人员</strong>：6 月应发合计与系统实时计算一致，底薪/课时/提成结构无异常。</li>
+      <li><strong class="ok">卜涛已修复</strong>：与常浩同为中级教练 2800/1200，课时费 2440，应发 7563（草稿）。</li>
+      <li><strong class="ok">全员状态为草稿</strong>：无提前锁定错误数据。</li>
+      <li><strong class="warn">需关注</strong>：3 人未配置个人营收/消课目标 → 绩效按 0 发；2 名平台管理未配底薪；5 条离职人员历史快照可清理。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>需关注（10 项）</h2>
+    <table>
+      <thead><tr><th>类型</th><th>人员</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="warn">绩效为 0</td><td>一中 · 赵梦超</td><td>个人营收/消课目标均为 0，加权完成率 0%</td></tr>
+        <tr><td class="warn">绩效为 0</td><td>中海环宇 · 刘正楠</td><td>同上；岗位名「体适能初级教练」建议改为「教练」</td></tr>
+        <tr><td class="warn">绩效为 0</td><td>湖畔 · 潘晓峰</td><td>有消课 2544 元但消课目标未配</td></tr>
+        <tr><td class="warn">未配底薪</td><td>总部 · 管恩惠</td><td>平台管理，应发 0</td></tr>
+        <tr><td class="warn">未配底薪</td><td>总部 · 陈婷</td><td>平台管理，应发 0</td></tr>
+        <tr><td class="warn">离职残留</td><td>中海环宇 · 姬润泽/李贺/田锋/赵虹瑶</td><td>有 6 月快照但花名册无在职记录</td></tr>
+        <tr><td class="warn">离职残留</td><td>湖畔 · 洪宾国</td><td>同上</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>全员明细（44 人在职）</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>校区</th><th>姓名</th><th>岗位/职级</th><th>底薪</th><th>绩效基数</th><th>应发绩效</th><th>应发合计</th><th>状态</th><th>核对</th></tr></thead>
+      <tbody>
+        <tr><td>一中校区</td><td>冯利宁</td><td>教练/初级</td><td>2450</td><td>1050</td><td>707</td><td>5213</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>卜涛</td><td>教练/中级</td><td>2800</td><td>1200</td><td>906</td><td>7563</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>常浩</td><td>教练/中级</td><td>2800</td><td>1200</td><td>981</td><td>8141</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>张强龙</td><td>教练/初级</td><td>2450</td><td>1050</td><td>702</td><td>6032</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>李小彬</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>1552</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>王伯阳</td><td>校区校长/中级</td><td>4200</td><td>1800</td><td>0</td><td>4200</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>赵梦超</td><td>初级教练/初级</td><td>2450</td><td>1050</td><td>0</td><td>2450</td><td>draft</td><td class="warn">无目标</td></tr>
+        <tr><td>一中校区</td><td>赵繁</td><td>教务/初级</td><td>2450</td><td>1050</td><td>945</td><td>3946</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>一中校区</td><td>陆少伟</td><td>教练主管/高级</td><td>3850</td><td>1650</td><td>0</td><td>8022</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>中海环宇校区</td><td>刘正楠</td><td>体适能初级教练/初级</td><td>2450</td><td>1050</td><td>0</td><td>2780</td><td>draft</td><td class="warn">无目标</td></tr>
+        <tr><td>中海环宇校区</td><td>赵玉微</td><td>教务/初级</td><td>2450</td><td>1050</td><td>132</td><td>2582</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>中海环宇校区</td><td>陈佳驹</td><td>教练/初级</td><td>2450</td><td>1050</td><td>50</td><td>2946</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>中海环宇校区</td><td>马翱斌</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>1500</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>二中校区</td><td>杨军</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>1500</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>二中校区</td><td>王相明</td><td>教练/初级</td><td>2450</td><td>1050</td><td>200</td><td>3018</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>二中校区</td><td>白勇</td><td>教练/初级</td><td>2450</td><td>1050</td><td>697</td><td>5156</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>二中校区</td><td>马晓伟</td><td>教练主管/高级</td><td>3850</td><td>1650</td><td>0</td><td>6335</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>二中校区</td><td>黑小燕</td><td>校区校长/初级</td><td>3850</td><td>1650</td><td>0</td><td>3850</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>十二小校区</td><td>李文博</td><td>教练/初级</td><td>2450</td><td>1050</td><td>791</td><td>7225</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>十二小校区</td><td>杨金全</td><td>教练/中级</td><td>2800</td><td>1200</td><td>920</td><td>10359</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>十二小校区</td><td>王春梅</td><td>校区校长/初级</td><td>3850</td><td>1650</td><td>0</td><td>5523</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>吴忠校区</td><td>唐培翔</td><td>教练/初级</td><td>2450</td><td>1050</td><td>447</td><td>4378</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>吴忠校区</td><td>王涛</td><td>校区校长/高级</td><td>4200</td><td>1800</td><td>0</td><td>4200</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>吴忠校区</td><td>金超</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>2382</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>实验二小校区</td><td>李伟</td><td>教练/初级</td><td>2450</td><td>1050</td><td>796</td><td>6439</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>实验二小校区</td><td>田鸿博</td><td>校区校长/初级</td><td>3850</td><td>1650</td><td>0</td><td>4766</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>实验二小校区</td><td>马冬虎</td><td>教练/中级</td><td>2800</td><td>1200</td><td>645</td><td>5842</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>总部</td><td>石曼</td><td>人事行政经理</td><td>9600</td><td>0</td><td>0</td><td>9600</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>总部</td><td>管恩惠</td><td>平台管理</td><td>—</td><td>0</td><td>0</td><td>0</td><td>draft</td><td class="warn">未配薪</td></tr>
+        <tr><td>总部</td><td>郭仲奇</td><td>总监</td><td>14500</td><td>0</td><td>0</td><td>14500</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>总部</td><td>陈婷</td><td>平台管理</td><td>—</td><td>0</td><td>0</td><td>0</td><td>draft</td><td class="warn">未配薪</td></tr>
+        <tr><td>总部</td><td>黄泳翔</td><td>运营主管</td><td>6015</td><td>0</td><td>0</td><td>6015</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>湖畔校区</td><td>杨飞呈</td><td>教练/初级</td><td>2450</td><td>1050</td><td>463</td><td>3795</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>湖畔校区</td><td>潘晓峰</td><td>教练/初级</td><td>2450</td><td>1050</td><td>0</td><td>2730</td><td>draft</td><td class="warn">无目标</td></tr>
+        <tr><td>湖畔校区</td><td>黑小燕</td><td>校区校长</td><td>3850</td><td>1650</td><td>0</td><td>3850</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>仇伟安</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>1500</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>何家豪</td><td>教练/初级</td><td>2450</td><td>1050</td><td>945</td><td>8574</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>冶海玲</td><td>教务/中级</td><td>2800</td><td>1200</td><td>1080</td><td>6904</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>张洁</td><td>教练主管/高级</td><td>3850</td><td>1650</td><td>0</td><td>8894</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>徐文静</td><td>教务/初级</td><td>2450</td><td>1050</td><td>945</td><td>4436</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>汤永钊</td><td>教练/中级</td><td>2800</td><td>1200</td><td>1080</td><td>10089</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>沈晖</td><td>校长/初级</td><td>3850</td><td>1650</td><td>0</td><td>11198</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>马世雄</td><td>实习生/实习</td><td>1500</td><td>0</td><td>0</td><td>1535</td><td>draft</td><td class="ok">OK</td></tr>
+        <tr><td>阅海校区</td><td>鲜永军</td><td>教练/初级</td><td>2450</td><td>1050</td><td>727</td><td>7023</td><td>draft</td><td class="ok">OK</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>薪酬结构标准（已对齐）</h2>
+    <table>
+      <thead><tr><th>岗位</th><th>职级</th><th>底薪</th><th>绩效基数</th><th>发放周期</th></tr></thead>
+      <tbody>
+        <tr><td>教练/教务</td><td>初级</td><td>2450</td><td>1050</td><td>月</td></tr>
+        <tr><td>教练/教务</td><td>中级</td><td>2800</td><td>1200</td><td>月</td></tr>
+        <tr><td>校长</td><td>初级</td><td>3850</td><td>1650</td><td>半年</td></tr>
+        <tr><td>校长</td><td>中级/高级</td><td>4200</td><td>1800</td><td>半年</td></tr>
+        <tr><td>教练主管</td><td>—</td><td>3850</td><td>1650</td><td>半年</td></tr>
+        <tr><td>实习生</td><td>实习</td><td>1500</td><td>0</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>
