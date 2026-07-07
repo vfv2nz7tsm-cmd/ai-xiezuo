@@ -6,7 +6,9 @@ alwaysApply: true
 # AI 工作台
 
 - 规约真源：`~/Desktop/AI工作台/AGENTS.md`
+- **开任务先读**：`agent_memory/SYNC.md` · 生产审计链：`agent_memory/production_deployments.md`
 - 业务五桶：`~/Desktop/鲸锐工作台/`
 - 任务进度：`agent_memory/progress.md`
 - 业务速查：`02-AI上下文包/cursor-business-context.md`
-- 生产只在 `81.70.174.77:/opt/jingrui-daily-v2`；**URL `?token=` 已废弃**，用 Cookie/企微 session
+- 生产只在 `81.70.174.77:/opt/jingrui-daily-v2`；现役 **`daily-report-container`**；**URL `?token=` 已废弃**，用 Cookie/企微 session
+- 任务后：`bash 脚本/sync_agent_context.sh`

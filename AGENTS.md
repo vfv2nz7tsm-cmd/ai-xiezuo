@@ -30,7 +30,7 @@
 └── 00-每日入口/ 等    ← 桌面工作台快捷入口与本机上下文包
 ```
 
-> 2026-06-16 起，用户已换新电脑，1T 本机硬盘容量足够。桌面 `/Users/sardguo/Desktop/AI工作台/` 是唯一指定 AI 工作目录；外置盘 `/Volumes/Lexar2T/AI协作/` 已合并进桌面，只作为历史来源或可选备份，不再是真源。
+> 2026-06-16 起，用户已换新电脑，1T 本机硬盘容量足够。桌面 `/Users/sardguo/Desktop/AI工作台/` 是唯一指定 AI 工作目录；外置盘 `/Users/sardguo/Desktop/AI工作台/` 已合并进桌面，只作为历史来源或可选备份，不再是真源。
 
 ### 1.1 文件归位规则（写产出时必须遵守）
 
@@ -45,7 +45,7 @@
 
 - 重建 `vs code/` 或 `workbuddy/` 这种 AI 工具私有顶层目录（已废弃）
 - 把新产出散落到桌面其他位置、Documents 或下载目录
-- 默认写入 `/Volumes/Lexar2T/AI协作/`；除非用户明确要求外置盘备份/清理
+- 默认写入 `/Users/sardguo/Desktop/AI工作台/`；除非用户明确要求外置盘备份/清理
 - 把生产业务源码（鲸锐日报 V2 的 app.py / routes/ / tools/ 等）拉到本地长期保留——生产唯一源在云端
 
 ---
@@ -59,18 +59,20 @@
 | 项 | 值 |
 |---|---|
 | 服务器 | `81.70.174.77` |
-| 主端口 | `8898` |
+| 主端口 | `8898`（Podman host 网络，容器内监听 `127.0.0.1:8898`） |
 | 源码 | `/opt/jingrui-daily-v2`（SQLite + 单文件 app.py） |
-| service | `daily-report.service`（**不是** `jingrui-daily-v2`） |
-| 定时器 | `jingrui-daily-report.timer`、`jingrui-daily-report-catchup.timer` |
-| 关键页面 | `summary.html` / `export.html` / `principal_feishu.html` / `coach_feishu.html` / `consult_feishu.html` |
+| **现役 Web service** | **`daily-report-container.service`**（Podman `jingrui-daily-prod`；**不是** `jingrui-daily-v2` 这个名字） |
+| 重启命令 | `systemctl restart daily-report-container` |
+| 已停用 | `daily-report.service`（disabled；与容器抢 8898，**勿** `restart`） |
+| 定时器 | `jingrui-daily-report.timer`、`jingrui-daily-report-catchup.timer`、`jingrui-daily-quality-monitor.timer` |
+| 关键页面 | `summary.html` / `export.html` / `principal_feishu.html` / `coach_feishu.html` / `consult_feishu.html` / `commission_report.html` |
 
 ### 2.2 路由扩展点（2026-05-22 启用）
 
 新增接口走以下流程，**完全不动 app.py**：
 1. 写 `routes/<feature>.py`，用 `@register_route("GET","/api/x")` 装饰
 2. 在 `routes/__init__.py` 加 `from . import <feature>`
-3. 重启 service
+3. 重启 Web：`systemctl restart daily-report-container`（勿用已停用的 `daily-report.service`）
 
 **历史坑：** `register_route` 必须放独立 `route_table.py`。systemd 启动时主模块名是 `__main__` ≠ `app`，否则装饰器写到的字典与运行时字典不是同一个。
 
@@ -90,10 +92,13 @@
 ### 2.5 生产只读检查（动手前先跑）
 
 ```sh
-ssh root@81.70.174.77 'systemctl status daily-report --no-pager -l | sed -n "1,100p"'
+ssh root@81.70.174.77 'systemctl status daily-report-container --no-pager -l | sed -n "1,100p"'
+ssh root@81.70.174.77 'podman ps --filter name=jingrui-daily-prod --format "{{.Names}} {{.Status}}"'
 ssh root@81.70.174.77 'curl -sS http://127.0.0.1:8898/health'
 ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | sed -n "1,160p"'
 ```
+
+质量巡检 unit `jingrui-daily-quality-monitor.service` 需 `Environment=PYTHONPATH=/opt/jingrui-daily-v2`（2026-07-07 已修）；手动验收：`systemctl start jingrui-daily-quality-monitor`。
 
 ---
 
@@ -167,6 +172,8 @@ ssh root@81.70.174.77 'find /opt/jingrui-daily-v2 -maxdepth 2 -type f | sort | s
 
 **work_log 只增不删**，过期信息靠时间戳判断不靠清理。
 
+**生产审计链**：`agent_memory/production_deployments.md`（append-only 表）+ `agent_memory/SYNC.md`（开任务先读）。三端 work_log 末条索引：`agent_memory/work_log_index.md`（`bash 脚本/sync_agent_context.sh` 生成）。
+
 work_log 位置：统一放在桌面 AI 工作台 `记忆备份/<ai>-memory-YYYY-MM-DD/work_log.md`。例如 Codex 当前写入 `/Users/sardguo/Desktop/AI工作台/记忆备份/codex-memory-2026-05-23/work_log.md`，Claude Code 当前写入 `/Users/sardguo/Desktop/AI工作台/记忆备份/claude-memory-2026-05-23/work_log.md`。不要把工作日志写回 `~/.codex/memories/` 或 `~/.claude/` 本机隐藏目录。
 
 ---
@@ -185,17 +192,32 @@ work_log 位置：统一放在桌面 AI 工作台 `记忆备份/<ai>-memory-YYYY
 - 只读检查随时跑（systemctl status / curl health / find）
 - 写动作（编辑文件 / 重启服务 / 部署回滚）必须显式批准
 
-### 7.3 危险命令
+### 7.3 三工具分工与写权归口（2026-07-02 起）
+
+> Claude Code / Codex / Cursor 三工具协作的职责边界。目的：写权归一、审核分离，避免互相踩改。
+
+- **Cursor = 唯一执行手。** 一切代码编写、文件修改、生产写操作（含 ssh 部署、重启 service、回滚）统一由 Cursor 执行。
+- **Claude Code / Codex = 方案与审计。** 负责出方案、评审设计、审核 Cursor 完成的改动（读 diff、跑只读检查、核对验证记录）。对生产环境**保持只读**。
+- **生产部署闭环**：Cursor 写完 → Claude 或 Codex 审核通过 → Cursor 才能执行生产部署，部署时仍严格走 §2.4 纪律（备份、smoke_test、用户批准）。谁写的谁不自审。
+- **同一文件不双开编辑**：一个任务从头到尾由一个 tool 做完，跨工具交接靠 **`agent_memory/SYNC.md`** + **`production_deployments.md`** + work_log，不靠记忆互通。
+- **交接协议（2026-07-07）**：
+  1. **开任务**：任何 AI 先读 `agent_memory/SYNC.md` → `progress.md`（>3 天先刷新）
+  2. **动生产**：执行手追加 `production_deployments.md` 一行 → work_log → smoke → **Claude 或 Codex 填 `verified_by`**（涉及薪酬/提成不可跳过）
+  3. **任务后**：`bash 脚本/sync_agent_context.sh`（镜像 `AGENTS.md` 到 `02-AI上下文包/`、生成 `work_log_index.md`、检查新鲜度）
+  4. **每周五或每次部署后**：git commit（补丁目录 + agent_memory + 规约）；未提交 >50 项视为风险
+- 例外：① 用户明确指定某工具直接改时，按用户指令执行；② **Cursor 不可用时（崩溃、故障、无法启动），Claude Code / Codex 均可接替执行手角色**，含代码修改与生产写，此时执行与审核由两者互换承担（Claude 执行则 Codex 审，反之亦然），纪律不变。两种例外下生产写仍需用户显式批准。
+
+### 7.4 危险命令
 
 - `rm -rf` / `git reset --hard` / `git checkout --` / `git push --force` 非用户明确要求不执行
 - 删除前列清楚路径让用户复核
 
-### 7.4 搜索优先 `rg` / `rg --files`，不用 `find` 全盘扫
+### 7.5 搜索优先 `rg` / `rg --files`，不用 `find` 全盘扫
 
-### 7.5 Agent Skills（本机，非工作区副本）
+### 7.6 Agent Skills（本机，非工作区副本）
 
-- Skills **安装真源**：`~/.codex/skills/`（约 80+）；**Cursor 快捷入口**：`~/.cursor/skills/` 符号链接到同路径，避免双份维护。
-- **全表索引（浏览器打开）**：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/Agent技能总索引_20260602.html`
+- Skills **安装真源**：`~/.codex/skills/`（2026-07-02 精简后 34 个，其余归档在 `~/.codex/skills_archived_20260702/`）；**Cursor 快捷入口**：`~/.cursor/skills/` 符号链接到同路径，避免双份维护。
+- **全表索引（浏览器打开）**：`/Users/sardguo/Desktop/AI工作台/Codex能力建设/索引与Skills/Agent技能总索引_20260602.html`
 - **鲸锐任务优先匹配**：`guizang-ppt-skill`、`frontend-slides`、`jingrui-xiaomai-api`、`jingrui-hyperframes-video`、`obsidian-cli`、`karpathy-mindset`、`pdf`、`playwright`、`workbuddy-marketing-skills`、`workbuddy-data-analyst`、`kdocs`、`dbs`（详见 `USER.md`）。
 - 任务命中 skill 时：**先 Read 对应 `SKILL.md` 再执行**，不要把 WorkBuddy 旧路径当权威。
 

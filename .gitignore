@@ -1,0 +1,21 @@
+# Python / Node 缓存（可再生）
+**/__pycache__/
+*.pyc
+**/node_modules/
+
+# macOS
+.DS_Store
+
+# Worker 运行时日志（launchd 会重写）
+暂存/cursor-worker.log
+暂存/cursor-worker.err.log
+
+# 本地 env（勿提交密钥）
+.env
+.env.local
+
+# 临时目录
+tmp/
+
+# 含真实薪酬明细的导出（勿提交）
+暂存/salary_*_重算后_*.csv

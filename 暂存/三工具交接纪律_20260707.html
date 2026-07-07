@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>三工具交接纪律 · 2026-07-07</title>
+  <style>
+    :root { --bg:#0c1017; --card:#151d28; --line:#2a3648; --text:#e8edf4; --muted:#8fa0b3; --ok:#22c55e; --warn:#f59e0b; --accent:#60a5fa; }
+    body { margin:0; font-family:-apple-system,"PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:800px; margin:0 auto; padding:28px 18px 56px; }
+    h1 { font-size:1.45rem; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:13px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+    h2 { font-size:1rem; margin:0 0 10px; color:#cbd5e1; }
+    ol, ul { margin:8px 0; padding-left:1.3rem; }
+    li { margin:6px 0; font-size:14px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+    th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+    code { background:#0a0e14; padding:2px 6px; border-radius:4px; font-size:12px; }
+    .flow { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .step { flex:1; min-width:140px; background:#0a0e14; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; }
+    .step strong { display:block; color:var(--accent); margin-bottom:4px; }
+    .warn { border-left:3px solid var(--warn); padding:8px 12px; background:rgba(245,158,11,.08); font-size:13px; margin-top:10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>三工具交接纪律</h1>
+  <p class="sub">解决：过期 progress、三份 work_log、无 commit、部署与文档脱节 · 2026-07-07</p>
+
+  <div class="card">
+    <h2>核心原则</h2>
+    <ul>
+      <li><strong>一个同步入口</strong>：<code>agent_memory/SYNC.md</code> — 任何 AI 开任务先读</li>
+      <li><strong>一条审计链</strong>：<code>agent_memory/production_deployments.md</code> — 每次生产写 append 一行</li>
+      <li><strong>一个同步命令</strong>：<code>bash 脚本/sync_agent_context.sh</code> — 镜像 AGENTS、生成索引、查新鲜度</li>
+      <li><strong>写权不变</strong>：Cursor 执行 · Claude/Codex 审 · 涉及真钱必须填 verified_by</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>开任务前（30 秒）</h2>
+    <ol>
+      <li>读 <code>SYNC.md</code> + <code>progress.md</code>（超过 3 天先刷新）</li>
+      <li>动生产：读 <code>production_deployments.md</code> 末条 + 用户批准</li>
+      <li>同一文件不双开；另一工具只读</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>动生产后（闭环）</h2>
+    <div class="flow">
+      <div class="step"><strong>1 Cursor</strong>备份 → 改 → restart container → smoke</div>
+      <div class="step"><strong>2 Cursor</strong>deployments 表 +1 行</div>
+      <div class="step"><strong>3 Cursor</strong>work_log 追加</div>
+      <div class="step"><strong>4 审</strong>只读核验，填 verified_by</div>
+      <div class="step"><strong>5</strong>sync_agent_context.sh</div>
+      <div class="step"><strong>6</strong>git commit（周五或每次部署）</div>
+    </div>
+    <div class="warn">薪酬 / 提成 / 目标库：步骤 4 不可跳过。</div>
+  </div>
+
+  <div class="card">
+    <h2>文件地图</h2>
+    <table>
+      <tr><th>文件</th><th>作用</th></tr>
+      <tr><td><code>agent_memory/SYNC.md</code></td><td>开任务先读；生产现役、CHECK/MUST 清单</td></tr>
+      <tr><td><code>agent_memory/production_deployments.md</code></td><td>生产变更审计表（append-only）</td></tr>
+      <tr><td><code>agent_memory/work_log_index.md</code></td><td>三端 work_log 末条 + 新鲜度（脚本生成）</td></tr>
+      <tr><td><code>agent_memory/progress.md</code></td><td>待办与阶段收尾</td></tr>
+      <tr><td><code>AGENTS.md §7.3</code></td><td>规约真源</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>你的最小习惯（老板）</h2>
+    <ul>
+      <li>每周五问一句：「git 未提交多少项？deployments 末条谁审了？」</li>
+      <li>真钱改动：没 <code>verified_by</code> 不算做完</li>
+      <li>不必合并三份 work_log；看 <code>work_log_index.md</code> 即可</li>
+    </ul>
+  </div>
+
+  <p class="sub">路径：~/Desktop/AI工作台/暂存/三工具交接纪律_20260707.html</p>
+</div>
+</body>
+</html>

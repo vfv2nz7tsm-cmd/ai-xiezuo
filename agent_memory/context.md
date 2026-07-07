@@ -1,6 +1,6 @@
 # 项目上下文
 
-更新时间：2026-06-27
+更新时间：2026-07-07
 
 > **当前唯一指定工作区：** `~/Desktop/AI工作台/`。业务定稿 → `~/Desktop/鲸锐工作台/`。Lexar 仅可选备份，非真源。
 
@@ -10,7 +10,7 @@
 |------|------|
 | `~/Desktop/AI工作台/` | AI 协作真源（规约、脚本、记忆、OB、暂存） |
 | `~/Desktop/鲸锐工作台/` | 业务五桶（数据/营销/文档/学习资料/技术系统） |
-| `~/Desktop/AI工作台/agent_memory/` | 当前任务状态 |
+| `~/Desktop/AI工作台/agent_memory/` | 当前任务状态（**先读 `SYNC.md`**） |
 | `~/Desktop/AI工作台/Obsidian知识库/` | 业务长期记忆（摘要+索引+路径） |
 | `~/Desktop/AI工作台/02-AI上下文包/` | 给 AI 读的上下文快照（含 `_离线快照/`） |
 
@@ -31,7 +31,9 @@
 
 ## 生产系统 · 鲸锐日报 V2
 
-- `81.70.174.77:/opt/jingrui-daily-v2`，`:8898`，`daily-report.service`，`https://jrsport.cn`
+- `81.70.174.77:/opt/jingrui-daily-v2`，`:8898`，**`daily-report-container.service`**（Podman），`https://jrsport.cn`
+- 重启：`systemctl restart daily-report-container` · **勿** `restart daily-report`（disabled）
+- 审计链：`agent_memory/production_deployments.md` · 开任务：`agent_memory/SYNC.md`
 - 库：`data/reports.sqlite3`（根目录空壳 `reports.sqlite3` 勿用）
 - 鉴权（2026-06-23 后）：Cookie `jr_session` + 企微 session；**URL `?token=` 已拒**
 - 新 API → `routes/` + `routes/__init__.py`，不动 app.py

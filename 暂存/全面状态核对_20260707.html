@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>鲸锐 AI 工作台 · 全面状态核对 · 2026-07-07</title>
+  <style>
+    :root {
+      --bg:#0b0f14; --card:#141b24; --line:#243044; --text:#e8edf4; --muted:#8fa0b3;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --info:#3b82f6; --accent:#60a5fa;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 18px 64px; }
+    h1 { font-size:1.55rem; margin:0 0 8px; }
+    .sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:22px; }
+    .pill { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center; }
+    .pill span { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; }
+    .pill strong { font-size:1.15rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    h2 { font-size:1.05rem; margin:0 0 12px; color:#cbd5e1; }
+    h3 { font-size:0.92rem; margin:16px 0 8px; color:var(--accent); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-weight:500; width:34%; }
+    tr:last-child td, tr:last-child th { border-bottom:0; }
+    .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:600; }
+    .ok { background:rgba(34,197,94,.14); color:var(--ok); }
+    .warn { background:rgba(245,158,11,.14); color:var(--warn); }
+    .bad { background:rgba(239,68,68,.14); color:var(--bad); }
+    .info { background:rgba(59,130,246,.14); color:var(--info); }
+    .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+    ul { margin:8px 0; padding-left:1.2rem; }
+    li { margin:5px 0; font-size:14px; }
+    .lead { font-size:15px; margin:0 0 14px; }
+    .callout { border-left:3px solid var(--warn); padding:10px 14px; background:rgba(245,158,11,.06); border-radius:0 8px 8px 0; margin:12px 0; font-size:14px; }
+    .callout.bad { border-color:var(--bad); background:rgba(239,68,68,.06); }
+    .callout.ok { border-color:var(--ok); background:rgba(34,197,94,.06); }
+    footer { margin-top:28px; font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>全面状态核对报告</h1>
+  <p class="sub">核对时间：2026-07-07 14:18 CST · 执行：Cursor · 方式：生产 SSH 只读 + 本机 git/记忆交叉验证 · 不含凭证</p>
+
+  <div class="grid">
+    <div class="pill"><span>公网健康</span><strong class="ok">200 OK</strong></div>
+    <div class="pill"><span>现役运行时</span><strong>Podman 容器</strong></div>
+    <div class="pill"><span>6月薪酬草稿</span><strong>45 人</strong></div>
+    <div class="pill"><span>6月满意度</span><strong>31 条</strong></div>
+    <div class="pill"><span>本地 git 变动</span><strong>165 项</strong></div>
+    <div class="pill"><span>记忆文档滞后</span><strong>≥6 天</strong></div>
+  </div>
+
+  <div class="card">
+    <h2>一句话结论</h2>
+    <p class="lead"><strong>生产日报系统在线且 smoke 通过</strong>，但文档里写的 <code>daily-report.service</code> 已不是现役——实际是 <code>daily-report-container.service</code>（Podman）。6 月发薪数据已重算到草稿态（45 人、应发合计约 22.1 万），满意度 31 条已导入；课节明细缺口对<strong>有上课节数</strong>的教练只剩 <strong>38 条</strong>（不是文档里的 283）。本地有大量 7 月初未提交改动，<code>progress.md</code> / 今日看板仍停在 6/27–7/1。</p>
+    <div class="callout bad"><strong>需关注：</strong><code>jingrui-daily-quality-monitor.service</code> 连续失败（<code>ModuleNotFoundError: tools</code>），自动质量巡检未在跑。</div>
+    <div class="callout"><strong>文档与真值偏差：</strong>AGENTS.md、cursor-business-context、progress.md 仍写 systemd <code>daily-report.service</code> 为主；生产自 7/5 提佣部署起已切到容器，且 <code>daily-report.service</code> 处于 disabled + dead。</div>
+  </div>
+
+  <div class="card">
+    <h2>1. 生产环境（81.70.174.77）</h2>
+    <table>
+      <tr><th>公网</th><td><span class="badge ok">正常</span> <code>https://jrsport.cn/health</code> → 200，version v2</td></tr>
+      <tr><th>现役服务</th><td><span class="badge ok">运行中</span> <code>daily-report-container.service</code> · Podman <code>jingrui-daily-prod</code> · Up ~23h（自 7/6 15:43 重启）</td></tr>
+      <tr><th>端口 8898</th><td>容器内 python3 监听 <code>127.0.0.1:8898</code>（host 网络）</td></tr>
+      <tr><th>旧 systemd 服务</th><td><span class="badge warn">已停用</span> <code>daily-report.service</code> · inactive (dead) · disabled · 7/6 10:35 停止</td></tr>
+      <tr><th>smoke_test</th><td><span class="badge ok">通过</span> 本次只读执行完成，关键页面 200</td></tr>
+      <tr><th>定时器</th><td><span class="badge ok">正常</span> 日报 23:05、catchup 08:30 均 active waiting；今日 08:30 catchup 已跑完</td></tr>
+      <tr><th>小麦同步</th><td><span class="badge ok">正常</span> run#89 success · 2026-07-07 06:21–06:29</td></tr>
+      <tr><th>磁盘</th><td><code>/dev/vda1</code> 40G 用 23G（61%）</td></tr>
+      <tr><th>SSL 证书</th><td>有效至 2026-09-02</td></tr>
+      <tr><th>质量巡检</th><td><span class="badge bad">失败</span> <code>jingrui-daily-quality-monitor.service</code> · 7/7 12:11 再次 failed · 根因：宿主机直接跑 <code>quality_monitor.py</code> 缺 PYTHONPATH</td></tr>
+    </table>
+
+    <h3>双运行时历史（已收敛，但文档未更新）</h3>
+    <ul>
+      <li>7/3 Cursor 修 P1 时曾出现 systemd 与 Podman 抢 8898 的 flapping。</li>
+      <li>7/5 提佣部署时明确停用 <code>daily-report.service</code>，改由容器服务承载。</li>
+      <li><strong>当前实测：仅容器在跑</strong>，无 flapping。重启生产应使用 <code>systemctl restart daily-report-container</code>。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>2. 业务数据真值（生产 DB 只读）</h2>
+    <table>
+      <tr><th>昨日日报 7/6</th><td>教练 27 · 顾问 4 · 校长 8</td></tr>
+      <tr><th>今日日报 7/7</th><td><span class="badge info">0 条</span>（14:18 查询；截止前可能尚未提报）</td></tr>
+      <tr><th>6 月教练日报</th><td>共 794 条（按 date+campus+name 去重后仍 794）</td></tr>
+      <tr><th>6 月缺 lesson_sessions（宽口径）</th><td>474 / 794（含 0 节课日报）</td></tr>
+      <tr><th>6 月缺 lesson_sessions（薪酬相关）</th><td><span class="badge warn">38 / 358</span> 仅统计 <code>lessons &gt; 0</code> 的日报——这才是课时费核算卡点</td></tr>
+      <tr><th>与 6/27 文档差异</th><td>开放待办写 283/470；本次实查总数与口径均已变化。建议以「有课节无明细 38 条」更新待办。</td></tr>
+      <tr><th>6 月薪酬</th><td>45 人全 <code>draft</code> · 应发合计 <strong>221,135.27 元</strong>（7/6 重算后，总部 4 人已排除）</td></tr>
+      <tr><th>6 月满意度</th><td>31 条在 <code>2026-06</code>（7/6 从误写 7 月迁回并重算）</td></tr>
+      <tr><th>7 月提佣提报</th><td><span class="badge info">0 校提交</span> <code>commission_monthly_reports</code> 表存在但 2026-07 无记录</td></tr>
+      <tr><th>今日开放异常</th><td>API 返回 open_count = 0（2026-07-07）</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>3. 7 月初已完成工作（work_log 有、progress 无）</h2>
+    <p class="lead">以下均已在 <code>记忆备份/cursor-memory-2026-07-03/work_log.md</code> 或 <code>codex-memory/work_log.md</code> 记录，但 <code>agent_memory/progress.md</code> 未同步：</p>
+    <ul>
+      <li><strong>7/3</strong> P1 薪酬/配置 GET 鉴权；配置中心加载期自动 align 删除；无目标教练绩效改 satisfaction_only</li>
+      <li><strong>7/3</strong> 小麦官方课时账户 API 接入（<code>xiaomai_hour_accounts</code>）</li>
+      <li><strong>7/4</strong> 一中校区 6 月课时费补填清单 HTML</li>
+      <li><strong>7/5</strong> 企微扫码 invalid state 修复；月度提佣提报上线；小麦自动薪酬 P0+P1</li>
+      <li><strong>7/6</strong> 满意度导入月份优先级修复（31 条归 6 月）；校长薪酬 UI；输入框只能敲一字热修；吴忠课时费单价恢复；总部移出薪酬核算</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>4. 本地 AI 工作台</h2>
+    <table>
+      <tr><th>Git 分支</th><td><code>cursor/jun28-30-obsidian-memory-remote-worker</code>（未跟踪远程）</td></tr>
+      <tr><th>未提交变动</th><td>共 165 项 · 修改 55 · 删除 41 · 未跟踪 69</td></tr>
+      <tr><th>主要内容</th><td>7 月薪酬/提佣/企微/Obsidian 索引更新；<code>暂存/</code> 大量部署补丁与 HTML 成品；<code>脚本/</code> 质量门禁与部署脚本新增</td></tr>
+      <tr><th>progress.md</th><td><span class="badge warn">滞后</span> 更新于 2026-07-01</td></tr>
+      <tr><th>今日任务看板</th><td><span class="badge warn">滞后</span> 更新于 2026-06-27</td></tr>
+      <tr><th>cursor-business-context</th><td><span class="badge warn">滞后</span> 更新于 2026-06-27（仍写 daily-report.service）</td></tr>
+      <tr><th>bugs.md</th><td>更新于 2026-06-27；未收录双运行时收敛、quality_monitor 失败</td></tr>
+      <tr><th>Cursor Worker</th><td>agent CLI 正常 · launchd 已配置 · 当前无 Worker 进程 · CDP 9222 未监听（仅影响扩展通道）</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>5. 开放待办刷新（建议优先级）</h2>
+    <table>
+      <tr><th>P0 · 6 月发薪复核</th><td>45 人草稿已重算；满意度 31 条已导入。需在薪酬页点「重新计算」后人工核对 → 确认发薪。总部已排除。</td></tr>
+      <tr><th>P0 · 课节明细</th><td>宽口径 474 条缺明细，<strong>有课节无明细 38 条</strong>需催办（一中清单 7/4 已出）。</td></tr>
+      <tr><th>P1 · 7 月提佣</th><td>功能已上线，7 校均未提交；校长端需开始填报。</td></tr>
+      <tr><th>P1 · 文档真值</th><td>更新 AGENTS.md §2、cursor-business-context、progress.md：现役服务改为 container；重启命令统一。</td></tr>
+      <tr><th>P2 · quality_monitor</th><td>修 systemd unit 的 WorkingDirectory 或 PYTHONPATH，恢复自动巡检。</td></tr>
+      <tr><th>P2 · git 整理</th><td>165 项未提交；建议分批 commit 或归档暂存。</td></tr>
+      <tr><th>维持 · 短视频 GEO</th><td>低强度计划已交付，7 月 4 条成片节奏继续。</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>6. 核对命令留档（可复跑）</h2>
+    <p class="mono" style="background:#0b1020;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:11px;line-height:1.5;">
+ssh root@81.70.174.77 'systemctl status daily-report-container --no-pager -l | head -20'<br>
+ssh root@81.70.174.77 'curl -sS http://127.0.0.1:8898/health'<br>
+ssh root@81.70.174.77 'bash /opt/jingrui-daily-v2/tools/smoke_test.sh | tail -5'<br>
+curl -sS https://jrsport.cn/health
+    </p>
+  </div>
+
+  <footer>
+    成品路径：<code>/Users/sardguo/Desktop/AI工作台/暂存/全面状态核对_20260707.html</code> ·
+    关联：<code>agent_memory/progress.md</code> · <code>记忆备份/cursor-memory-2026-07-03/work_log.md</code> ·
+    生产只读，未做任何写操作
+  </footer>
+</div>
+</body>
+</html>

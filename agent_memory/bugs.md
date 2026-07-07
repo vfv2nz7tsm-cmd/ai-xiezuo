@@ -26,13 +26,14 @@
 | 新设计稿大量过程字段（线索明细、反馈、续费风险等）汇总页未稳定消费 | 新增信息不能进入聚合分析 | 决定新版入口上线范围前扩展后端或 payload |
 | 花名册、工资、SecretKey、学员名单等源文件含敏感信息 | 个人信息、薪资、凭证安全 | OB 只保留脱敏摘要和源路径 |
 | Stitch 稿底部导航用英文分组、示例日期 2023 年 | 员工误解为演示页 | 入口页面迁移到生产前 |
-| 历史文档中仍有 `/Volumes/Lexar2T/AI协作/` 旧真源表述 | 未来 Agent 可能误以为外置盘仍是真源 | **2026-06-27 已批量改 OB 86 篇**；余 ~10 篇为历史专记 |
+| 历史文档中仍有 `/Users/sardguo/Desktop/AI工作台/` 旧真源表述 | 未来 Agent 可能误以为外置盘仍是真源 | **2026-06-27 已批量改 OB 86 篇**；余 ~10 篇为历史专记 |
 | 旧离线同步脚本 `脚本/sync_ai_memory_mirror.sh` 仍存在 | 误运行可能把桌面新记忆重新同步到 Lexar 旧目录 | 默认不主动运行；只有用户明确要求外置盘备份/同步时再使用或改造 |
 | Obsidian 离线摘要同步后只进待整理目录，不自动改索引 | 旧机制遗留；桌面真源后仍需索引维护 | 新摘要直接写桌面 `Obsidian知识库/` 并接入索引 |
 | 离线交付物先进 `AI协作/暂存/离线同步待归位` | 旧机制遗留，可能造成二次归位 | 新交付物直接写桌面 AI 工作台对应目录 |
 | DATA1 为旧 NTFS 只读盘，读取曾出现 `Device not configured` | 旧盘连接稳定性 | 再次大量读取前确认 Lexar2T 归档完整 |
 | VS Code 非 git 仓库时 Copilot workspace service 报 `No repository found` | 可能影响仓库型 agent | 打开真实 git 项目或初始化仓库 |
 | Cursor 模型受地区/网络限制 | Cursor / VS Code Agent 不可用 | 先检查 VPN/网络出口与账号状态 |
+| Cursor Reconnecting（2026-07-01 复现） | Cursor 主 App 与 Worker/API 连接不稳定；日志显示 `api2.cursor.sh:443` TLS 握手被重置，curl 到 Cursor/OpenAI 失败但百度/Apple 正常 | 优先切换 Shadowrocket 节点/全局代理后复测；不要先重装 Cursor |
 | Homebrew 默认自动更新曾卡在清华镜像更新阶段 | 本机补工具可能长时间无输出 | 后续补包优先用 `HOMEBREW_NO_AUTO_UPDATE=1 brew install ...` |
 | Homebrew 提示 `b-nnett/codex-plusplus` tap 未信任 | 未来 Homebrew 版本可能默认忽略该 tap 的 formula/cask/command | 等确实需要该 tap 时再按最小范围 `brew trust`，不要盲目信任整个 tap |
 | 短视频/直播截图口径混用：部分截图为“前30天”或单场复盘，并非本周全量 | 周报统计若直接相加会重复或错算 | 周报以用户文字总数为校区全量，截图只做证据和样例；后续收集模板强制区分“本周全量、单场、前30天” |
