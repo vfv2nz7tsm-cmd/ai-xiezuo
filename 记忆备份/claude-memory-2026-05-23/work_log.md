@@ -615,3 +615,19 @@ ssh root@81.70.174.77 'systemctl restart daily-report.service'
 **可回滚锚点**：Cursor 部署的 `*.bak.prefill_continue_20260707_174644` / `*.bak.conn_ctx_20260707_174644`（生产侧）
 
 **未闭合**：安全鉴权维度未审（分类器拦截）；报告中 4 条中低危（续费退费分摊/limit脏入参/日报脚本日志/import静默）Cursor 未动，待老板决定是否续修。
+
+## 2026-07-07 · 稳定性收尾修复审计复核（Cursor 第二批）
+
+**做了什么**：审计复核 Cursor 上生产的稳定性收尾（limit 兜底 / 日报脚本日志 / systemd After / 部署脚本），只读核验并填 verified_by=Claude（deployments 第 23 行）。
+
+**审计结论**：
+- limit 兜底 ✅ 修法优于原建议：内层 int() try/except 回落 200 + 路由 try/except 返 400，范围精准未误吞；单元级实测 abc/None/空→200、-5→1、999999→1000、50→50
+- 日报脚本 ✅：collect_daily_data 包 try，except 写 ERROR 落 log 后 exit(1)，原死路径已通
+- 部署脚本 ✅：deploy/rollback 三处 restart 均指 daily-report-container
+- ⚠️ systemd 遗漏（非阻断）：`jingrui-daily-report.service:3` + `.timer` 的 After= 仍引用旧 `daily-report.service`（catchup/quality 已改对）。旧服务 disabled+inactive 不强制启动，当前不故障，但违反纪律、误启会抢 8898。建议 Cursor 补 2 处 After。
+
+**验证方式**：只读 SSH — health 200；py_compile 通过；grep 核对修改点；单元级验证 limit clamp；systemctl show 核 After= 与 load 状态、扫全局 failed unit。未碰生产写。脏 limit 端到端未测（接口在 token 后全 401，改单元级）。
+
+**可回滚锚点**：`*.bak.stability_20260707_180012`、`*.bak.systemd_after_20260707_180011`（生产侧，Cursor 部署）
+
+**Claude 报告完成度**：7 项独立修复已全上生产；续费退费分摊待业务定口径；满意度 tenant_id 单租户暂不急；systemd After 2 处待 Cursor 补；安全鉴权维度仍未审（分类器拦截）。

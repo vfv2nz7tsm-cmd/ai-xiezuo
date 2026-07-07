@@ -436,3 +436,17 @@
 - **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/routes/commission_prefill.py`、`routes/quality_resolve.py`；本地快照同步；`production_deployments.md`。
 - **验证方式**：`py_compile` 通过；`smoke_readonly` 9 PASS；生产 `rg` 确认 `continue` 在位。
 - **可回滚锚点**：`*.bak.prefill_continue_20260707_174644`、`*.bak.conn_ctx_20260707_174644`。
+
+## 2026-07-07 · Claude 审查中低危稳定性收尾（生产）
+
+- **做了什么**：`list_quality_issues` limit 脏入参回落 200；`/api/quality/issues` 加 try/except；`daily_report_automation` 收集失败写结构化 ERROR 日志、配置加载失败打 warning；5 个 systemd unit `After=` 改 `daily-report-container`；部署/回滚脚本 restart 目标改正。
+- **改了哪些文件 / 路径**：生产 `app.py`、`daily_report_automation.py`、`tools/deploy_jingrui_daily.sh`、`tools/rollback_jingrui_daily.sh`；`/etc/systemd/system/jingrui-{ops-alerts,daily-report-catchup,infra-watchdog,month-end-sprint,quality-nudge}.service`。
+- **验证方式**：`smoke_readonly` 9 PASS；Bearer `limit=abc` 返回 200 且 issues 数组正常。
+- **可回滚锚点**：`*.bak.stability_20260707_180012`；systemd `*.bak.systemd_after_20260707_180011` + `daemon-reload`。
+
+## 2026-07-07 · systemd After 遗漏补全
+
+- **做了什么**：`jingrui-daily-report.service` 的 `After=` 从 `daily-report.service` 改为 `daily-report-container.service`；`daemon-reload`。
+- **说明**：`jingrui-daily-report.timer` 的 `Unit=jingrui-daily-report.service` 指向日报 oneshot 单元，非旧 Web 服务，无需修改。
+- **验证方式**：生产 grep 无错误 `After=`；本机 Bearer E2E `limit=abc` HTTP 200、issues 200 条。
+- **可回滚锚点**：`/etc/systemd/system/jingrui-daily-report.service.bak.systemd_after_20260707_181131`。
