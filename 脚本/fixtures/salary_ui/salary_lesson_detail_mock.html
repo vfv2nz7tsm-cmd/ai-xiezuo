@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>课时费逐节明细 · UI 样例（估算预览）</title>
+  <style>
+  :root {
+    --brand: #1e2a3b;
+    --brand-2: #2f4866;
+    --brand-soft: #eef2f7;
+    --accent: #c47b1f;
+    --success: #1f7a57;
+    --success-soft: #e6f3ec;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #b9332f;
+    --danger-soft: #fdecea;
+    --info: #276b8f;
+    --info-soft: #e8f1f6;
+    --ink: #0f1622;
+    --muted: #5a6678;
+    --line: #e4e8ee;
+    --bg: #f7f8fa;
+    --surface: #fff;
+    --radius: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .page { max-width: 1080px; margin: 0 auto; }
+  .preview-banner {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 16px; margin-bottom: 16px;
+    background: linear-gradient(90deg, #fff7ed, #fef3c7);
+    border: 1px solid #fdba74; border-radius: var(--radius);
+    font-size: 13px; color: #9a3412;
+  }
+  .preview-banner strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .status-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .status-tab {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 12px; cursor: pointer;
+  }
+  .status-tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  }
+  .card h1 { font-size: 18px; margin-bottom: 4px; }
+  .card .sub { color: var(--muted); font-size: 12px; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .metric {
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    background: var(--surface);
+  }
+  .metric .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .metric .value { font-size: 22px; font-weight: 700; font-family: var(--font-mono); margin: 4px 0; }
+  .metric .hint { font-size: 12px; color: var(--muted); }
+  .metric.d .value { color: var(--brand-2); }
+  .metric.e .value { color: var(--info); }
+  .metric.split .value { font-size: 18px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-full { background: var(--success-soft); color: var(--success); }
+  .badge-half { background: var(--warn-soft); color: var(--warn); }
+  .badge-draft { background: #f3f4f6; color: #4b5563; }
+  .badge-confirmed { background: #dbeafe; color: #1d4ed8; }
+  .badge-locked { background: #ede9fe; color: #6d28d9; }
+  .formula-box {
+    padding: 12px 14px; background: var(--brand-soft); border-radius: 8px;
+    font-family: var(--font-mono); font-size: 12.5px; margin-bottom: 12px;
+  }
+  .risk {
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 13px;
+  }
+  .risk-missing { background: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b; }
+  .risk-mismatch { background: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; }
+  .risk-readonly { background: var(--info-soft); border: 1px solid #bae6fd; color: #0c4a6e; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #eef1f5; text-align: left; vertical-align: top; }
+  th { background: #f9fafc; color: var(--muted); font-size: 11px; font-weight: 500; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.row-full { box-shadow: inset 3px 0 0 var(--success); }
+  tr.row-half { box-shadow: inset 3px 0 0 var(--warn); background: #fffdf7; }
+  .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  .count-warn { color: var(--warn); font-weight: 700; }
+  .half-tip { display: block; font-size: 11px; color: var(--warn); margin-top: 2px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .legend span::before {
+    content: ''; display: inline-block; width: 10px; height: 10px;
+    border-radius: 2px; margin-right: 6px; vertical-align: middle;
+  }
+  .legend .lg-full::before { background: var(--success); }
+  .legend .lg-half::before { background: var(--warn); }
+  .empty {
+    text-align: center; padding: 32px; color: var(--muted);
+    border: 1px dashed var(--line); border-radius: 8px;
+  }
+  .footer-note { font-size: 12px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="preview-banner" role="alert">
+    <div>
+      <strong>⚠ 估算预览 · 待总部复核</strong>
+      本页为静态 UI 样例，数据均为虚构演示。正式薪酬以月底锁定为准，非最终工资条。
+    </div>
+  </div>
+
+  <div class="status-tabs" id="statusTabs">
+    <button type="button" class="status-tab active" data-status="draft">草稿 draft</button>
+    <button type="button" class="status-tab" data-status="confirmed">已复核 confirmed</button>
+    <button type="button" class="status-tab" data-status="locked">已锁定 locked</button>
+  </div>
+
+  <div class="card">
+    <h1>示例教练 A · 阅海校区 · 2026-06</h1>
+    <p class="sub">课时费逐节来源明细 · 岗位：教练 · 职级：中级 · <span id="statusBadge" class="badge badge-draft">草稿</span></p>
+
+    <div id="readonlyBanner" class="risk risk-readonly" style="display:none;"></div>
+
+    <div class="metric-grid">
+      <div class="metric d">
+        <div class="label">职级单价 D</div>
+        <div class="value">80</div>
+        <div class="hint">元/节（全价基准）· 来源：中级职级表，全区统一</div>
+      </div>
+      <div class="metric e">
+        <div class="label">消课达成系数 E</div>
+        <div class="value">1.0</div>
+        <div class="hint">个人消课达成率 86% → E=1.0（≥80%）</div>
+      </div>
+      <div class="metric split">
+        <div class="label">全价节 / 半价节</div>
+        <div class="value"><span class="badge badge-full">全价 10</span> <span class="badge badge-half">半价 2</span></div>
+        <div class="hint">结算人数 ≥8 为全价；&lt;8 为半价（D×50%）</div>
+      </div>
+      <div class="metric">
+        <div class="label">预览课时费（乘 E 后）</div>
+        <div class="value">880</div>
+        <div class="hint">元 · 估算，待总部复核</div>
+      </div>
+    </div>
+
+    <div class="formula-box" id="formulaBox">
+      基础合计 ∑880 元 = 全价 10×80 + 半价 2×40<br>
+      预览实发 = 880 × (50% + 50%×<strong>E 1.0</strong>) = <strong>880 元</strong>（口径甲，半价节亦挂 E）
+    </div>
+
+    <div class="risk risk-missing" id="missingRisk">
+      <strong>高风险：缺课节明细日期（课时费按 0 计）</strong><br>
+      以下日期日报 <code>lessons &gt; 0</code> 但无 <code>lesson_sessions</code>，系统<strong>不会</strong>用总节数兜底，该日课时费 = 0，可能<strong>低估</strong>应发预览：<br>
+      <span style="font-family:var(--font-mono);">2026-06-03、2026-06-08</span>（合计约 3 节未计入）
+    </div>
+
+    <div class="risk risk-mismatch" id="mismatchRisk">
+      <strong>中风险：课节条数与上课节数不一致</strong><br>
+      日期 <span style="font-family:var(--font-mono);">2026-06-15</span>：明细 2 条 ≠ 日报上课 3 节，请教练补报后重算。
+    </div>
+
+    <div class="legend">
+      <span class="lg-full">全价节（结算人数 ≥ 8）</span>
+      <span class="lg-half">半价节（结算人数 &lt; 8）</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>日期</th><th>节次</th><th>班级</th>
+          <th class="num">排班出勤</th><th>补充学员</th>
+          <th class="num">结算人数</th><th>口径</th>
+          <th class="num">D 单价</th><th class="num">本节基础费</th><th>备注</th>
+        </tr>
+      </thead>
+      <tbody id="sessionBody"></tbody>
+    </table>
+
+    <p class="footer-note">
+      Mock 数据 · 不接真实薪资 API · 不含真实员工隐私。
+      生产接口：<code>GET /api/salary/session-fee-detail</code>（需总部 session）。
+    </p>
+  </div>
+
+  <div class="card" id="emptyStateCard" style="display:none;">
+    <h1>空状态样例</h1>
+    <div class="empty">本月无课节明细（非教练、或无上课、或 2026-06 前走旧汇总口径）</div>
+  </div>
+</div>
+
+<script>
+// 虚构演示数据 — 不含真实员工
+const MOCK = {
+  unit_rate: 80,
+  consume_rate_coef: 1.0,
+  consume_rate: 0.86,
+  full_session_count: 10,
+  half_session_count: 2,
+  base_fee_total: 880,
+  session_fee_total: 880,
+  missing_lesson_sessions_dates: ['2026-06-03', '2026-06-08'],
+  lesson_sessions_mismatch_dates: ['2026-06-15'],
+  sessions: [
+    { date: '2026-06-02', session_no: 1, class_name: 'U9周末班', scheduled_attendance_count: 12, makeup_names: [], settlement_count: 12, settlement_type: 'full', unit_rate: 80, session_fee: 80, note: '' },
+    { date: '2026-06-05', session_no: 1, class_name: 'U7基础班', scheduled_attendance_count: 9, makeup_names: ['补员甲'], settlement_count: 10, settlement_type: 'full', unit_rate: 80, session_fee: 80, note: '' },
+    { date: '2026-06-06', session_no: 1, class_name: '私教1对4', scheduled_attendance_count: 5, makeup_names: [], settlement_count: 5, settlement_type: 'half', unit_rate: 80, session_fee: 40, note: '人数不足' },
+    { date: '2026-06-06', session_no: 2, class_name: 'U11提高班', scheduled_attendance_count: 6, makeup_names: ['补员乙'], settlement_count: 7, settlement_type: 'half', unit_rate: 80, session_fee: 40, note: '' },
+    { date: '2026-06-10', session_no: 1, class_name: 'NYBO集训', scheduled_attendance_count: 15, makeup_names: [], settlement_count: 15, settlement_type: 'full', unit_rate: 80, session_fee: 80, note: '' },
+  ]
+};
+
+const STATUS_LABEL = {
+  draft: { text: '草稿', cls: 'badge-draft', readonly: '' },
+  confirmed: { text: '已复核', cls: 'badge-confirmed', readonly: '已复核草稿：明细仅供查阅，不可重算或编辑底薪/单价。' },
+  locked: { text: '已锁定', cls: 'badge-locked', readonly: '本月薪酬已锁定：明细只读，仅供审计查阅。' },
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderSessions() {
+  const tbody = document.getElementById('sessionBody');
+  tbody.innerHTML = MOCK.sessions.map(s => {
+    const isHalf = s.settlement_type === 'half' || s.settlement_count < 8;
+    const rowCls = isHalf ? 'row-half' : 'row-full';
+    const label = isHalf ? '半价' : '全价';
+    const badgeCls = isHalf ? 'badge-half' : 'badge-full';
+    const countCls = s.settlement_count < 8 ? 'count-warn' : '';
+    const halfTip = s.settlement_count < 8
+      ? `<span class="half-tip">结算 ${s.settlement_count} 人 &lt; 8，按 D×50% 计</span>` : '';
+    return `<tr class="${rowCls}">
+      <td>${esc(s.date)}</td>
+      <td>${esc(s.session_no)}</td>
+      <td>${esc(s.class_name)}</td>
+      <td class="num">${esc(s.scheduled_attendance_count)}</td>
+      <td>${esc((s.makeup_names || []).join('、') || '—')}</td>
+      <td class="num ${countCls}">${esc(s.settlement_count)}${halfTip}</td>
+      <td><span class="badge ${badgeCls}">${label}</span></td>
+      <td class="num">${esc(s.unit_rate)}</td>
+      <td class="num">${esc(s.session_fee)}</td>
+      <td>${esc(s.note || '—')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function setStatus(status) {
+  const cfg = STATUS_LABEL[status] || STATUS_LABEL.draft;
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = cfg.text;
+  badge.className = 'badge ' + cfg.cls;
+  const ro = document.getElementById('readonlyBanner');
+  if (cfg.readonly) {
+    ro.style.display = 'block';
+    ro.textContent = cfg.readonly;
+  } else {
+    ro.style.display = 'none';
+  }
+  document.querySelectorAll('.status-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.status === status);
+  });
+}
+
+document.getElementById('statusTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.status-tab');
+  if (tab) setStatus(tab.dataset.status);
+});
+
+renderSessions();
+setStatus('draft');
+</script>
+</body>
+</html>

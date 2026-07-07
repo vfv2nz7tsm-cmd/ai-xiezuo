@@ -21,7 +21,7 @@ if ! "$AGENT_BIN" status 2>&1 | rg -q "Logged in as"; then
   exit 1
 fi
 
-if pgrep -f "agent worker start" >/dev/null 2>&1; then
+if pgrep -f "[.]local/bin/agent.*worker start" >/dev/null 2>&1; then
   echo "检测到终端里已有手动 Worker 在跑。"
   echo "建议先在那个终端 Ctrl+C 停掉，再装自启，避免双实例。"
   read -r -p "仍继续安装自启？[y/N] " ans
@@ -69,9 +69,37 @@ cat > "$PLIST" <<EOF
 EOF
 
 UID_NUM="$(id -u)"
-launchctl bootout "gui/${UID_NUM}/${LABEL}" 2>/dev/null || true
-launchctl bootstrap "gui/${UID_NUM}" "$PLIST"
-launchctl enable "gui/${UID_NUM}/${LABEL}"
+DOMAIN="gui/${UID_NUM}"
+
+# Bootstrap failed: 5 常见原因：
+# 1) 同名服务已在 launchd 加载 → 用 plist 路径 bootout
+# 2) macOS Sequoia+ 服务在 disabled 列表 → 必须先 enable 再 bootstrap
+launchctl bootout "${DOMAIN}" "$PLIST" 2>/dev/null || true
+launchctl bootout "${DOMAIN}/${LABEL}" 2>/dev/null || true
+sleep 1
+
+if launchctl print "${DOMAIN}/${LABEL}" >/dev/null 2>&1; then
+  echo "launchd 仍有旧条目，强制 kickstart -k 后再卸…"
+  launchctl kickstart -k "${DOMAIN}/${LABEL}" 2>/dev/null || true
+  launchctl bootout "${DOMAIN}" "$PLIST" 2>/dev/null || true
+  launchctl bootout "${DOMAIN}/${LABEL}" 2>/dev/null || true
+  sleep 1
+fi
+
+launchctl enable "${DOMAIN}/${LABEL}"
+
+if ! launchctl bootstrap "${DOMAIN}" "$PLIST"; then
+  echo ""
+  echo "Bootstrap 仍失败。请依次执行："
+  echo "  launchctl enable gui/${UID_NUM}/${LABEL}"
+  echo "  launchctl bootout gui/${UID_NUM} \"${PLIST}\""
+  echo "  launchctl bootstrap gui/${UID_NUM} \"${PLIST}\""
+  echo ""
+  echo "或先卸载再装："
+  echo "  bash $(dirname "$0")/uninstall_cursor_worker_launchagent.sh"
+  echo "  bash $(dirname "$0")/install_cursor_worker_launchagent.sh"
+  exit 1
+fi
 sleep 2
 
 echo ""

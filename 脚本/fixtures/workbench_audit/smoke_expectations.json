@@ -1,0 +1,13 @@
+{
+  "description": "AI 工作台断链巡检 smoke 期望（扫描全工作区，无输入 CSV）",
+  "min_scanned_files": 100,
+  "required_outputs": [
+    "report.html",
+    "broken_paths.csv",
+    "ignored_refs.csv",
+    "stale_lexar_refs.csv",
+    "obsidian_link_warnings.csv"
+  ],
+  "ignored_refs_min": 1,
+  "notes": "断链/deprecated 绝对数量随工作区变化，smoke 只校验输出文件存在与 ignored_refs 已启用"
+}

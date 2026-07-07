@@ -24,10 +24,10 @@ fi
 echo ""
 echo "=== 进程 ==="
 LAUNCH_PID="$(launchctl print "gui/$(id -u)/${LABEL}" 2>/dev/null | rg "^\s+pid = " | head -1 | sed 's/.*= //' || true)"
-if [[ -n "${LAUNCH_PID:-}" ]] && ps -p "$LAUNCH_PID" -o command= 2>/dev/null | rg -q "agent worker"; then
+if [[ -n "${LAUNCH_PID:-}" ]] && ps -p "$LAUNCH_PID" -o command= 2>/dev/null | rg -q "worker start"; then
   ps -p "$LAUNCH_PID" -o pid=,command=
-elif pgrep -fl "[a]gent worker" >/dev/null 2>&1; then
-  pgrep -fl "[a]gent worker"
+elif pgrep -fl "[.]local/bin/agent.*worker start" >/dev/null 2>&1; then
+  pgrep -fl "[.]local/bin/agent.*worker start"
 else
   echo "pgrep 未命中（若 launchd state=running 且日志正常，可忽略）"
 fi
