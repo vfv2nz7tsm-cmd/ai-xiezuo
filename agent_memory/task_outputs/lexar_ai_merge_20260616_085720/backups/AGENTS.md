@@ -1,1 +1,0 @@
-/Volumes/Lexar2T/AI协作/AGENTS.md
