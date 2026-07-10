@@ -2,7 +2,7 @@
 
 > **任何 AI（Cursor / Claude / Codex）动手前先读本文件。** 与 `AGENTS.md` 冲突时，以本文件「生产现役」+ `production_deployments.md` 末条为准。
 
-更新时间：**2026-07-07**（由 `bash 脚本/sync_agent_context.sh` 刷新新鲜度表）
+更新时间：**2026-07-10**（由 `bash 脚本/sync_agent_context.sh` 刷新新鲜度表）
 
 ---
 
@@ -16,7 +16,7 @@
 | **重启** | `systemctl restart daily-report-container` |
 | **禁止** | `systemctl restart daily-report`（disabled，会与容器抢端口） |
 | 公网 | `https://jrsport.cn/health` |
-| 最后只读核验 | **2026-07-07** · Cursor · health 200 · smoke PASS |
+| 最后只读核验 | **2026-07-10** · Codex 四次复审通过 · health 200 · smoke **10 PASS** · audit failures=[] · `verified_by=Codex` |
 
 详情：`agent_memory/production_deployments.md` 末条 · `暂存/全面状态核对_20260707.html`
 

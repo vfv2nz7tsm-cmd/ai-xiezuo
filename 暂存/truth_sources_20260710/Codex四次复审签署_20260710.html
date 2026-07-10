@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日报系统真源治理 · Codex 四次复审签署</title>
+  <style>
+    :root { --ink:#17201c; --muted:#68716d; --line:#d9dfdc; --soft:#f4f6f5; --green:#16794a; --greenbg:#edf8f2; --amber:#8a5b00; --amberbg:#fff8e6; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:0; }
+    .wrap { width:min(1040px,calc(100% - 32px)); margin:auto; }
+    header { padding:30px 0 26px; color:#fff; background:#121815; }
+    h1 { margin:0 0 7px; font-size:clamp(25px,4vw,39px); line-height:1.2; letter-spacing:0; }
+    h2 { margin:0 0 14px; font-size:21px; letter-spacing:0; }
+    h3 { margin:0 0 7px; font-size:16px; letter-spacing:0; }
+    p { margin:7px 0; }
+    section { padding:28px 0; border-bottom:1px solid var(--line); }
+    .sub { color:#cbd3cf; }
+    .verdict { padding:20px 0; background:var(--greenbg); border-bottom:1px solid #b8dfca; }
+    .verdict strong { color:var(--green); font-size:18px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+    .box { border:1px solid var(--line); border-top:4px solid var(--green); border-radius:6px; padding:15px; min-width:0; }
+    .tag { display:inline-block; padding:2px 7px; border-radius:4px; color:var(--green); background:var(--greenbg); font-size:12px; font-weight:700; margin-bottom:7px; }
+    code { font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--soft); padding:1px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    ul { margin:7px 0 0 20px; padding:0; }
+    li { margin:5px 0; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:10px 11px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+    th { background:var(--soft); font-size:12px; }
+    .tablewrap { overflow:auto; border:1px solid var(--line); border-radius:6px; }
+    .callout { margin-top:13px; padding:11px 14px; border-left:4px solid var(--amber); background:var(--amberbg); }
+    footer { padding:22px 0 36px; color:var(--muted); }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><h1>日报系统真源治理 · 四次复审签署</h1><div class="sub">Cursor 执行，Codex 独立只读复审。2026-07-10。</div></div></header>
+  <main>
+    <div class="verdict"><div class="wrap"><strong>复审通过，verified_by=Codex。</strong><p>原阻断单 3 个 P0、2 个 P1 已全部闭环；人工登录与凭证轮换作为后续待办保留。</p></div></div>
+    <section><div class="wrap"><h2>最后门禁通过</h2><div class="grid"><article class="box"><span class="tag">真实 AST</span><h3>按 ast.Call 校验</h3><p>8 个 inventory POST handler 均检查真实授权 helper 调用，不再依赖源码字符串。</p></article><article class="box"><span class="tag">统一授权</span><h3>actor 守卫</h3><p>审批和开周期统一绑定 session 本人与 HR/平台角色；校长路径无平台 bypass。</p></article><article class="box"><span class="tag">负向回归</span><h3>5/5 正确拦截</h3><p>close、submit、approve、open 和 principal bypass 五类变异全部检出。</p></article></div></div></section>
+    <section><div class="wrap"><h2>生产验收</h2><div class="tablewrap"><table><thead><tr><th>检查</th><th>结果</th></tr></thead><tbody><tr><td>运行</td><td>service active，health 200，smoke 10 PASS，audit failures=[]</td></tr><tr><td>代码</td><td>本地补丁与生产两文件 SHA-256 一致</td></tr><tr><td>备份/回滚</td><td>双库 quick_check=ok，第四轮两个回滚锚点存在</td></tr><tr><td>目标</td><td>四张目标相关表与部署前备份条数/hash 一致</td></tr><tr><td>身份</td><td>两类平台误放行均为 0；两名新人运行时花名册均命中</td></tr></tbody></table></div></div></section>
+    <section><div class="wrap"><h2>人工待办</h2><ul><li>林雪、尹涵宇本人企微重新登录并提交本人、本校区日报。</li><li>后台轮换曾进入历史源码或备份的旧 webhook。</li><li>7 条 stale map、2 条 principal 来源差异和 reports 旧目标表继续观察。</li></ul><div class="callout">以上事项不阻断本次代码与生产门禁签署。</div></div></section>
+  </main>
+  <footer><div class="wrap">复审证据：生产代码、真实 AST 负向变异、health/smoke/audit、SQLite 与备份只读核验。</div></footer>
+</body>
+</html>

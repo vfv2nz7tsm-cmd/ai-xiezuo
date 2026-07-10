@@ -450,3 +450,80 @@
 - **说明**：`jingrui-daily-report.timer` 的 `Unit=jingrui-daily-report.service` 指向日报 oneshot 单元，非旧 Web 服务，无需修改。
 - **验证方式**：生产 grep 无错误 `After=`；本机 Bearer E2E `limit=abc` HTTP 200、issues 200 条。
 - **可回滚锚点**：`/etc/systemd/system/jingrui-daily-report.service.bak.systemd_after_20260707_181131`。
+
+## 2026-07-07 · 企微显示名/邮箱别名匹配花名册（李教练↔李伟）
+
+- **做了什么**：教练企微显示「李教练」、花名册「李伟」导致 unbound 无法提交。扩展 `wecom_auth.py`：登录 `_match_staff` 增加 alias、biz_mail 拼音前缀、X教练↔真名；提交 `assert_staff_self` / `_try_unbound_submit_bind` 同步放宽；session 写入 `wecom_display_name`/`alias`/`biz_mail`。
+- **改了哪些文件 / 路径**：`81.70.174.77:/opt/jingrui-daily-v2/routes/wecom_auth.py`；本地草稿 `暂存/wecom_auth_fix.py`；`agent_memory/production_deployments.md`。
+- **验证方式**：容器内 `_wecom_display_matches_roster_name('李教练','李伟')` True；pypinyin 装后 `liwei` 匹配；`smoke_readonly` 9 PASS；`/health` 200。
+- **可回滚锚点**：`*.bak.alias_match_20260707_182256` + `systemctl restart daily-report-container`。
+
+## 2026-07-08 · CC Switch / npm 升级失败修复（本机）
+
+- **做了什么**：排查 CC Switch 设置页升级 Claude Code / Codex 报 `npm: command not found`；确认终端与 launchctl PATH 均有 npm，但 CC Switch 为旧进程且升级器提示 `npm whoami` 未登录不影响公开包安装。使用用户级 npm 直接完成升级，并修复本地升级/启动脚本的 PATH。
+- **改了哪些文件 / 路径**：更新 `/Users/sardguo/Desktop/AI工作台/升级工具.command`、`/Users/sardguo/Desktop/AI工作台/脚本/launch_cc_switch.sh`、`agent_memory/progress.md`、`agent_memory/bugs.md`、本 work_log；全局 npm 包更新 `@anthropic-ai/claude-code` 与 `@openai/codex`。
+- **验证方式**：`claude --version` 返回 `2.1.204 (Claude Code)`；`codex --version` 返回 `codex-cli 0.143.0`；`npm list -g --depth=0` 显示 `@anthropic-ai/claude-code@2.1.204`、`@openai/codex@0.143.0`；`bash -n 升级工具.command` 与 `zsh -n 脚本/launch_cc_switch.sh` 通过；已重开 CC Switch。
+- **可回滚锚点**：文件改动可按 git diff 回退；如需降级可执行 `/Users/sardguo/.npm-global/bin/npm install -g @anthropic-ai/claude-code@2.1.202 @openai/codex@0.142.5`。
+
+## 2026-07-09 · 国菁终止协议回稿修改审查（本地）
+
+- **做了什么**：对比我方 PDF 草案与国菁回传 DOCX 净稿，检查 DOCX 是否保留修订/批注，输出合同差异和法务风险审查；结论是不建议直接签，必须退回“每日百分之五逾期违约金”和“双方所在地法院”，费用、付款期限、品牌下线和反向违约金需限缩并加付款前置条件。
+- **改了哪些文件 / 路径**：新增 `/Users/sardguo/Desktop/AI工作台/暂存/国菁终止协议对比_20260709/国菁终止协议修改对比与法务审查_20260709.html`；生成抽取/对比中间文件于同目录 `tmp/` 和 PDF 页图于 `pdf_pages/`；新增 OB 摘要 `Obsidian知识库/鲸锐体育/文档/国菁终止协议回稿修改审查.md`；更新 `Obsidian知识库/首页.md`、`Obsidian知识库/鲸锐体育/业务记忆总索引.md`、`agent_memory/progress.md`、本 work_log。
+- **验证方式**：DOCX XML 检查 `w:ins/w:del/w:commentReference/w:moveFrom/w:moveTo` 均为 0；`pdftotext -layout` 抽取 PDF，Python 解析 DOCX `word/document.xml` 抽取可见文本并生成统一 diff；HTML 通过基础解析检查并已 `open` 浏览器查看；`rg` 复核关键差异关键词。
+- **可回滚锚点**：本地新增报告目录、OB 摘要和 agent_memory/work_log 记录可按 git diff 删除或回退；原 PDF/DOCX 未修改；无生产改动。
+
+## 2026-07-09 · 国菁终止协议签署版（本地）
+
+- **做了什么**：按用户最终口径生成签署版：只采纳国菁回稿中“结算金额调整为 80,700 元”和“增加 2026-07-31 前付款”两项，其余回稿改动全部恢复我方原稿；删除内部审阅说明，输出可发对方签字盖章的 HTML/DOCX/PDF。
+- **改了哪些文件 / 路径**：新增 `/Users/sardguo/Desktop/鲸锐工作台/文档/02_方案制度与手册/国菁合作终止协议_20260709_签署版/鲸锐国菁篮球培训业务合作终止协议_签署版_20260709.{html,docx,pdf}`；临时校验文件和 PDF 页图在 `/Users/sardguo/Desktop/AI工作台/暂存/国菁终止协议签署版_20260709/`；更新 `agent_memory/progress.md`、`Obsidian知识库/鲸锐体育/文档/国菁终止协议回稿修改审查.md`、本 work_log。
+- **验证方式**：DOCX、PDF、HTML 均抽取文本反查；确认保留 `5,000`、`每日万分之五`、`甲方所在地`，确认未出现 `10,000/10000`、`每日百分之五`、`双方所在地`、`4.3`、`即时下线`、`乙方方`、`第一季度第二季度`；PDF 5 页 A4，已渲染 PNG 检查第 4 页金额/付款时间和第 5 页签字页；已 `open` PDF。
+- **可回滚锚点**：删除签署版目录即可回滚本次成品；原国菁 DOCX 和我方原 PDF 均未修改；无生产改动。
+
+## 2026-07-10 · 日报系统生产只读巡检
+
+- **做了什么**：按交接规约对鲸锐日报生产系统做一轮只读巡检，核对现役 Web service、Podman 容器、内外网健康、只读 smoke、SQLite 完整性、三个定时任务最近执行结果和近 24 小时 warning 日志；未触发重启、任务执行或数据写入。
+- **改了哪些文件 / 路径**：仅更新本地 `agent_memory/SYNC.md`、`agent_memory/progress.md` 和本 work_log；生产环境无文件改动。
+- **验证方式**：`daily-report-container.service` active；`jingrui-daily-prod` Up；公网 `/health` 200，`summary.html`、`entry.html` 200；`tools/smoke_readonly.sh` 9 PASS；`sqlite3 data/reports.sqlite3 'PRAGMA quick_check;'` 返回 `ok`；质量巡检、日报推送、补偿检查最近一次均 `status=0/SUCCESS`。
+- **可回滚锚点**：无生产改动、无需生产回滚；本地三处记录可按 git diff 回退。
+
+## 2026-07-10 · 新员工日报花名册异常定位（只读）
+
+- **做了什么**：只读核对实验二小林雪、湖畔尹涵宇的生产人员记录、企微映射、提交日志和绑定代码；确认两人均已写入 `staff_members` 且状态/角色/需日报字段正常，但旧 `roster.json` 不含两人，`staff_wecom_map` 也无映射。根因是 `_load_roster_flat()` 在旧 JSON 非空时完全跳过数据库，造成后台人员管理与企微提交花名册双真源。
+- **改了哪些文件 / 路径**：仅更新本地 `agent_memory/bugs.md`、`agent_memory/progress.md` 和本 work_log；生产环境无改动。
+- **验证方式**：生产 SQLite 定向查询两人记录；解析 `/opt/jingrui-daily-v2/roster.json` 确认目标命中为 0；查询 `staff_wecom_map` 目标命中为 0；阅读 `routes/wecom_auth.py::_load_roster_flat()` 与 `_match_staff()`；日志确认尹涵宇相关请求出现 403。
+- **可回滚锚点**：无生产改动；本地三处记录可按 git diff 回退。
+
+## 2026-07-10 · 日报系统真源对抗式审查（只读）
+
+- **做了什么**：围绕“新数据已写入但运行时仍读取旧文件/旧库/旧缓存”对生产日报系统做全量对抗式审查；按真实 systemd `ExecStart` 覆盖 Web、日报推送、经营预警、小麦/企微同步、系统备份、周验证和月度归档。确认人员、企微映射/session、目标双库、校区/校长/别名、备份、归档和推送配置共 11 项问题，并形成统一真源架构和分阶段实施门禁。
+- **改了哪些文件 / 路径**：新增 `暂存/日报系统真源对抗式审查_20260710/日报系统真源对抗式审查_20260710.html`、`Cursor统一实施任务书_20260710.md`；新增 OB 摘要 `Obsidian知识库/鲸锐体育/日报系统/日报系统真源对抗式审查.md` 并更新首页、业务总索引、日报系统索引；更新 `agent_memory/bugs.md`、`progress.md` 和本 work_log。生产环境无改动。
+- **验证方式**：生产 SQLite 只读差异、现役 systemd 单元核对、源码临时快照静态扫描、最新备份目录实查；HTML 敏感词扫描无凭证字面值，macOS `open` 已打开；浏览器自动截图因当前浏览器控制运行时未暴露而未执行。
+- **可回滚锚点**：无生产改动；删除本地审查目录和 OB 摘要、按 git diff 回退索引/agent_memory/work_log 即可。生产临时源码快照仅在 `/tmp/jingrui-daily-audit-20260710.LAsMSf`，审查结束后删除。
+
+## 2026-07-10 · 日报系统真源治理 Codex 独立复审（未通过）
+
+- **做了什么**：对 Cursor 已部署的真源统一补丁做非执行方只读复审；复核生产代码、路由默认鉴权、人员/企微运行时、四张目标相关表部署前后 hash、夜报校长来源、双库备份、webhook 消费链、启动 fallback、truth audit 和 12:01 重启日志。结论为基础门禁通过但存在 3 个 P0 + 2 个 P1 阻断，未填写 `verified_by`。
+- **改了哪些文件 / 路径**：新增 `暂存/truth_sources_20260710/Codex独立复审阻断单_20260710.{html,md}`；更新 `agent_memory/SYNC.md`、`agent_memory/progress.md`、`agent_memory/bugs.md`、`agent_memory/production_deployments.md` 和本 work_log。生产环境无文件、数据或服务改动。
+- **验证方式**：生产 service active、health 200、`tools/smoke_readonly.sh` 10 PASS；林雪/尹涵宇在 `staff_members` 为 active 且企微运行时花名册各命中 1 条；`campus_targets`、`personal_targets`、`target_change_log`、`target_month_locks` 与部署前备份条数/hash 全等；夜报 8 名校长与独立 active staff 查询完全一致；实查平台权限新增 3 名非总部人员且 1 名不在职 break-glass 仍放行；确认 inventory body 冒名、app 仍读 config webhook、secure env 未备份、旧文件 fallback 与 audit 误豁免。
+- **可回滚锚点**：生产未改、无需生产回滚；本地审计报告和 agent_memory/work_log 记录可按 git diff 回退。部署原回滚锚点仍为 `backups/truth_sources_20260710_120045/` 与 `app.py.bak.truth_sources_20260710_120045`。
+
+## 2026-07-10 · 日报系统真源治理 Codex 二次复审（3 过 2 待修）
+
+- **做了什么**：对 Cursor 12:43 热修做非执行方只读复审，逐项核对平台权限、inventory session/岗位/校区链、app webhook 消费、config/secure/系统备份、bootstrap 与 roster fallback、truth audit 及负向变异。结论：P0-1、P0-3、P1-1 通过；P0-2、P1-2 未闭环，`verified_by` 继续留空。
+- **改了哪些文件 / 路径**：新增 `暂存/truth_sources_20260710/Codex二次复审_20260710.{html,md}`；更新 `agent_memory/SYNC.md`、`progress.md`、`bugs.md`、`production_deployments.md`、Obsidian 日报系统审计摘要和本 work_log。生产环境无改动。
+- **验证方式**：生产 6 个关键文件与本地补丁 SHA-256 完全一致；平台权限 4 人，非总部非 break-glass=0、不在职 break-glass=0；config 无 webhook key 且为 600，secure env 及最新备份副本均为 600；双库 quick_check=ok；四张目标相关表与部署前备份 hash 全等；health 200、smoke 10 PASS。负向变异确认：移除 inventory `close_period` 或 `submit_check` 真实守卫后，现有 audit 均无法检测。
+- **可回滚锚点**：生产未改、无需生产回滚；本地复审文档和记录可按 git diff 回退。热修生产回滚锚点以 deployments 末条 `app.py.bak.codex_blockfix_*` 为准。
+
+## 2026-07-10 · 日报系统真源治理 Codex 三次复审（仅 P1-2 未闭环）
+
+- **做了什么**：对 Cursor 第三轮 inventory/audit 热修做只读复审。确认 P0-2 平台代办豁免已删除，校长三条写路径绑定本人+本校区；对 audit 运行自带回归和四个独立负向变异，确认其 AST 仅用于定位函数，实际仍以源码字符串判断 helper，四项权限回归均可漏报，因此暂不填写 `verified_by`。
+- **改了哪些文件 / 路径**：新增 `暂存/truth_sources_20260710/Codex三次复审_20260710.{html,md}`；更新 `agent_memory/SYNC.md`、`progress.md`、`bugs.md`、`production_deployments.md`、Obsidian 审计摘要和本 work_log。生产环境无改动。
+- **验证方式**：生产 inventory/audit 与本地补丁 SHA-256 一致；audit 当前 failures=[] 且自带 regression_self_tests=[]；独立变异“注释 close 守卫、注释 submit 守卫、删除 approve 角色校验、删除 open_period 角色校验”均未被 `_inventory_guard_failures` 检出；health 200、smoke 10 PASS、最新备份双库 quick_check=ok、config/secure env 权限 600、四张目标表无漂移、两名新人运行时花名册命中。
+- **可回滚锚点**：生产未改、无需生产回滚；第三轮生产锚点 `routes/inventory.py.bak.codex_round3_*` 已确认存在；本地审计记录可按 git diff 回退。
+
+## 2026-07-10 · 日报系统真源治理 Codex 四次复审签署（通过）
+
+- **做了什么**：对 Cursor 第四轮 audit/inventory 热修做最终只读复审，确认 inventory 八个写 handler 按真实 `ast.Call` 校验授权 helper，approve/open 使用统一 actor 守卫；独立执行五类权限负向变异和 mutation no-op 测试，全部按预期失败。已在 `production_deployments.md` 末条填写 `verified_by=Codex`。
+- **改了哪些文件 / 路径**：新增 `暂存/truth_sources_20260710/Codex四次复审签署_20260710.{html,md}`；更新 `agent_memory/SYNC.md`、`progress.md`、`bugs.md`、`production_deployments.md`、Obsidian 审计摘要和本 work_log。生产环境无改动。
+- **验证方式**：生产与本地 inventory/audit SHA-256 一致；生产 audit failures=[]、自带 regression_self_tests=[]；Codex 独立 close/submit/approve/open/principal bypass 五类变异 5/5 检出，mutation no-op 返回明确错误；service active、health 200、smoke 10 PASS、双库 quick_check=ok、第四轮两个回滚锚点存在、四张目标相关表 hash 无漂移、两类平台误放行均为 0、两名新人运行时花名册命中。
+- **可回滚锚点**：生产未改、无需生产回滚；第四轮生产锚点 `inventory.py.bak.codex_round4_20260710_130200`、`audit_truth_sources.py.bak.codex_round4_20260710_130200` 已确认存在；本地签署报告与记录可按 git diff 回退。

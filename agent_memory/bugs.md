@@ -1,6 +1,6 @@
 # 问题与风险
 
-更新时间：2026-07-07
+更新时间：2026-07-10
 
 ## 活跃问题
 
@@ -8,6 +8,17 @@
 |------|------|----------|------|
 | BUG-005 | 日报主提交 `/api/submit` 先于 token/session 检查处理，当前只做字段和已审核锁校验，未复用 `assert_staff_self` 绑定企微 session；存在冒名提交/覆盖未审核日报的数据污染风险。 | 高 | 已修主要入口；观察 |
 | BUG-006 | 月度提佣入口 `_is_principal` 只用请求参数查花名册，`_hq_allowed` 又把任意企微 session 视为 `token_ok`；存在普通登录员工越权读总部汇总、匿名冒名校长提交提佣的风险。 | 高 | 已修主要入口；观察 |
+| BUG-007 | 企微绑定 `_load_roster_flat()` 只要旧 `roster.json` 有内容就完全不读 `staff_members`；人员管理页新增员工只写数据库，导致后台已在册但企微日报提示“未绑定花名册”。2026-07-09 新增的林雪、尹涵宇已复现。 | 高 | 运行时读取已修；两人 active 且已命中，待本人登录实测 |
+| BUG-008 | `staff_wecom_map` 与 7 天企微 session 未回查当前在职姓名+校区；生产 44 条 map 中 7 条已失效，`assert_staff_self` 又可仅凭同名通过，存在调校区错报、离职残留权限和旧总部权限风险。 | 高 | session/map 复核已修；7 条 stale map 待自然重绑，平台权限回归见 BUG-013 |
+| BUG-009 | 目标同时存在 reports DB 旧表和 `jingrui.db` 正式表；7 月 8 个校区目标全部出现差异。配置中心普通保存会重写旧表，旧表单 `/api/goals`、提佣预填仍读取旧表。 | 高 | 现役读取/配置写已统一到 jingrui.db；旧表保留观察，fallback 风险见 BUG-016 |
+| BUG-010 | 系统备份、周验证、质量巡检和月度归档未覆盖正式目标库 `jingrui.db`；当前健康显示正常但恢复会丢目标、目标锁和变更审计。 | 高 | 双库备份与校验已修；secure 凭证恢复缺口见 BUG-015 |
+| BUG-011 | 日报夜报、campuses.principal、active principal 三套校长来源已在中海环宇/湖畔产生冲突；校区/别名保存进 DB 后，多个运行时仍读启动时 config 快照。 | 中 | 夜报运行时已统一 active staff；字段差异 2 条保留观察 |
+| BUG-012 | 日报推送配置存在源码硬编码、config.json、旧配置文件多层 fallback；硬编码凭证需迁入 secure 并轮换。 | 高 | 夜报已迁 secure；app/备份/轮换未闭环，见 BUG-015 |
+| BUG-013 | `is_platform_console_active` 对不在职 break-glass 仍返回真，并把任意岗位含“主管”的在职员工提升为平台管理员；生产实查新增 3 名非总部管理员，另有 1 名不在职人员仍放行。 | 高 | **已修并通过二次复审**：平台 4 人；两类误放行均为 0 |
+| BUG-014 | inventory 写接口只要求任意有效 session/内部令牌，岗位身份来自 body 的姓名而非当前 session；关闭盘点周期无岗位校验，盘点提交无本人/校区校验。 | 高 | **已修并通过三次复审**：平台豁免删除，校长三路径绑定本人+本校区 |
+| BUG-015 | 夜报虽迁入 `secure/push_webhooks.env`，但 app 实时/手动推送仍读 644 的 config.json；系统备份复制含旧配置的 config，且未备份 secure env。 | 高 | **已修并通过二次复审**；后台旧地址轮换仍属人工待办 |
+| BUG-016 | app 启动时 canonical 表为空仍从 roster.json/targets.yaml 自动导入，`/api/roster` 数据库空时仍回退旧 roster；灾难恢复或误清空时旧事实会重新进入运行时。 | 高 | **已修并通过二次复审**；旧导入函数保留为未调用迁移基础 |
+| BUG-017 | truth audit 只查 5 文件/3 正则，且文件含 migration/archive 时整文件跳过命中，未覆盖权限扩大、body 冒名、config webhook、secure 恢复和启动 fallback，可产生假 PASS。 | 中 | **已修并通过四次复审**：真实 ast.Call + 5 项负向变异 + mutation no-op failure |
 | BUG-002 | Open Design 新日报提交入口是静态/mockup：提交只写 `localStorage`，不调用生产 `/api/submit`，若直接替换生产入口会导致真实日报不到账。 | 高 | 分析中 |
 | BUG-004 | Stitch 新三页是静态高保真稿：依赖 CDN，无真实 `/api/submit`，多数字段缺少生产所需 `name/id`，若原样上线会导致提交不到账或字段丢失。 | 高 | 分析中 |
 
@@ -15,6 +26,8 @@
 
 | 风险 | 影响范围 | 建议处理时机 |
 |------|----------|--------------|
+| 月度归档复制旧 `roster.json`、`targets.yaml` 并调用旧 `/api/goals` | 归档可通过完整性检查但保存的是旧业务事实；下次定时运行 2026-08-01 | 与双库备份同批修复 |
+| 根目录 `reports.sqlite3` 与 `data/jingrui.sqlite3` 均为 0 字节诱饵文件 | 人工排查、脚本参数或恢复时可能误选 | 真源治理观察 7 天后，单独批准清理 |
 | 匿名 `/api/campus/weekly-review` 返回各校区近 7 日营收/课消/月目标进度，匿名 `/api/report-status/missing` 返回缺报摘要 | 经营数据和人员提报状态可被公网探测 | P0 身份绑定后，作为 P1 收权或脱敏 |
 | 多个 systemd oneshot unit 的 `After=` 仍指向已停用 `daily-report.service`；本地旧部署脚本仍有 `systemctl restart daily-report` | 开机/部署顺序和人工操作容易误碰旧服务 | 下一次生产稳修批处理 |
 | `tools/monthly_archive.sh` 仍在 `/api/goals` URL 拼 `?token=`，虽然同时有 Bearer header | token 可能进访问日志；旧 token 兼容已拒 | 下一次脚本清理 |
@@ -59,3 +72,4 @@
 | DailyReport-SubmitBackendValidation-20260608 | `/api/submit` 仅前端硬校验 | 后端加固日期/数值/已审核 409；smoke `/tmp/smoke_1780879084` |
 | Cursor-VPN-Model-20260609 | Cursor 模型不可用 | VPN 后恢复正常；遇问题先查网络 |
 | AIWorkbench-FFmpeg-X265-20260609 | `ffmpeg` 因引用 `libx265.215.dylib` 失败，视频工具链不可用 | 已 `brew reinstall x265` 修复版本链，`ffmpeg -version` 正常输出 |
+| AIWorkbench-CCSwitch-NpmPath-20260708 | CC Switch 设置页升级 Claude Code / Codex 失败，提示 `npm: command not found` / `npm whoami` | 已确认终端 npm 正常、CC Switch 旧进程 PATH 过窄；用用户级 npm 升级到 Claude Code 2.1.204、Codex 0.143.0；修复 `升级工具.command` 和 `脚本/launch_cc_switch.sh`，并重开 CC Switch |

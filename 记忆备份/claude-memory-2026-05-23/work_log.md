@@ -631,3 +631,99 @@ ssh root@81.70.174.77 'systemctl restart daily-report.service'
 **可回滚锚点**：`*.bak.stability_20260707_180012`、`*.bak.systemd_after_20260707_180011`（生产侧，Cursor 部署）
 
 **Claude 报告完成度**：7 项独立修复已全上生产；续费退费分摊待业务定口径；满意度 tenant_id 单租户暂不急；systemd After 2 处待 Cursor 补；安全鉴权维度仍未审（分类器拦截）。
+
+---
+
+## 2026-07-09 · 6月薪酬对数 + 自动薪酬体检 + 跨校代课方案（Claude Code）
+
+**做了什么**：
+1. 6 月提佣课时费全量对数（HR Excel vs 生产系统 prefill 口径，8 校区 × 校长团队提佣/个人提佣/教练课时费/退费 4 维度）。主因：小麦签单归属人 27% 挂校长、13% 为空，仅 60% 到员工；十二小/吴忠/湖畔个人提佣可自动率 0%。退费两处真金白银差异：二中 Excel 19,643 vs 系统仅 1 笔 3,220（疑多算），实验二小 Excel 2,227 vs 系统 6,498（漏algo）。
+2. 核实 HR 对李伟差额解释：成立——"周二比赛班"消课挂马冬虎名下，李伟少归 1,369（节数差成立、金额差需修正）。
+3. 教练消课表：小麦无教练维度接口，按点名 classTeachers 聚合出 8 校区 30 教练 6 月消课（合计 448,341），标出跨校带课（马冬虎/张洁/陆少伟/马晓伟）与花名册漏登（唐培翔等）。
+4. 自动薪酬可信度体检：课时费 91% / 校区实收 ~100% / 个人提佣 60% / 退费口径乱；7 月并行验证方案（影子跑+源头三修复+分项灰度+95% 验收线）。
+5. 跨校代课登记方案 + 实施任务书（交 Cursor）：新表 teacher_substitutions、routes/substitution.py 四接口、prefill 消课归属转移、principal_feishu 折叠块。用户已拍板口径：代课费按实际带课人职级；片区消课系统不调；带队期按实际消课。
+
+**改了哪些文件**：
+- 暂存/对数报告_2026-06_提佣课时费.html、教练消课金额_2026-06.html、自动薪酬可信度体检_2026-06.html、跨校代课登记方案_20260709.html（4 份浏览器成品）
+- 暂存/substitution_spec_20260709/实施任务书_跨校代课登记.md（给 Cursor）
+- 暂存/prefill_2026-06.json、coach_consume_2026-06.json、health_2026-06.json（数据）+ reconcile.py/gen_*.py（生成脚本）
+- agent_memory/progress.md（7-09 进行中/完成条目）
+
+**验证方式**：生产全程 SSH 只读（复用 _build_prefill 同口径跑数）；对数交叉验证（校区消课 sum 与教练聚合一致；李伟差额定位到具体班级"周二比赛班6:00-8:00"马冬虎名下 5,267 与点名明细吻合）；未改任何生产文件、未重启服务。
+
+**可回滚锚点**：无生产改动，无需回滚。本地产物均在 暂存/ 可整目录删除。
+
+---
+
+## 2026-07-09 · 缺报未来日期预警修复（Cursor）
+
+**做了什么**：修复异常中心/质量扫描对未来日期（及当日 23:00 前）生成「高危缺报」的问题。新增 `utils/report_deadline.py`（`should_flag_missing_report`：未来日期不报、周日不报、当日 deadline 前不报）；`app.py` `build_quality_issues` 接入；`quality_center` 列表二次过滤；`report_status` API 同步；截止时刻 22:00→23:00（config + summary 页 + submission_status）；DB 自动关闭 913 条脏缺报。
+
+**根因**：7/7 凌晨 `analytics_range` 扫整月时 `persist_quality_issues` 对未来日期也写入 missing_report，异常中心按月展示时连明天后天都标高危。
+
+**改了哪些文件**：生产 `utils/report_deadline.py`（新）、`app.py`、`routes/quality_resolve.py`、`routes/report_status.py`、`routes/report_submission_status.py`、`config.json`、`html/summary.html`、`html/summary_report.html`；本地补丁 `暂存/missing_alert_deadline_20260709/`；`agent_memory/production_deployments.md`
+
+**验证方式**：`smoke_readonly.sh` 9 PASS；health 200；`open missing_report` 在 `issue_date>2026-07-09` 及 `issue_date=2026-07-09`（17:00 部署时）均为 0。
+
+**可回滚锚点**：`*.bak.missing_deadline_20260709_*`；`systemctl restart daily-report-container` 后恢复备份文件。
+
+---
+
+## 2026-07-09 · 三端「今日休息」一键提报（Cursor）
+
+**做了什么**：教练/校长/教务（consult）三端日报页新增「今日休息」按钮，一键提交 `day_status=rest` 日报；后端跳过内容校验与零值质量告警；入口页历史显示「今日休息」徽章；企微推送简化为休息模板。
+
+**改了哪些文件**：生产 `utils/report_rest.py`、`html/static/report_rest.js`、`app.py`、`quality_field_rules.py`、`tools/report_content_validate.py`、`tools/report_wecom_text.py`、`html/coach.html`、`html/principal.html`、`html/consult.html`、`html/entry.html`；本地补丁 `暂存/rest_report_20260709/`
+
+**验证方式**：`smoke_readonly.sh` 9 PASS；health 200；`/static/report_rest.js` HTTP 200；三端 HTML 含 `restBtn`。
+
+**可回滚锚点**：`*.bak.rest_report_20260709_*`
+
+---
+
+## 2026-07-10 · 日报系统真源统一治理（Cursor）
+
+**做了什么**：按 `暂存/日报系统真源对抗式审查_20260710/Cursor统一实施任务书_20260710.md` 全套上线。统一真源：人员/校区/别名→reports.sqlite3；目标→jingrui.db；凭证→secure/push_webhooks.env。新增 `lib/runtime_truth.py`、`lib/push_webhooks.py`、`tools/audit_truth_sources.py`；修复 wecom 绑定、session 复核、物资权限、配置保存误写旧目标表、提佣预填目标源、夜报硬编码校长与 webhook、双库备份链与月度归档。
+
+**改了哪些文件**：生产 `lib/*`、`app.py`、`daily_report_automation.py`、`routes/wecom_auth.py`、`routes/inventory.py`、`routes/commission_prefill.py`、`tools/backup_jingrui_daily.sh`、`tools/backup_verify.sh`、`tools/smoke_readonly.sh`、`tools/quality_monitor.py`、`tools/monthly_archive.sh`、`tools/audit_truth_sources.py`、`secure/push_webhooks.env`；本地补丁 `暂存/truth_sources_20260710/`
+
+**验证方式**：预备份双库 quick_check ok；`py_compile` 通过；`systemctl restart daily-report-container`；health 200；`smoke_readonly` **10 PASS**（含 truth-audit）；`audit_truth_sources` success（warnings: stale_map=7, principal_diff=2, legacy_targets 仍在 reports 旧表）
+
+**可回滚锚点**：`backups/truth_sources_20260710_120045/`、`app.py.bak.truth_sources_20260710_120045`；恢复后 `systemctl restart daily-report-container`
+
+**待验收**：林雪/尹涵宇企微登录实测；轮换旧 webhook 凭证。
+
+---
+
+## 2026-07-10 · Codex 阻断项热修（Cursor）
+
+**做了什么**：按 `Codex独立复审阻断单_20260710.md` 修复 P0/P1：收紧 `is_platform_console_active`（break-glass 须在职、仅总部 role=ops）；物资接口改 session 绑定；`app.py` webhook 统一走 `push_webhooks.env`；移除 bootstrap 对 roster/targets 自动导入与 `/api/roster` JSON fallback；加强 `audit_truth_sources`；备份脱敏 config 并含 `secure/*.env`。
+
+**验证**：smoke 10 PASS；audit failures=[]；platform_console 从 7 人降至 4 人。
+
+**可回滚**：`app.py.bak.codex_blockfix_*`
+
+---
+
+## 2026-07-10 · Codex 二次阻断闭环（Cursor）
+
+**做了什么**：移除 `_assert_session_principal` 内平台权限 bypass（入库/出库/盘点必须本人+本校区校长）；`audit_truth_sources` 改 AST 按 handler 检守卫、负向回归自测、break-glass 负向案例、secure env 缺失改 failure、config webhook 非空非脱敏即 failure。
+
+**验证**：audit failures=[]；smoke 10 PASS。
+
+**可回滚**：`routes/inventory.py.bak.codex_round3_*`
+
+---
+
+## 2026-07-10 · Codex 三次阻断闭环（Cursor）
+
+**做了什么**：按 `Codex三次复审_20260710.md` 修 P1-2：`audit_truth_sources._inventory_guard_failures` 改真实 `ast.Call` 函数名检测（不再靠源码字符串）；新增 `_assert_platform_or_hr_actor` 收敛 `approve_out`/`open_period` 授权；负向自测覆盖注释守卫、删除 actor、principal 平台 bypass 共 5 项。
+
+**改了哪些文件**：生产 `routes/inventory.py`、`tools/audit_truth_sources.py`；本地补丁 `暂存/truth_sources_20260710/`
+
+**验证方式**：`py_compile` 通过；`systemctl restart daily-report-container`；health 200；smoke 10 PASS；`audit_truth_sources` failures=[]（含负向回归）
+
+**可回滚锚点**：`inventory.py.bak.codex_round4_20260710_130200`、`audit_truth_sources.py.bak.codex_round4_20260710_130200`
+
+**签署**：Codex 四次复审通过，`production_deployments.md` 末条 `verified_by=Codex`。报告：`暂存/truth_sources_20260710/Codex四次复审签署_20260710.html`
+

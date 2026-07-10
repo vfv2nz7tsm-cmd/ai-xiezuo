@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日报系统真源治理 · Codex 三次复审</title>
+  <style>
+    :root { --ink:#17201c; --muted:#68716d; --line:#d9dfdc; --soft:#f4f6f5; --red:#b42318; --redbg:#fff1ef; --green:#16794a; --greenbg:#edf8f2; --amber:#8a5b00; --amberbg:#fff8e6; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:0; }
+    .wrap { width:min(1040px,calc(100% - 32px)); margin:auto; }
+    header { padding:30px 0 26px; color:#fff; background:#121815; }
+    h1 { margin:0 0 7px; font-size:clamp(25px,4vw,39px); line-height:1.2; letter-spacing:0; }
+    h2 { margin:0 0 14px; font-size:21px; letter-spacing:0; }
+    h3 { margin:0 0 7px; font-size:16px; letter-spacing:0; }
+    p { margin:7px 0; }
+    section { padding:28px 0; border-bottom:1px solid var(--line); }
+    .sub { color:#cbd3cf; }
+    .verdict { padding:18px 0; background:var(--amberbg); border-bottom:1px solid #ead59c; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .box { border:1px solid var(--line); border-top:4px solid var(--green); border-radius:6px; padding:16px; min-width:0; }
+    .bad { border-top-color:var(--red); }
+    .tag { display:inline-block; padding:2px 7px; border-radius:4px; color:var(--green); background:var(--greenbg); font-size:12px; font-weight:700; margin-bottom:7px; }
+    .tag.fail { color:var(--red); background:var(--redbg); }
+    code { font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--soft); padding:1px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    ul,ol { margin:7px 0 0 20px; padding:0; }
+    li { margin:5px 0; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:10px 11px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+    th { background:var(--soft); font-size:12px; }
+    .tablewrap { overflow:auto; border:1px solid var(--line); border-radius:6px; }
+    .callout { margin-top:13px; padding:11px 14px; border-left:4px solid var(--red); background:var(--redbg); }
+    footer { padding:22px 0 36px; color:var(--muted); }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><h1>日报系统真源治理 · 三次复审</h1><div class="sub">第三轮生产热修的独立只读核验。生产未修改、未重启。</div></div></header>
+  <main>
+    <div class="verdict"><div class="wrap"><strong>结论：P0-2 已通过；P1-2 仍有确定性假 PASS，verified_by 暂时留空。</strong></div></div>
+    <section><div class="wrap"><div class="grid"><article class="box"><span class="tag">P0-2 PASS</span><h3>平台代办豁免已删除</h3><p>入库、出库申请、盘点提交现在都要求 session 本人、对应校区在职校长和绑定校区。平台/HR 只保留档案、审批、开关周期权限。</p></article><article class="box bad"><span class="tag fail">P1-2 FAIL</span><h3>AST 门禁仍以字符串判断</h3><p>audit 用 AST 找到 handler 后，仍只检查源码片段是否包含 helper 名称，不确认真实 <code>ast.Call</code>。</p></article></div></div></section>
+    <section><div class="wrap"><h2>独立负向变异结果</h2><div class="tablewrap"><table><thead><tr><th>变异</th><th>应有结果</th><th>实际结果</th></tr></thead><tbody><tr><td>注释 close_period 守卫，保留 helper 名称</td><td>FAIL</td><td>漏报</td></tr><tr><td>注释 submit_check 守卫，保留 helper 名称</td><td>FAIL</td><td>漏报</td></tr><tr><td>删除 approve_out 的 HR/平台角色判断</td><td>FAIL</td><td>漏报</td></tr><tr><td>删除 open_period 的 HR/平台角色判断</td><td>FAIL</td><td>漏报</td></tr></tbody></table></div><div class="callout"><strong>只剩一个改动包：</strong>按真实 <code>ast.Call</code> 校验 8 个 handler；将审批/开周期组合授权收敛为统一 helper；把上述四个负向变异固化为必须非 0 的自测。</div></div></section>
+    <section><div class="wrap"><h2>其余复测</h2><ul><li>生产与本地两文件 hash 一致；service active，health 200，smoke 10 PASS。</li><li>最新备份双库 quick_check=ok，config/secure env 均为 600，回滚锚点存在。</li><li>四张目标相关表无漂移；两名新员工运行时花名册均命中。</li></ul></div></section>
+  </main>
+  <footer><div class="wrap">证据来自生产代码、只读 smoke/SQLite/备份检查与独立负向变异。2026-07-10。</div></footer>
+</body>
+</html>

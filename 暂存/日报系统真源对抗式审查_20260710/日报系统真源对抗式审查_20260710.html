@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲸锐日报系统真源对抗式审查 · 2026-07-10</title>
+  <style>
+    :root {
+      --ink: #18201d;
+      --muted: #66716c;
+      --line: #d9dfdc;
+      --paper: #ffffff;
+      --soft: #f4f6f5;
+      --red: #b42318;
+      --red-soft: #fff1ef;
+      --amber: #9a6700;
+      --amber-soft: #fff8e6;
+      --green: #16794a;
+      --green-soft: #edf8f2;
+      --blue: #175cd3;
+      --blue-soft: #eff5ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    header { border-bottom: 1px solid var(--line); background: #111714; color: white; }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .mast { padding: 34px 0 30px; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.16; letter-spacing: 0; }
+    .sub { color: #c8d0cc; max-width: 840px; }
+    main { padding-bottom: 56px; }
+    section { padding: 30px 0; border-bottom: 1px solid var(--line); }
+    h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.3; letter-spacing: 0; }
+    h3 { margin: 24px 0 10px; font-size: 16px; letter-spacing: 0; }
+    p { margin: 8px 0; }
+    .verdict { background: var(--red-soft); border-bottom: 1px solid #f2c7c2; }
+    .verdict .wrap { padding-top: 20px; padding-bottom: 20px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 18px; }
+    .metric { background: white; padding: 18px; min-height: 108px; }
+    .metric strong { display: block; font-size: 30px; line-height: 1; margin-bottom: 9px; }
+    .metric span { color: var(--muted); }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+    .p0 { color: var(--red); background: var(--red-soft); border: 1px solid #efc1bc; }
+    .p1 { color: var(--amber); background: var(--amber-soft); border: 1px solid #ead59c; }
+    .p2 { color: var(--blue); background: var(--blue-soft); border: 1px solid #bed2f7; }
+    .ok { color: var(--green); background: var(--green-soft); border: 1px solid #b8dfca; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    th { background: var(--soft); color: #39423e; font-size: 12px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    code { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+    .callout { border-left: 4px solid var(--blue); background: var(--blue-soft); padding: 12px 16px; margin: 14px 0; }
+    .danger { border-left-color: var(--red); background: var(--red-soft); }
+    .success { border-left-color: var(--green); background: var(--green-soft); }
+    .finding { padding: 20px 0; border-top: 1px solid var(--line); }
+    .finding:first-of-type { border-top: 0; padding-top: 0; }
+    .finding-title { display: flex; gap: 10px; align-items: flex-start; }
+    .finding-title h3 { margin: 0; }
+    ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+    li { margin: 5px 0; }
+    .flow { display: grid; grid-template-columns: 1fr 46px 1fr 46px 1fr; align-items: stretch; margin: 16px 0; }
+    .flow-box { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: white; }
+    .flow-arrow { display: grid; place-items: center; color: var(--muted); font-size: 22px; }
+    .small { color: var(--muted); font-size: 12px; }
+    footer { padding: 24px 0 40px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .flow { grid-template-columns: 1fr; gap: 8px; }
+      .flow-arrow { transform: rotate(90deg); min-height: 24px; }
+      .mast { padding: 25px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <h1>日报系统真源对抗式审查</h1>
+      <div class="sub">围绕“新数据已写入，但运行时仍读取旧文件 / 旧库 / 旧缓存”做全系统只读核验。生产源码、数据库、定时任务和备份链均已对照；未修改生产、未重启服务。</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="verdict">
+      <div class="wrap">
+        <strong>结论：不能只修两名新员工。系统存在一组互相放大的双真源与陈旧缓存问题，应按统一真源一次治理。</strong>
+        <p>最危险的不是“页面显示旧”，而是旧花名册可能继续授权离职/调动人员，正式目标库未进入备份，配置中心保存人员时又会重写旧目标库。</p>
+        <div class="metrics">
+          <div class="metric"><strong>11</strong><span>项确认问题或确定性风险</span></div>
+          <div class="metric"><strong style="color:var(--red)">4</strong><span>P0：身份、备份、凭证</span></div>
+          <div class="metric"><strong style="color:var(--amber)">5</strong><span>P1：目标、校区、归档</span></div>
+          <div class="metric"><strong style="color:var(--blue)">2</strong><span>P2：集成配置与遗留诱饵</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>审查范围</h2>
+        <p>审查时间：2026-07-10 11:36 CST。生产真源：<code>81.70.174.77:/opt/jingrui-daily-v2</code>。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>层</th><th>核验内容</th><th>方法</th></tr></thead>
+            <tbody>
+              <tr><td>Web 运行时</td><td><code>app.py</code>、全部现役 <code>routes/</code>、表单页面</td><td>文件读取、数据库连接、fallback、缓存、权限链静态追踪</td></tr>
+              <tr><td>定时任务</td><td>日报推送、经营预警、质量巡检、小麦、企微收款、备份、月度归档</td><td>按生产 systemd 的真实 <code>ExecStart</code> 反查现役脚本</td></tr>
+              <tr><td>生产数据</td><td>人员、企微映射、校区、别名、目标、目标锁、备份内容</td><td>SQLite 只读差异查询；不输出密钥和具体目标金额</td></tr>
+              <tr><td>历史兼容</td><td><code>roster.json</code>、<code>targets.yaml</code>、空数据库、灰度/归档脚本</td><td>确认是否仍被现役链路读取，而非只看文件存在</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>目标真源图</h2>
+        <div class="flow">
+          <div class="flow-box"><strong>人员 / 校区 / 通用别名</strong><br><code>data/reports.sqlite3</code><br><span class="small">staff_members / campuses / campus_aliases</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>统一运行时读取层</strong><br><code>lib/runtime_truth.py</code><br><span class="small">每次请求或每次任务启动读取当前真值</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>Web / 推送 / 库存 / 同步</strong><br>只消费统一读取层<br><span class="small">不得再直接读旧 JSON 或硬编码名单</span></div>
+        </div>
+        <div class="flow">
+          <div class="flow-box"><strong>目标 / 锁 / 变更审计</strong><br><code>jingrui.db</code><br><span class="small">campus_targets / personal_targets / locks / change_log</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>兼容 API</strong><br><code>/api/goals</code> 只做视图转换<br><span class="small">不再读取 reports 旧目标表或 targets.yaml</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>表单 / 薪酬 / 预警 / 提佣</strong><br>所有目标值一致<br><span class="small">配置保存人员不得改动目标</span></div>
+        </div>
+        <div class="callout"><strong>迁移原则：</strong>数据库是事实，旧 JSON/YAML 只允许作为人工、显式、一次性迁移输入；不能在运行时自动 fallback，更不能用于授权。</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>问题总表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>等级</th><th>问题</th><th>生产证据</th><th>主要影响</th></tr></thead>
+            <tbody>
+              <tr><td>F01</td><td><span class="tag p0">P0</span></td><td>企微绑定优先旧花名册</td><td>JSON 49 人组合、数据库在职 45；旧文件独有 11，数据库独有 7</td><td>新人拒绝、离职/调动人员可能继续被识别</td></tr>
+              <tr><td>F02</td><td><span class="tag p0">P0</span></td><td>企微映射与 7 天 session 不复核当前在职状态</td><td>44 条映射中 7 条已不匹配当前在职姓名+校区</td><td>跨校区错报、离职后残留权限、总部权限残留</td></tr>
+              <tr><td>F03</td><td><span class="tag p0">P0</span></td><td>正式目标库未进入备份</td><td>最新备份有 reports DB，无 <code>jingrui.db</code></td><td>恢复时丢目标、205 条变更日志和月份锁</td></tr>
+              <tr><td>F04</td><td><span class="tag p0">P0</span></td><td>推送凭证存在硬编码与多层 fallback</td><td>源码硬编码 + config.json + 旧配置文件三层</td><td>凭证泄露；配置缺失时可能推到旧目标</td></tr>
+              <tr><td>F05</td><td><span class="tag p1">P1</span></td><td>目标存在两套仍活跃数据库</td><td>7 月 8 个校区目标全部不一致；6 月 2 个不一致</td><td>表单、薪酬、预警、提佣预填看到不同目标</td></tr>
+              <tr><td>F06</td><td><span class="tag p1">P1</span></td><td>物资权限只读旧 roster.json</td><td><code>routes/inventory.py</code> 不查 staff_members</td><td>新校长/HR 被拒；旧人员可能仍可申请或审批</td></tr>
+              <tr><td>F07</td><td><span class="tag p1">P1</span></td><td>校区和别名写数据库、运行时仍读 config 快照</td><td>提交校验和多个聚合函数读取启动时 <code>self.cfg</code></td><td>新增/改名校区可能被判“未知校区”；别名修改不生效</td></tr>
+              <tr><td>F08</td><td><span class="tag p1">P1</span></td><td>校长名单有三套来源</td><td>campuses.principal、staff_members、日报脚本硬编码已出现两校冲突</td><td>夜间推送误报缺报、归属错误、配置页面显示错误</td></tr>
+              <tr><td>F09</td><td><span class="tag p1">P1</span></td><td>月度归档导出旧花名册和旧目标</td><td>归档读取 <code>/api/goals</code>、复制 roster.json/targets.yaml</td><td>归档可校验通过，但业务事实是旧的</td></tr>
+              <tr><td>F10</td><td><span class="tag p2">P2</span></td><td>集成校区映射存在多套实现</td><td>DB、config.json、campus_aliases.json、同步脚本硬编码并存</td><td>未来新增校区时同步与核对可能归入不同校区</td></tr>
+              <tr><td>F11</td><td><span class="tag p2">P2</span></td><td>生产目录保留两个 0 字节诱饵数据库</td><td>根目录 reports.sqlite3、data/jingrui.sqlite3 均为 0 字节</td><td>人工排查、脚本参数或恢复时容易选错文件</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>P0 详细结论</h2>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p0">F01</span><h3>花名册旧文件压住数据库</h3></div>
+          <ul>
+            <li><code>routes/wecom_auth.py::_load_roster_flat()</code> 只要 <code>roster.json</code> 有任何内容，就完全不读取 <code>staff_members</code>。</li>
+            <li>旧文件最后更新于 6 月 5 日；数据库在 7 月 9 日新增林雪、尹涵宇及其他人员变化。</li>
+            <li>旧文件中有 10 个人员组合已不在数据库，另有 1 条对应数据库非在职人员；这不只是“新人不能报”，还有反向授权风险。</li>
+          </ul>
+          <p><strong>必须改：</strong>人员读取只认 <code>staff_members</code> 且仅包含当前在职状态；JSON fallback 从授权和日常运行中移除。</p>
+        </div>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p0">F02</span><h3>旧企微映射和旧 session 被无条件信任</h3></div>
+          <ul>
+            <li><code>staff_wecom_map</code> 44 条中已有 7 条不匹配当前在职姓名+校区。</li>
+            <li><code>_match_staff()</code> 命中旧映射后直接返回；<code>assert_staff_self()</code> 只要 session 姓名等于表单姓名即可通过，没有强制校验当前校区。</li>
+            <li>session 有效期 7 天；平台管理权限也来自 session 布尔值和硬编码姓名名单。</li>
+          </ul>
+          <p><strong>必须改：</strong>每次受保护请求都用 userid/姓名回查当前在职记录；提交必须同时匹配姓名和校区；旧映射只能作索引，不能作权限事实。</p>
+        </div>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p0">F03</span><h3>备份“绿色”，但正式目标库没备份</h3></div>
+          <ul>
+            <li><code>jingrui.db</code> 当前含 24 条校区目标、137 条个人目标、205 条目标变更记录、1 个月份锁。</li>
+            <li><code>backup_jingrui_daily.sh</code> 只备份 <code>data/reports.sqlite3</code>；异地备份继续上传这个不完整目录。</li>
+            <li><code>backup_verify.sh</code> 只 quick_check reports DB；质量巡检只看备份目录年龄，所以当前仍显示正常。</li>
+          </ul>
+          <p><strong>必须改：</strong>双库一致备份、双库 quick_check、关键表计数和恢复演练缺一不可。</p>
+        </div>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p0">F04</span><h3>推送凭证硬编码和旧配置 fallback</h3></div>
+          <ul>
+            <li>日报自动化源码中存在硬编码推送凭证，此外还读取 <code>config.json</code> 和旧 <code>wechat_config.json</code>。</li>
+            <li>当前旧微信配置文件不存在，现状未发生错误覆盖；但硬编码值仍在源码、备份和历史副本中。</li>
+          </ul>
+          <p><strong>必须改：</strong>移动到 600 权限 secure 环境文件，缺失时明确失败，不回退硬编码；部署后轮换已暴露的凭证。报告不记录凭证字面值。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>P1 详细结论</h2>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p1">F05</span><h3>目标双库已经产生真实差异</h3></div>
+          <ul>
+            <li>新接口、薪酬、经营预警、日报夜报读取 <code>jingrui.db</code>。</li>
+            <li><code>/api/goals</code>、普通表单旧目标卡、提佣预填仍读取 reports DB 的旧目标表；无数据时还会回退 5 月的 <code>targets.yaml</code>。</li>
+            <li>配置中心“保存配置”会删除并重写 reports DB 旧目标表，即使用户只是改人员。</li>
+            <li>7 月 8 个校区目标全部有差异；因此“目标页面正确”不代表表单和提佣预填正确。</li>
+          </ul>
+          <p><strong>必须改：</strong><code>jingrui.db</code> 为唯一目标真源；<code>/api/goals</code> 保留为兼容视图但改读新库；配置保存停止写旧目标表；提佣预填改读新库。</p>
+        </div>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p1">F06-F08</span><h3>人员权限、校区校验、校长名单没有共用读取层</h3></div>
+          <ul>
+            <li>物资模块直接读取旧 JSON 校验校长/HR。</li>
+            <li>提交校验使用启动时 <code>config.json</code> 校区名单；配置中心保存的是数据库。</li>
+            <li>中海环宇：campuses 表和日报硬编码指向旧校长，当前在职 principal 和最近日报为另一人。</li>
+            <li>湖畔：campuses 表指向旧负责人，当前在职 principal、日报硬编码和最近日报一致指向另一人。</li>
+          </ul>
+          <p><strong>必须改：</strong>当前在职 <code>staff_members.role='principal'</code> 作为缺报和权限校验事实；campuses.principal 改为派生展示或保存时强校验。</p>
+        </div>
+
+        <div class="finding">
+          <div class="finding-title"><span class="tag p1">F09</span><h3>月度归档在保存“看似完整的旧快照”</h3></div>
+          <ul>
+            <li>归档 DB 快照本身可 quick_check，但 <code>goals.json</code>、<code>roster.json</code>、<code>targets.yaml</code> 来自旧源。</li>
+            <li>定时器已启用，下次计划在 8 月 1 日运行。</li>
+          </ul>
+          <p><strong>必须改：</strong>归档同时备份两库，并从数据库生成脱敏 roster/goals 快照；manifest 写明每个文件的真源与行数。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>未误判项</h2>
+        <div class="callout success"><strong>以下链路目前一致，不应顺手重构：</strong></div>
+        <ul>
+          <li><code>/api/roster</code> 当前本身是数据库优先，所以人员下拉能看到新员工；故障发生在企微绑定和物资权限，不在下拉接口。</li>
+          <li>生产 config 与数据库的 8 个校区名称当前一致；问题是未来修改不会自动成为运行时真值。</li>
+          <li>当前 config 与数据库的 6 个通用别名一致；2026 年历史日报没有使用这些旧别名的现存记录。</li>
+          <li>小麦 8 个校区的两套归一化结果当前一致；企微商户映射的 8 个目标校区也都有效。</li>
+          <li>日报成功 marker、报告文件、浏览器草稿属于幂等/体验状态，没有证据表明它们正在覆盖生产日报数据库。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>统一实施顺序</h2>
+        <ol>
+          <li><strong>部署前锚点：</strong>手工对 reports DB 与 jingrui DB 分别执行 SQLite backup 和 quick_check；备份拟修改源码、systemd unit 和 secure 配置。</li>
+          <li><strong>先补备份：</strong>修系统备份、周验、质量监控和月度归档；先确保回滚资产完整，再动身份与目标读取。</li>
+          <li><strong>统一人员真源：</strong>上线数据库人员读取、当前在职校验、姓名+校区提交校验、旧映射失效；同步替换物资权限。</li>
+          <li><strong>统一目标真源：</strong>停止写 reports 旧目标表；兼容 API、提佣预填、旧表单全部改读 jingrui DB。</li>
+          <li><strong>统一校区/校长/别名：</strong>Web 与定时任务共用数据库读取；集成专用 ID 映射文件保留，但启动时校验其目标校区。</li>
+          <li><strong>收凭证：</strong>推送配置迁入 secure 环境文件、删除源码硬编码、轮换凭证。</li>
+          <li><strong>观察 7 天：</strong>旧 roster/targets 文件保留但零运行时引用；确认无回滚需求后再归档，两个 0 字节数据库另行批准后删除。</li>
+        </ol>
+        <div class="callout danger"><strong>停止条件：</strong>任一双库 backup 非 ok、身份测试出现越权、配置保存导致目标 hash 变化、只读 smoke 非 9/9、夜报 dry-run 的应报人员与 staff_members 不一致，均不得部署或继续下一阶段。</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>建议修改范围</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>文件</th><th>改动目的</th><th>风险</th></tr></thead>
+            <tbody>
+              <tr><td><code>lib/runtime_truth.py</code>（新增）</td><td>集中读取人员、校区、别名、当前校长、两库路径</td><td>中</td></tr>
+              <tr><td><code>routes/wecom_auth.py</code></td><td>数据库在职花名册；映射/session 实时复核；姓名+校区约束</td><td>高</td></tr>
+              <tr><td><code>routes/inventory.py</code></td><td>移除 roster.json 权限判断</td><td>中</td></tr>
+              <tr><td><code>app.py</code></td><td>数据库校区/别名校验；兼容 goals 视图；停止旧文件自动 fallback</td><td>高，改前必须备份</td></tr>
+              <tr><td><code>routes/commission_prefill.py</code></td><td>目标改读 jingrui DB</td><td>高，影响提佣预填</td></tr>
+              <tr><td><code>daily_report_automation.py</code></td><td>移除硬编码校长、别名和凭证</td><td>高，影响夜报推送</td></tr>
+              <tr><td><code>tools/backup_jingrui_daily.sh</code><br><code>tools/backup_verify.sh</code><br><code>tools/quality_monitor.py</code></td><td>双库备份、双库校验、必备文件检查</td><td>高，先改先验</td></tr>
+              <tr><td><code>tools/monthly_archive.sh</code></td><td>归档 canonical roster/goals 和两库</td><td>中</td></tr>
+              <tr><td><code>tools/xiaomai_sync.py</code><br><code>lib/campus_mapping.py</code></td><td>只统一通用别名入口；保留外部机构 ID 配置</td><td>中，禁止扩大到 API 逻辑</td></tr>
+              <tr><td><code>tools/smoke_readonly.sh</code><br><code>tools/audit_truth_sources.py</code>（新增）</td><td>持续检测双真源回归</td><td>低，只读</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>验收用例</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>场景</th><th>预期</th><th>验证</th></tr></thead>
+            <tbody>
+              <tr><td>新员工</td><td>新增到 staff_members 后无需改 JSON、无需重启即可重新登录并提报</td><td>林雪、尹涵宇企微实测</td></tr>
+              <tr><td>调校区</td><td>旧校区立即拒绝，新校区允许；旧 map 自动失效</td><td>测试账号构造前后状态</td></tr>
+              <tr><td>离职</td><td>旧 session、旧 map、同姓名表单均不能提交或进入管理页</td><td>在职→停用回归</td></tr>
+              <tr><td>人员配置保存</td><td>两库目标 hash 和目标条数完全不变</td><td>保存前后只读比对</td></tr>
+              <tr><td>目标一致性</td><td>goals/targets/personal_targets/commission-prefill 对同对象返回同一目标</td><td>API 契约测试</td></tr>
+              <tr><td>校区/别名变更</td><td>保存后立即用于提交校验、汇总、预警和同步</td><td>临时测试别名，验证后回滚</td></tr>
+              <tr><td>夜报人员</td><td>应报校长来自 active staff，不能出现硬编码旧人</td><td>dry-run 与 staff_members 差异为 0</td></tr>
+              <tr><td>备份恢复</td><td>两库 quick_check 均 ok，目标锁和变更日志计数一致</td><td>独立临时目录恢复演练</td></tr>
+              <tr><td>常规回归</td><td>health 200，smoke_readonly 9 PASS，关键页面 200</td><td>部署后只读检查</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">只读审查报告 · 未执行生产修改 · 凭证字面值已省略</div>
+  </footer>
+</body>
+</html>

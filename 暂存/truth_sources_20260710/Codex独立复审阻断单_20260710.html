@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日报系统真源治理 · Codex 独立复审阻断单</title>
+  <style>
+    :root { --ink:#17201c; --muted:#66716c; --line:#d9dfdc; --soft:#f4f6f5; --red:#b42318; --redbg:#fff1ef; --amber:#8a5b00; --amberbg:#fff8e6; --green:#16794a; --greenbg:#edf8f2; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:0; }
+    header { background:#121815; color:#fff; border-bottom:1px solid #27302c; }
+    .wrap { width:min(1120px,calc(100% - 32px)); margin:auto; }
+    .mast { padding:30px 0 26px; }
+    h1 { margin:0 0 8px; font-size:clamp(25px,4vw,40px); line-height:1.18; letter-spacing:0; }
+    h2 { margin:0 0 14px; font-size:21px; letter-spacing:0; }
+    h3 { margin:0 0 8px; font-size:16px; letter-spacing:0; }
+    p { margin:7px 0; }
+    section { padding:28px 0; border-bottom:1px solid var(--line); }
+    .verdict { background:var(--redbg); border-bottom:1px solid #efc1bc; }
+    .verdict .wrap { padding-top:18px; padding-bottom:18px; }
+    .sub { color:#cbd3cf; max-width:850px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-top:16px; }
+    .metric { padding:15px; background:#fff; border-right:1px solid var(--line); min-height:88px; }
+    .metric:last-child { border-right:0; }
+    .metric strong { display:block; font-size:26px; line-height:1.1; }
+    .metric span { color:var(--muted); font-size:12px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .finding { border:1px solid var(--line); border-radius:6px; padding:16px; min-width:0; }
+    .finding.p0 { border-top:4px solid var(--red); }
+    .finding.p1 { border-top:4px solid var(--amber); }
+    .tag { display:inline-block; padding:2px 7px; border-radius:4px; font-size:12px; font-weight:700; margin-bottom:8px; }
+    .tag.p0 { color:var(--red); background:var(--redbg); }
+    .tag.p1 { color:var(--amber); background:var(--amberbg); }
+    .tag.ok { color:var(--green); background:var(--greenbg); }
+    ul { margin:7px 0 0 20px; padding:0; }
+    li { margin:5px 0; }
+    code { font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--soft); padding:1px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    .callout { border-left:4px solid var(--red); background:var(--redbg); padding:11px 14px; margin-top:12px; }
+    .okbox { border-left-color:var(--green); background:var(--greenbg); }
+    table { width:100%; border-collapse:collapse; }
+    th,td { text-align:left; vertical-align:top; padding:10px 11px; border-bottom:1px solid var(--line); }
+    th { background:var(--soft); font-size:12px; }
+    .tablewrap { overflow:auto; border:1px solid var(--line); border-radius:6px; }
+    footer { padding:22px 0 38px; color:var(--muted); }
+    @media (max-width:760px) { .metrics,.grid { grid-template-columns:1fr; } .metric { border-right:0; border-bottom:1px solid var(--line); } .metric:last-child { border-bottom:0; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap mast"><h1>日报系统真源治理 · 独立复审</h1><div class="sub">Codex 对 Cursor 2026-07-10 生产部署做只读复审。未修改生产文件、数据或服务，未回显凭证、用户标识和目标金额。</div></div></header>
+  <main>
+    <div class="verdict"><div class="wrap"><strong>结论：复审不通过，暂不填写 verified_by。</strong><p>系统可用、目标未漂移、新员工已进入企微运行时花名册，但权限、物资身份、凭证真源和旧文件 fallback 仍未闭环。</p><div class="metrics"><div class="metric"><strong style="color:var(--red)">3</strong><span>P0 阻断项</span></div><div class="metric"><strong style="color:var(--amber)">2</strong><span>P1 阻断项</span></div><div class="metric"><strong style="color:var(--green)">10/10</strong><span>只读 smoke 通过</span></div><div class="metric"><strong>—</strong><span>verified_by 保持空</span></div></div></div></div>
+    <section><div class="wrap"><h2>已通过</h2><div class="callout okbox"><span class="tag ok">PASS</span><ul><li>现役 service active，health 200，smoke_readonly 10 PASS。</li><li>林雪、尹涵宇均为 active，按正式校区名在企微运行时花名册各命中 1 条；真实登录仍须本人完成。</li><li>目标、变更日志、月份锁与部署前备份的条数及 hash 全部一致。</li><li>夜报 8 名校长来源与独立查询 active staff 完全一致。</li><li>最新备份含 reports DB 与 jingrui DB，两库完整性检查通过。</li></ul></div></div></section>
+    <section><div class="wrap"><h2>阻断项</h2><div class="grid">
+      <article class="finding p0"><span class="tag p0">P0-1</span><h3>平台管理员权限被扩大</h3><p><code>runtime_truth.py:118-137</code> 对不在职 break-glass 仍返回 True，并把任意“主管”视为平台管理员。</p><ul><li>生产实查：7 人获平台权限，其中 3 人非总部。</li><li>另有 1 名不在职 break-glass 人员仍被放行。</li></ul><p><strong>门禁：</strong>只允许明确、在职授权；非总部主管和离职白名单必须拒绝。</p></article>
+      <article class="finding p0"><span class="tag p0">P0-2</span><h3>物资接口可借用他人身份</h3><p>处理器从 body 的姓名判断校长或 HR，没有把主体绑定到企微 session。</p><ul><li>入库、出库、审批、开周期均可填他人姓名。</li><li>关闭周期无岗位校验；盘点提交无本人/校区校验。</li></ul><p><strong>门禁：</strong>身份来自复核后的 session，body 姓名必须与 session 一致。</p></article>
+      <article class="finding p0"><span class="tag p0">P0-3</span><h3>webhook 真源未统一</h3><p><code>app.py</code> 三条现役推送仍读 <code>config.json</code>；该文件为 644 且仍有旧配置，系统备份继续完整复制。</p><ul><li>secure env 为 600，但最新备份未包含。</li><li>当前同时存在泄露面和恢复缺口。</li></ul><p><strong>门禁：</strong>统一读取层、移除旧值、建立 secure 恢复方案并轮换旧地址。</p></article>
+      <article class="finding p1"><span class="tag p1">P1-1</span><h3>旧文件运行时 fallback 仍在</h3><p>启动时表为空会自动从 <code>roster.json</code>/<code>targets.yaml</code> 导入；<code>/api/roster</code> 数据库空时仍回退旧 roster。</p><p><strong>门禁：</strong>运行时 fail closed，旧文件仅由显式 migration 工具读取。</p></article>
+      <article class="finding p1"><span class="tag p1">P1-2</span><h3>truth audit 会假 PASS</h3><p>只扫描 5 个文件、3 个正则；文件含 <code>migration</code> 或 <code>archive</code> 时整文件豁免，且未覆盖本页四类风险。</p><p><strong>门禁：</strong>按调用点或 AST 白名单，加入负向回归用例。</p></article>
+    </div></div></section>
+    <section><div class="wrap"><h2>补充观察与人工验收</h2><div class="tablewrap"><table><thead><tr><th>项目</th><th>结论</th><th>处理</th></tr></thead><tbody><tr><td>12:01 重启</td><td>两次因 10 秒内未响应 SIGTERM 被 SIGKILL；随后启动成功</td><td>单独排查优雅停机，不认定为代码启动失败</td></tr><tr><td>新员工企微登录</td><td>代码级在册通过，未代替本人登录</td><td>两人本人重登并提交本人、本校区日报</td></tr><tr><td>配置中心只保存人员</td><td>未执行生产写测试</td><td>业务操作前后重算四张目标相关表 hash</td></tr><tr><td>旧 webhook</td><td>仍需后台轮换</td><td>管理员换新后更新 secure 配置</td></tr></tbody></table></div><div class="callout"><strong>签署条件：</strong>以上 P0/P1 修复后，由非执行方重新只读复审；在此之前 <code>production_deployments.md</code> 末条保持 <code>verified_by=—</code>。</div></div></section>
+  </main>
+  <footer><div class="wrap">证据范围：生产源码、systemd 日志、SQLite 只读查询、备份目录、health/smoke/truth audit。生成于 2026-07-10。</div></footer>
+</body>
+</html>
