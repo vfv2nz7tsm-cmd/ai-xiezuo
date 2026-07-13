@@ -15,6 +15,13 @@
 - [x] Lexar2T 挂盘整理：重建 `AI协作/`、鲸锐结构对齐、根 README、记忆镜像同步
 - 留档：[[鲸锐体育/文档/桌面工作台整理留档_20260627|桌面工作台整理留档]]
 
+## 文档维护巡检（2026-07-13）
+
+- [x] 最近 7 天 git 变更巡检：重点查看 `脚本/`、`02-AI上下文包/`、`agent_memory/progress.md`、日报/技术 OB 笔记。
+- [x] 修正 `Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md` 员工填报入口：以 `jr_session` Cookie / 企微 session 为准，URL `?token=` 已废弃。
+- [x] 新增巡检记录：`agent_memory/weekly_doc_maintenance_20260713.md`。
+- [ ] 待核实：7 月 7 日/10 日脚本库与日报真源治理文件来自其他远端分支，当前 `cursor/ai-a2b2` 目标分支尚未合入；合入后再更新 `脚本/README.md`、`脚本/jingrui_daily/README.md`、`脚本/jingrui_deploy/README.md`、`脚本/quality_gates/README.md`。
+
 ## 阶段收尾（勿重开）
 
 - [x] **小麦并轨**（2026-06-26）→ `~/Desktop/鲸锐工作台/技术系统/05_小麦并轨对接/`
