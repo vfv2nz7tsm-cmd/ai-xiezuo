@@ -22,3 +22,10 @@
 - **改了哪些文件 / 路径**：全局 npm 包 `/Users/sardguo/.npm-global/lib/node_modules/@openai/codex` 升级到 `0.142.3`；`/Users/sardguo/.npmrc` registry 改为 `https://registry.npmjs.org/`。
 - **验证方式**：`codex --version` 返回 `codex-cli 0.142.3`；`npm list -g --depth=0 @openai/codex` 返回 `@openai/codex@0.142.3`；`npm config get registry` 返回官方源；重启后 CC Switch 进程 PATH 包含 `/usr/local/bin` 和 `/Users/sardguo/.npm-global/bin`。
 - **可回滚锚点**：`/Users/sardguo/.npmrc.bak.ccswitch_registry_20260627_113952`；如需回退 Codex 版本可执行 `/usr/local/bin/npm --registry=https://registry.npmjs.org/ i -g @openai/codex@0.142.2`。
+
+## 2026-07-20 · 每周文档维护巡检
+
+- **做了什么**：按最近 7 天 git 变更巡检文档维护范围；命中 `8a4b14b`（`origin/cursor/ai-a2b2`）的上周维护提交后，只同步当前分支可确认的日报入口鉴权口径，并新增本周巡检记录与建议更新清单。
+- **改了哪些文件 / 路径**：`Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`、`agent_memory/progress.md`、`agent_memory/weekly_doc_maintenance_20260720.md`、`记忆备份/codex-memory-2026-05-23/work_log.md`。
+- **验证方式**：对照 `02-AI上下文包/cursor-business-context.md` 的 10 校区、`jr_session`、日报=真值口径；使用 `git -c core.quotePath=false log --all --since='2026-07-13T16:02:43Z'`、`git show 8a4b14b`、`git ls-files` 核对近期变更与当前分支文件；未执行生产 SSH/部署。
+- **可回滚锚点**：本次 Git 提交；如需撤回，反向应用该提交或恢复上述 4 个文档到提交前版本。
