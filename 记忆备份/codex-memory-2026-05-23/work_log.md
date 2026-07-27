@@ -22,3 +22,10 @@
 - **改了哪些文件 / 路径**：全局 npm 包 `/Users/sardguo/.npm-global/lib/node_modules/@openai/codex` 升级到 `0.142.3`；`/Users/sardguo/.npmrc` registry 改为 `https://registry.npmjs.org/`。
 - **验证方式**：`codex --version` 返回 `codex-cli 0.142.3`；`npm list -g --depth=0 @openai/codex` 返回 `@openai/codex@0.142.3`；`npm config get registry` 返回官方源；重启后 CC Switch 进程 PATH 包含 `/usr/local/bin` 和 `/Users/sardguo/.npm-global/bin`。
 - **可回滚锚点**：`/Users/sardguo/.npmrc.bak.ccswitch_registry_20260627_113952`；如需回退 Codex 版本可执行 `/usr/local/bin/npm --registry=https://registry.npmjs.org/ i -g @openai/codex@0.142.2`。
+
+## 2026-07-27 · 每周文档维护巡检
+
+- **做了什么**：按自动化要求只看最近 7 天 git 变更的优先范围；确认当前 `cursor/ai-c7ed` 分支无本分支近期提交，`git log --all` 命中远端 `origin/cursor/ai-f417` 的 7/20 文档维护提交。同步当前可核实的日报入口鉴权口径，并新增本次巡检记录。
+- **改了哪些文件 / 路径**：`agent_memory/weekly_doc_maintenance_20260727.md`；`agent_memory/progress.md`；`Obsidian知识库/鲸锐体育/日报系统/每周文档维护巡检.md`；`Obsidian知识库/鲸锐体育/日报系统/日报系统索引.md`；`记忆备份/codex-memory-2026-05-23/work_log.md`。
+- **验证方式**：对照 `02-AI上下文包/cursor-business-context.md` 校准 10 校区、`jr_session` Cookie / 企微 session、日报=经营真值；执行 git 最近 7 天优先范围巡检；本次只改 Markdown/OB/进度/work_log，未执行生产 SSH、部署、重启或凭证相关操作。
+- **可回滚锚点**：本次提交；如需撤回，可回滚提交或删除新增巡检/OB 笔记，并把 `progress.md`、`日报系统索引.md`、`work_log.md` 恢复到提交前版本。
