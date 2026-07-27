@@ -1,6 +1,6 @@
 # 当前任务进度
 
-更新时间：2026-06-27
+更新时间：2026-07-27
 
 > 历史进度 → `agent_memory/archive/progress-through-20260622.md` · work_log → `记忆备份/codex-memory-2026-05-23/work_log.md`
 
@@ -14,6 +14,13 @@
 - [x] 开放待办生产核验 + `cursor-business-context.md` 刷新（283 条缺课节明细）
 - [x] Lexar2T 挂盘整理：重建 `AI协作/`、鲸锐结构对齐、根 README、记忆镜像同步
 - 留档：[[鲸锐体育/文档/桌面工作台整理留档_20260627|桌面工作台整理留档]]
+
+## 文档维护巡检（2026-07-27）
+
+- [x] 最近 7 天 git 变更巡检：当前 `cursor/ai-c7ed` 分支无本分支提交；`git log --all` 命中 `50ed9b0`（`origin/cursor/ai-f417`）的文档维护提交。
+- [x] 同步当前分支可确认的日报入口鉴权口径：员工填报需 `jr_session` Cookie / 企微 session，URL `?token=` 已废弃。
+- [x] 新增巡检记录：`agent_memory/weekly_doc_maintenance_20260727.md`。
+- [ ] 待核实：`agent_memory/weekly_doc_maintenance_20260720.md` 来自其他远端分支；合入前不要写成当前分支已交付。
 
 ## 阶段收尾（勿重开）
 
